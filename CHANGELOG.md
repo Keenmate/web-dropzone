@@ -11,6 +11,13 @@ No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
 
+### Fixed — `previewUrl` escaped; XSS notice complete (2026-11-28)
+- A `previewUrl` from an `uploadFileCallback` result is escaped as an attribute value in the thumbnail / grid
+  `<img src>` (a `"` in a server URL broke out of the attribute).
+- docs/usage.md "HTML injection (XSS) notice" lists the `icons` map (+ `window.components.icons`), the rolling and
+  indicator status-surface render callbacks and `renderLoadingCallback`, and names what is always escaped.
+- Internal: `registerComponent()` takes the element classes without the `as unknown as CustomElementConstructor` cast.
+
 ### Changed — `@keenmate/base-css-variables` `^2.2.0` (2026-11-27)
 - base-css-variables `^2.2.0`: without pure-admin the dropzone now renders at its intended size (the contract's
   `--base-rem` is 10px, was 1rem); the `--base-rem` contract allowance is gone (dropzone never needed one).

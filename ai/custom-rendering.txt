@@ -198,7 +198,7 @@ core built-in name -> renderIconCallback (element, page) -> the Lucide
 default -> class list -> text. None of the names is a core built-in. Bound
 satellites draw with their store's map. A change repaints in place.
 
-XSS: icon, overlay-icon, cancel-icon, remove-icon, fileIcons,
+XSS: icon, overlay-icon, cancel-icon, remove-icon, fileIcons, icons,
 getFileIconCallback and every render*Callback are inserted via innerHTML
 without sanitizing. Sanitize anything user-derived (e.g. DOMPurify).
 

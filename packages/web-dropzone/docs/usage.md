@@ -500,14 +500,21 @@ The following properties / callbacks accept **raw HTML** and are intentionally *
 | `icon` attr / property | Drop-zone + minimal prompt (innerHTML when the value starts with `<`) | HTML injection |
 | `overlay-icon` attr / property | Drag overlay (innerHTML when the value starts with `<`) | HTML injection |
 | `cancel-icon` / `remove-icon` attr / property | Row Cancel / Remove buttons (innerHTML when the value starts with `<`) | HTML injection |
+| `icons` (map values, + the page-wide `window.components.icons`) | Every named icon's slot (innerHTML when the value starts with `<`) | HTML injection |
 | `renderIconCallback` (+ the page-wide one) | Every icon input's slot (innerHTML) | HTML injection |
 | `renderFileItemCallback` | File rows (innerHTML) | HTML injection |
 | `renderListWrapperCallback` | List wrapper (innerHTML) | HTML injection |
 | `renderPromptCallback` | Drop-area prompt (innerHTML) | HTML injection |
 | `renderSummaryCallback` | Compact-mode summary (innerHTML) | HTML injection |
+| `renderRollingBodyCallback` / `renderRollingFileInfoCallback` / `renderRollingProgressCallback` | Rolling list body / file-info / progress slots (innerHTML for a string result) | HTML injection |
+| `renderBodyCallback` / `renderFileInfoCallback` / `renderProgressCallback` (`<web-dropzone-indicator>`) | Indicator chip body / file-info / progress slots (innerHTML for a string result) | HTML injection |
+| `renderLoadingCallback` (+ the page-wide one) | Indicator upload loader (the callback fills `ctx.containerElement` itself — markup it writes is not sanitized) | HTML injection |
 | `getCustomStylesCallback` | Injected `<style>` (textContent) | CSS injection |
 
 **If any of these can contain user-generated content, sanitize it first** (e.g. DOMPurify). Built-in defaults and static markup you author are safe; the risk is only in interpolating untrusted strings.
+
+Everything else the dropzone writes is escaped: file names, MIME types, label texts, `accept`, and the `previewUrl`
+an `uploadFileCallback` result returns (an attribute value — a `"` can't break out of the thumbnail's `src`).
 
 ## Methods
 

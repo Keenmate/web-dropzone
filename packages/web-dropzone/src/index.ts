@@ -188,11 +188,11 @@ const COMPONENT_CONFIG = {
         version: typeof __CORE_VERSION__ !== 'undefined' ? __CORE_VERSION__ : '0.0.0'
     }
 };
-registerComponent('web-dropzone-picker', DropzonePickerElement as unknown as CustomElementConstructor, { config: COMPONENT_CONFIG, logging });
-registerComponent('web-dropzone-list', DropzoneListElement as unknown as CustomElementConstructor, { config: COMPONENT_CONFIG, logging });
-registerComponent('web-dropzone-indicator', DropzoneIndicatorElement as unknown as CustomElementConstructor, { config: COMPONENT_CONFIG, logging });
-registerComponent('web-dropzone-progress', DropzoneProgressElement as unknown as CustomElementConstructor, { config: COMPONENT_CONFIG, logging });
-registerComponent('web-dropzone', DropzoneElement as unknown as CustomElementConstructor, { config: COMPONENT_CONFIG, logging });
+registerComponent('web-dropzone-picker', DropzonePickerElement, { config: COMPONENT_CONFIG, logging });
+registerComponent('web-dropzone-list', DropzoneListElement, { config: COMPONENT_CONFIG, logging });
+registerComponent('web-dropzone-indicator', DropzoneIndicatorElement, { config: COMPONENT_CONFIG, logging });
+registerComponent('web-dropzone-progress', DropzoneProgressElement, { config: COMPONENT_CONFIG, logging });
+registerComponent('web-dropzone', DropzoneElement, { config: COMPONENT_CONFIG, logging });
 
 declare global {
     interface HTMLElementTagNameMap {

@@ -334,7 +334,7 @@ export function fileIconSlotAttr(file: FileState, useThumbnail: boolean): string
  */
 export function renderPlaceholderInner(file: FileState, useThumbnail: boolean, opts: RowTemplateOptions = {}): string {
     if (isThumbnailShown(file, useThumbnail)) {
-        return `<img src="${file.previewUrl}" alt="">`;
+        return `<img src="${escapeHtml(file.previewUrl)}" alt="">`;
     }
     return renderFileIcon(file, opts);
 }
@@ -469,7 +469,7 @@ export function renderGridItem(file: FileState, opts: RowTemplateOptions = {}): 
     const inner = !showPart(p, 'icon')
         ? ''
         : isImage && useThumbnail && file.previewUrl
-            ? `<img src="${file.previewUrl}" alt="${escapeHtml(file.name)}" class="dz__preview-item-image">`
+            ? `<img src="${escapeHtml(file.previewUrl)}" alt="${escapeHtml(file.name)}" class="dz__preview-item-image">`
             : `<div class="dz__preview-item-placeholder" ${FILE_ICON_ATTR}>${renderFileIcon(file, opts)}</div>`;
     const showName = showPart(p, 'name');
     const showAction = showPart(p, 'action');
