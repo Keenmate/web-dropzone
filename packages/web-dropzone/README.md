@@ -105,10 +105,10 @@ every build, plus editor data for the five tags and the `--dz-*` variables:
 ## Browser support
 
 Modern evergreen browsers — the component uses custom elements, Shadow DOM, `ElementInternals` (form
-association), CSS cascade layers and the relative-colour / `color-mix()` fallbacks of
+association), CSS cascade layers and the relative-colour / `light-dark()` / `color-mix()` fallbacks of
 `@keenmate/base-css-variables` 2.x:
 
-- Chrome / Edge 119+
+- Chrome / Edge 123+
 - Firefox 128+
 - Safari 18+
 

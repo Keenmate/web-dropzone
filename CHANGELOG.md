@@ -16,6 +16,7 @@ callback and store-access API below is breaking.
   `<img src>` (a `"` in a server URL broke out of the attribute).
 - docs/usage.md "HTML injection (XSS) notice" lists the `icons` map (+ `window.components.icons`), the rolling and
   indicator status-surface render callbacks and `renderLoadingCallback`, and names what is always escaped.
+- README / release notes browser floor: Chrome / Edge 123+ (was 119+; `light-dark()` needs 123).
 - Internal: `registerComponent()` takes the element classes without the `as unknown as CustomElementConstructor` cast.
 
 ### Changed — `@keenmate/base-css-variables` `^2.2.0` (2026-11-27)
