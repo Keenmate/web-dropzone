@@ -13,7 +13,7 @@
  *    one per invocation: [{ name, startPercent, metadata, uploadMetadata }])
  *   (synthetic drags: e2e/helpers.ts dragFiles — no page hook needed)
  */
-import { createCallRecorder, ensureFixtureHooks } from '@keenmate/web-components-devkit/fixtures';
+import { attachEventRecorder, createCallRecorder, ensureFixtureHooks } from '@keenmate/web-components-devkit/fixtures';
 
 ensureFixtureHooks();
 
@@ -60,16 +60,20 @@ export function installPump() {
     });
 }
 
-/** One `type:detail` line per event into `pre` (file events log the name). */
+/**
+ * Record `types` on `el` (devkit attachEventRecorder → window.fixture.events) and print one
+ * `type:summary` line per event into `pre` (file events log the name) — the format the specs read.
+ */
 export function logEvents(el, types, pre) {
-    for (const type of types) {
-        el.addEventListener(type, (e) => {
-            const d = e.detail ?? {};
-            let s = '';
-            if (d.file) s = d.file.name;
-            else if (d.rejectedFiles) s = d.rejectedFiles.map((r) => `${r.file.name}=${r.validation.code}`).join(',');
-            else if (d.files) s = String(d.files.length);
-            pre.textContent += `${type}:${s}\n`;
-        });
-    }
+    attachEventRecorder(el, types, {
+        logTestId: pre.dataset.testid,
+        mapDetail: (detail) => {
+            const d = detail ?? {};
+            if (d.file) return d.file.name;
+            if (d.rejectedFiles) return d.rejectedFiles.map((r) => `${r.file.name}=${r.validation.code}`).join(',');
+            if (d.files) return String(d.files.length);
+            return '';
+        },
+        renderLogLine: (type, summary) => `${type}:${summary}`
+    });
 }
