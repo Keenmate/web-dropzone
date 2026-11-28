@@ -1,4 +1,4 @@
-import { test, expect, type Page, loadFixture } from './fixtures';
+import { test, expect, type Page, loadFixture, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * The Keenmate interaction model (web-components-core SPEC §12.5):
@@ -47,8 +47,24 @@ test.beforeEach(async ({ page }) => {
     await page.evaluate(() => { (window as any).fixture.log = []; (window as any).fixture.checks = []; });
 });
 
+/** Is each `names` event's detail the object its `on*` twin got? Recorded at dispatch (test page: isTwinDetail). */
+async function attachSameDetailRecorder(page: Page, id: string, names: string[]) {
+    await attachEventRecorder(page.locator(`#${id}`), names, {
+        shouldPrintToLog: false,
+        mapDetail: (detail: unknown) => ({ isTwinDetail: (window as any).fixture.isTwinDetail(detail) })
+    });
+}
+
+async function getSameDetail(page: Page, id: string, name: string): Promise<boolean[]> {
+    return (await getRecordedEvents<{ isTwinDetail?: boolean }>(page, { name, currentTarget: `#${id}` }))
+        .filter((event) => event.detail && 'isTwinDetail' in event.detail)
+        .map((event) => event.detail.isTwinDetail!);
+}
+
 test.describe('events + on* twins', () => {
     test('present-tense names, twin before event, same detail, not composed, still bubbles', async ({ page }) => {
+        await attachEventRecorder(page, ['file-add'], { shouldPrintToLog: false });
+        await attachSameDetailRecorder(page, 'events', ['file-add']);
         await addNamed(page, 'events', ['a.txt']);
         await expect.poll(async () => (await logOf(page)).includes('event:files-change')).toBe(true);
         const log = await logOf(page);
@@ -60,8 +76,9 @@ test.describe('events + on* twins', () => {
         }
         expect(log.filter(l => l.startsWith('composed:'))).toEqual([]);
         expect(log.filter(l => l.startsWith('OLD:'))).toEqual([]);
-        expect(log).toContain('document:file-add');
-        expect(await page.evaluate(() => (window as any).fixture.sameDetail['file-add'])).toBe(true);
+        // Bubbles out of the light DOM to the document.
+        expect(await getRecordedEvents(page, { name: 'file-add', currentTarget: '[#document]', target: '#events' })).toHaveLength(1);
+        expect(await getSameDetail(page, 'events', 'file-add')).toEqual([true]);
 
         await expectContext(page, 'twin:file-add');
         await expectContext(page, 'twin:change');
@@ -245,6 +262,7 @@ test.describe('structural render callbacks', () => {
     });
 
     test('file-row-update: typed detail with context, bubbles on the row, not composed', async ({ page }) => {
+        await attachEventRecorder(page.locator('#structural'), ['file-row-update'], { shouldPrintToLog: false });
         await addNamed(page, 'structural', ['r.txt']);
         await page.evaluate(() => {
             const el = document.getElementById('structural') as any;
@@ -252,7 +270,8 @@ test.describe('structural render callbacks', () => {
         });
         const log = await logOf(page);
         expect(log).toContain('row-update r.txt composed=false');
-        expect(log).not.toContain('HOST:file-row-update');
+        // Not composed: it never crosses the shadow boundary to the host.
+        expect(await getRecordedEvents(page, { name: 'file-row-update', currentTarget: '#structural' })).toEqual([]);
         await expectContext(page, 'file-row-update');
     });
 
@@ -292,6 +311,8 @@ test.describe('satellites', () => {
     });
 
     test('summary-activate / queue-open: fire once, not composed, on* twin, carry the store controller / element', async ({ page }) => {
+        await attachSameDetailRecorder(page, 'sat-summary', ['summary-activate']);
+        await attachSameDetailRecorder(page, 'sat-rolling', ['queue-open']);
         await addNamed(page, 'sat-store', ['q1.txt', 'q2.txt']);
         await page.locator('#sat-summary .dz__summary-line').click();
         await page.locator('#sat-rolling .dz__rolling-queue').click();
@@ -307,7 +328,7 @@ test.describe('satellites', () => {
             expect(log.filter((l) => l === `${id}:twin:${name}`), `${label} twin called once`).toHaveLength(1);
             expect(log.indexOf(`${id}:twin:${name}`)).toBeLessThan(log.indexOf(`${label} composed=false`));
             await expectContext(page, `${id}:twin:${name}`);
-            expect(await page.evaluate((l) => (window as any).fixture.sameDetail[l], label), `${label}: twin + event share one detail`).toBe(true);
+            expect(await getSameDetail(page, id, name), `${label}: twin + event share one detail`).toEqual([true]);
         }
         // The detail carries no data of its own (shape unchanged: context only).
         expect((await checkOf(page, 'sat-summary:summary-activate')).json).toBe('{}');

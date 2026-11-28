@@ -8,7 +8,7 @@
  *
  * Fixture: test/core-alignment.html.
  */
-import { test, expect, dz, addNamed, dragFiles, trackFileChoosers, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, dragFiles, trackFileChoosers, loadFixture, expectUnchanged, attachEventRecorder, getRecordedEvents } from './fixtures';
 import type { Page } from '@playwright/test';
 
 const PAGE = 'core-alignment';
@@ -121,16 +121,16 @@ test.describe('registration (core registerComponent, rule 8)', () => {
 
 test.describe('sizes (core toBytes)', () => {
     test('binary units; an invalid size is refused (input-rejected, previous value kept)', async ({ page }) => {
+        await attachEventRecorder(dz(page, 'sizes'), ['input-rejected'], { mapDetail: (detail) => detail.configKey, shouldPrintToLog: false });
         const r = await dz(page, 'sizes').evaluate((el: any) => {
-            const rejected: string[] = [];
-            el.addEventListener('input-rejected', (e: any) => rejected.push(e.detail.configKey));
             const start = el.maxFileSize;
             el.setAttribute('max-file-size', '1.5k');
             const k = el.maxFileSize;
             el.setAttribute('max-file-size', 'big');
-            return { start, k, after: el.maxFileSize, rejected };
+            return { start, k, after: el.maxFileSize };
         });
-        expect(r).toEqual({ start: 2 * 1024 * 1024, k: 1536, after: 1536, rejected: ['maxFileSize'] });
+        expect(r).toEqual({ start: 2 * 1024 * 1024, k: 1536, after: 1536 });
+        expect((await getRecordedEvents(page, 'input-rejected')).map((e) => e.detail)).toEqual(['maxFileSize']);
     });
 });
 
@@ -149,8 +149,7 @@ test.describe('read-only / disabled card (SPEC §6.4 native semantics)', () => {
         expect(focused).toContain('dz__dropzone-input');
         await page.keyboard.press('Space');
         await dz(page, 'ro').locator('.dz__dropzone').click();
-        await page.waitForTimeout(300);
-        expect(choosers()).toBe(0);
+        expect(await expectUnchanged(() => choosers())).toBe(0);
     });
 
     test('read-only button + popover: calls from code still add; the file list still opens, the dialog never', async ({ page }) => {
@@ -195,14 +194,14 @@ test.describe('satellites on BlissElement', () => {
     });
 
     test('an unknown enum value is refused with input-rejected; the previous value stays', async ({ page }) => {
-        const r = await dz(page, 'ls').evaluate((el: any) => {
-            const seen: string[] = [];
-            el.addEventListener('input-rejected', (e: any) => seen.push(e.detail.configKey));
+        await attachEventRecorder(dz(page, 'ls'), ['input-rejected'], { mapDetail: (detail) => detail.configKey, shouldPrintToLog: false });
+        const value = await dz(page, 'ls').evaluate((el: any) => {
             el.setAttribute('list-appearance', 'grid');
             el.setAttribute('list-appearance', 'mosaic');
-            return { seen, value: el.listAppearance };
+            return el.listAppearance;
         });
-        expect(r).toEqual({ seen: ['listAppearance'], value: 'grid' });
+        expect(value).toBe('grid');
+        expect((await getRecordedEvents(page, 'input-rejected')).map((e) => e.detail)).toEqual(['listAppearance']);
     });
 
     test('picker readonly: focusable, aria-disabled, adds nothing; disabled is the presence attribute', async ({ page }) => {
@@ -218,9 +217,11 @@ test.describe('satellites on BlissElement', () => {
         await ro.locator('.dz__dropzone').click();
         await dragFiles(ro.locator('.dz__dropzone'), 'drop', ['ro.txt']);
         await dragFiles(dz(page, 'pk-dis').locator('.dz__dropzone'), 'drop', ['dis.txt']);
-        await page.waitForTimeout(200);
-        expect(choosers()).toBe(0);
-        expect(await dz(page, 'store-a').evaluate((el: any) => el.files.length)).toBe(0);
+        const state = await expectUnchanged(async () => ({
+            choosers: choosers(),
+            files: await dz(page, 'store-a').evaluate((el: any) => el.files.length),
+        }));
+        expect(state).toEqual({ choosers: 0, files: 0 });
         await dragFiles(dz(page, 'pk').locator('.dz__dropzone'), 'drop', ['ok.txt']);
         await expect.poll(() => dz(page, 'store-a').evaluate((el: any) => el.files.map((f: any) => f.name))).toEqual(['ok.txt']);
     });

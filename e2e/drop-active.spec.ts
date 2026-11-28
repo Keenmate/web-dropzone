@@ -1,4 +1,4 @@
-import { test, expect, loadFixture } from './fixtures';
+import { test, expect, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * `highlight-on-page-drag` — the "drop-active" state: while FILES are dragged
@@ -126,8 +126,8 @@ test('a silent drag (no dragover pulse — Esc on an external drag) clears it vi
 
 test('a text drag never activates', async ({ page }) => {
     await page.evaluate(() => (window as any).fixture.startDrag('text'));
-    await page.waitForTimeout(200);
-    for (const id of ['bulk', 'structural', 'picker']) expect(await isDropActive(page, id)).toBe(false);
+    const states = await expectUnchanged(() => Promise.all(['bulk', 'structural', 'picker'].map((id) => isDropActive(page, id))));
+    expect(states).toEqual([false, false, false]);
 });
 
 test('disconnect clears the drop-active state; the other instances stay drop-active', async ({ page }) => {

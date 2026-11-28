@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Section 9 — structural mode (render-mode="structural").
@@ -89,8 +89,8 @@ test.describe('renderFileItemCallback isInPopover', () => {
         await popover.locator('.pop-row', { hasText: 'b.txt' }).locator('.pop-remove').click();
         await expect.poll(() => pop.evaluate((el: any) => el.files.map((f: any) => f.name))).toEqual(['a.txt']);
         await expect(popover.locator('.pop-row')).toHaveCount(1);
-        await page.waitForTimeout(200); // past the next placement (the anchor check runs there)
-        await expect(popover).toBeVisible();
+        // Stays open past the next placement (the anchor check runs there).
+        expect(await expectUnchanged(() => popover.isVisible())).toBe(true);
     });
 
     test('the built-in row ✕ (real mouse click) keeps the popover open; the last remove closes it', async ({ page }) => {
@@ -105,8 +105,7 @@ test.describe('renderFileItemCallback isInPopover', () => {
 
         await popover.locator('tr', { hasText: 'b.txt' }).locator('.dz__popover-remove').click();
         await expect(popover.locator('.dz__popover-remove')).toHaveCount(1);
-        await page.waitForTimeout(200);
-        await expect(popover).toBeVisible();
+        expect(await expectUnchanged(() => popover.isVisible())).toBe(true);
         // The summary line (the popover's anchor) is patched in place, not rebuilt.
         expect(await lineBefore!.evaluate((el) => el.isConnected)).toBe(true);
         await expect(line).toContainText('1');
@@ -127,8 +126,7 @@ test.describe('renderFileItemCallback isInPopover', () => {
 
         await popover.locator('.pop-row', { hasText: 'b.txt' }).locator('.pop-remove').click();
         await expect(pop.locator('.dz__summary-line')).toHaveText('CUSTOM 1');
-        await page.waitForTimeout(200);
-        await expect(popover).toBeVisible();
+        expect(await expectUnchanged(() => popover.isVisible())).toBe(true);
         await expect(popover.locator('.pop-row')).toHaveCount(1);
     });
 });

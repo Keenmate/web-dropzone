@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture, getRecordedEvents } from './fixtures';
 
 /**
  * Every content-returning `render*Callback` reads its result through core
@@ -73,7 +73,8 @@ test('renderSummaryCallback: a Node is mounted (listeners survive), null = the b
     const node = host.locator('.dz__summary .cb-node');
     await expect(node).toHaveText('SUM:2');     // the cached node: its first text stays
     await node.click();
-    expect(await page.evaluate(() => (window as any).fixture.nodeClicks)).toBe(1);
+    // The listener attached when the callback built the node still fires once it is mounted.
+    expect(await getRecordedEvents(page, 'click')).toHaveLength(1);
     await setMode(page, 'summary', 'null');
     await rerun(page, 'summary', 'renderSummaryCallback');
     await expect(host.locator('.dz__summary-line')).toBeVisible();

@@ -1,4 +1,7 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture, uploadCalls } from './fixtures';
+import {
+    test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture, uploadCalls,
+    expectUnchanged, attachEventRecorder, getRecordedEvents, getRecordedTimeline,
+} from './fixtures';
 import type { Page } from '@playwright/test';
 
 /**
@@ -14,14 +17,23 @@ const PAGE = 'cancel';
 
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
-    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function'
-        && !!(window as any).fixture.log?.q);
 });
 
-const logOf = (page: Page, id: string): Promise<string[]> =>
-    page.evaluate((id) => [...(window as any).fixture.log[id]], id);
-const clearLog = (page: Page, id: string): Promise<void> =>
-    page.evaluate((id) => { (window as any).fixture.log[id].length = 0; }, id);
+/** Per page and dropzone: the timeline position `clearLog` was called at; `logOf` reads only what came after. */
+const clearedAt = new WeakMap<Page, Map<string, number>>();
+
+/** A dropzone's recorded events as "<event>:<name>[:extra]" lines (the page records the detail as "<name>[:extra]"). */
+const logOf = async (page: Page, id: string): Promise<string[]> => {
+    const since = clearedAt.get(page)?.get(id) ?? -1;
+    return (await getRecordedEvents<string>(page, { currentTarget: `#${id}` }))
+        .filter((event) => event.order > since)
+        .map((event) => `${event.name}:${event.detail}`);
+};
+const clearLog = async (page: Page, id: string): Promise<void> => {
+    const last = (await getRecordedTimeline(page)).reduce((max, entry) => Math.max(max, entry.order), -1);
+    if (!clearedAt.has(page)) clearedAt.set(page, new Map());
+    clearedAt.get(page)!.set(id, last);
+};
 const statusOf = (page: Page, id: string, name: string): Promise<string | undefined> =>
     page.evaluate(({ id, name }) => (window as any).fixture.status(id, name), { id, name });
 const callsOf = (page: Page, name: string): Promise<number> =>
@@ -29,15 +41,16 @@ const callsOf = (page: Page, name: string): Promise<number> =>
 
 test.describe('lifecycle bug fixes', () => {
     test('cancel during the auto-retry backoff → cancelled, no further attempt', async ({ page }) => {
+        await page.clock.install();
         await addNamed(page, 'policy', ['b.txt']);
         await expect.poll(() => pendingNames(page)).toContain('b.txt');
         await resolveUpload(page, 'b.txt', 'fail'); // attempt 1 fails → 400 ms backoff
         await expect.poll(() => callsOf(page, 'b.txt')).toBe(1);
         await dz(page, 'policy').evaluate((el: any) => el.cancelFile(el.files[0].id));
         await expect.poll(() => statusOf(page, 'policy', 'b.txt')).toBe('cancelled');
-        await page.waitForTimeout(700); // past the backoff
-        expect(await callsOf(page, 'b.txt')).toBe(1);
-        expect(await statusOf(page, 'policy', 'b.txt')).toBe('cancelled');
+        await page.clock.fastForward(700); // past the backoff
+        expect(await expectUnchanged(async () => [await callsOf(page, 'b.txt'), await statusOf(page, 'policy', 'b.txt')]))
+            .toEqual([1, 'cancelled']);
     });
 
     test('destroy() stops the queue — queued files are never started, no events after', async ({ page }) => {
@@ -46,10 +59,8 @@ test.describe('lifecycle bug fixes', () => {
         await dz(page, 'q').evaluate((el: any) => el.destroy());
         await clearLog(page, 'q');
         // The aborted first upload rejects; nothing else may start.
-        await page.waitForTimeout(150);
-        expect(await callsOf(page, '2.txt')).toBe(0);
-        expect(await callsOf(page, '3.txt')).toBe(0);
-        expect(await logOf(page, 'q')).toEqual([]);
+        expect(await expectUnchanged(async () => [await callsOf(page, '2.txt'), await callsOf(page, '3.txt'), await logOf(page, 'q')]))
+            .toEqual([0, 0, []]);
         expect(await page.evaluate(() => (window as any).fixture.aborted['1.txt'])).toBe(true);
     });
 
@@ -59,8 +70,7 @@ test.describe('lifecycle bug fixes', () => {
         await dz(page, 'stubborn').evaluate((el: any) => el.destroy());
         await clearLog(page, 'stubborn');
         await resolveUpload(page, 'late.txt', 'ok');
-        await page.waitForTimeout(100);
-        expect(await logOf(page, 'stubborn')).toEqual([]);
+        expect(await expectUnchanged(() => logOf(page, 'stubborn'))).toEqual([]);
     });
 
     test('a handler resolving after its file was removed emits nothing for it', async ({ page }) => {
@@ -72,8 +82,7 @@ test.describe('lifecycle bug fixes', () => {
         expect(await dz(page, 'stubborn').evaluate((el: any) => el.files.length)).toBe(0);
         await clearLog(page, 'stubborn');
         await resolveUpload(page, 'gone.txt', 'ok');
-        await page.waitForTimeout(100);
-        expect(await logOf(page, 'stubborn')).toEqual([]);
+        expect(await expectUnchanged(() => logOf(page, 'stubborn'))).toEqual([]);
     });
 
     test('a mode-flip rebuild reports the dropped files (file-remove + change)', async ({ page }) => {
@@ -88,6 +97,7 @@ test.describe('lifecycle bug fixes', () => {
     });
 
     test('cancel drops the held progress tick — no file-progress after the cancel', async ({ page }) => {
+        await page.clock.install();
         await addNamed(page, 'throttle', ['t.txt']);
         await expect.poll(() => pendingNames(page)).toContain('t.txt');
         await pumpProgress(page, 't.txt', 10); // leading edge
@@ -95,8 +105,9 @@ test.describe('lifecycle bug fixes', () => {
         await dz(page, 'throttle').evaluate((el: any) => el.cancelFile(el.files[0].id));
         await expect.poll(() => statusOf(page, 'throttle', 't.txt')).toBe('cancelled');
         await clearLog(page, 'throttle');
-        await page.waitForTimeout(450); // past the 300 ms throttle window
-        expect((await logOf(page, 'throttle')).filter((l) => l.startsWith('file-progress'))).toEqual([]);
+        await page.clock.fastForward(450); // past the 300 ms throttle window
+        expect(await expectUnchanged(async () => (await logOf(page, 'throttle')).filter((l) => l.startsWith('file-progress'))))
+            .toEqual([]);
     });
 
     for (const how of ['retryFile', 'resumeFile'] as const) {
@@ -122,8 +133,7 @@ test.describe('cancel rule', () => {
         expect(await statusOf(page, 'q', '2.txt')).toBe('cancelled');
         await resolveUpload(page, '1.txt', 'ok');
         await expect.poll(() => statusOf(page, 'q', '1.txt')).toBe('complete');
-        await page.waitForTimeout(50);
-        expect(await callsOf(page, '2.txt')).toBe(0);
+        expect(await expectUnchanged(() => callsOf(page, '2.txt'))).toBe(0);
     });
 
     test('a paused file cancels at once', async ({ page }) => {
@@ -147,20 +157,25 @@ test.describe('cancel rule', () => {
     test('handler ignoring the signal: "Cancelling…" + disabled buttons, then timeout → error (cancel-timeout), slot freed, late result ignored', async ({ page }) => {
         await addNamed(page, 'stubborn', ['s.txt', 'next.txt']);
         await expect.poll(() => pendingNames(page)).toEqual(['s.txt']);
+        // Frozen clock: the 300 ms cancel-timeout runs only when the spec moves time.
+        await page.clock.install();
+        await page.clock.pauseAt(Date.now() + 1000);
         const done = dz(page, 'stubborn').evaluate((el: any) => el.cancelFile(el.files[0].id).then(() => 'done'));
         await expect.poll(() => statusOf(page, 'stubborn', 's.txt')).toBe('cancelling');
+        await page.clock.runFor(100); // a few frames to render, still inside the timeout
         const row = dz(page, 'stubborn').locator('.dz__file-item[data-status="cancelling"]');
         await expect(row.locator('.dz__file-item-progress-text')).toHaveText('Cancelling…');
         await expect(row.locator('[data-dz-action="remove"]')).toBeDisabled();
         expect(await callsOf(page, 'next.txt')).toBe(0); // slot still held
+        await page.clock.runFor(250); // past the cancel-timeout
+        await page.clock.resume();
         expect(await done).toBe('done');
         expect(await statusOf(page, 'stubborn', 's.txt')).toBe('error');
         expect(await dz(page, 'stubborn').evaluate((el: any) => el.files[0].error)).toBe('cancel-timeout');
         await expect.poll(() => callsOf(page, 'next.txt')).toBe(1); // slot handed off on timeout
         await resolveUpload(page, 's.txt', 'ok'); // late — ignored
-        await page.waitForTimeout(50);
-        expect(await statusOf(page, 'stubborn', 's.txt')).toBe('error');
-        expect(await logOf(page, 'stubborn')).not.toContain('file-upload:s.txt');
+        expect(await expectUnchanged(async () => [await statusOf(page, 'stubborn', 's.txt'), (await logOf(page, 'stubborn')).includes('file-upload:s.txt')]))
+            .toEqual(['error', false]);
     });
 
     test('cancel-timeout-behavior="remove": a timed-out cancel removes the file', async ({ page }) => {
@@ -174,6 +189,9 @@ test.describe('cancel rule', () => {
     test('a handler RESOLVING while cancelling still ends cancelled', async ({ page }) => {
         await addNamed(page, 'stubborn', ['ok.txt']);
         await expect.poll(() => pendingNames(page)).toContain('ok.txt');
+        // Frozen clock: the 300 ms cancel-timeout cannot fire before the handler resolves.
+        await page.clock.install();
+        await page.clock.pauseAt(Date.now() + 1000);
         const done = dz(page, 'stubborn').evaluate((el: any) => el.cancelFile(el.files[0].id));
         await expect.poll(() => statusOf(page, 'stubborn', 'ok.txt')).toBe('cancelling');
         await resolveUpload(page, 'ok.txt', 'ok');
@@ -345,9 +363,9 @@ test.describe('element removal (removedCallback) vs DOM move', () => {
         await addNamed(page, 'mover', ['k1.txt']);
         await expect.poll(() => pendingNames(page)).toContain('k1.txt');
         await page.evaluate(() => document.getElementById('host-b')!.append(document.getElementById('mover')!));
-        await page.waitForTimeout(100); // past the removal check
-        expect(await page.evaluate(() => (window as any).fixture.aborted['k1.txt'])).toBeUndefined();
-        expect(await statusOf(page, 'mover', 'k1.txt')).toBe('uploading');
+        await page.evaluate(() => new Promise(requestAnimationFrame)); // core's removal check runs one frame after the disconnect
+        expect(await expectUnchanged(async () => [await page.evaluate(() => (window as any).fixture.aborted['k1.txt'] ?? null), await statusOf(page, 'mover', 'k1.txt')]))
+            .toEqual([null, 'uploading']);
         await resolveUpload(page, 'k1.txt', 'ok');
         await expect.poll(() => statusOf(page, 'mover', 'k1.txt')).toBe('complete');
     });
@@ -372,8 +390,8 @@ test.describe('element removal (removedCallback) vs DOM move', () => {
         await addNamed(page, 'keep', ['alive.txt']);
         await expect.poll(() => pendingNames(page)).toContain('alive.txt');
         await page.evaluate(() => { (window as any).fixture.el = document.getElementById('keep'); (window as any).fixture.el.remove(); });
-        await page.waitForTimeout(150);
-        expect(await page.evaluate(() => (window as any).fixture.aborted['alive.txt'])).toBeUndefined();
+        await page.evaluate(() => new Promise(requestAnimationFrame)); // core's removal check runs one frame after the disconnect
+        expect(await expectUnchanged(() => page.evaluate(() => (window as any).fixture.aborted['alive.txt'] ?? null))).toBeNull();
         // hasActiveUploads stays accurate while the kept-alive store is detached
         expect(await page.evaluate(() => (window as any).fixture.el.hasActiveUploads)).toBe(true);
         await resolveUpload(page, 'alive.txt', 'ok');
@@ -421,12 +439,12 @@ test.describe('multiple="false": a new file replaces the current one', () => {
     });
 
     test('a batch keeps only its first file (the rest are rejected, no file-add)', async ({ page }) => {
-        const rejected = await dz(page, 'single-idle').evaluate(async (el: any) => {
-            const out: string[] = [];
-            el.addEventListener('file-reject', (e: any) => e.detail.rejectedFiles.forEach((r: any) => out.push(`${r.file.name}:${r.validation.code}`)));
-            await el.addFiles([new File(['a'], 'a.txt'), new File(['b'], 'b.txt')]);
-            return out;
+        await attachEventRecorder(dz(page, 'single-idle'), ['file-reject'], {
+            mapDetail: (detail: any) => detail.rejectedFiles.map((r: any) => `${r.file.name}:${r.validation.code}`),
         });
+        await dz(page, 'single-idle').evaluate((el: any) => el.addFiles([new File(['a'], 'a.txt'), new File(['b'], 'b.txt')]));
+        const rejected = (await getRecordedEvents<string[]>(page, { name: 'file-reject', currentTarget: '#single-idle' }))
+            .flatMap((event) => event.detail);
         expect(rejected).toEqual(['b.txt:count']);
         expect(await names(page, 'single-idle')).toEqual(['a.txt']);
         expect(await logOf(page, 'single-idle')).not.toContain('file-add:b.txt');

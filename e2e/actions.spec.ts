@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Buttons through core `/actions` (SPEC §12.12): `beforeActionCallback` →
@@ -47,9 +47,11 @@ test('beforeActionCallback returning false keeps the file (no file-remove, no ac
     await page.evaluate(() => { (window as any).fixture.cancelActions = true; });
     await removeIn(page, 'acts', 'keep.txt').click();
     await expect.poll(async () => (await entries(page, 'acts')).length).toBe(1);
-    await page.waitForTimeout(100);
-    expect(await names(page, 'acts')).toEqual(['keep.txt']);
-    expect((await entries(page, 'acts')).map((e) => e.type)).toEqual(['before']);
+    const state = await expectUnchanged(async () => ({
+        names: await names(page, 'acts'),
+        types: (await entries(page, 'acts')).map((e) => e.type),
+    }));
+    expect(state).toEqual({ names: ['keep.txt'], types: ['before'] });
 });
 
 test('a satellite list button routes through the store: action + file-remove on <web-dropzone>', async ({ page }) => {

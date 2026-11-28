@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page, loadFixture, waitForFixtureReady } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture, waitForFixtureReady, expectUnchanged } from './fixtures';
 
 /**
  * Persistence of UI state (today: the user-resized popover size) keyed by
@@ -56,8 +56,9 @@ test.describe('localStorage (default sink)', () => {
     test('no storage-key → nothing is written', async ({ page }) => {
         await openPopover(page, 'none');
         await resizePopover(page, 'none', 400, 250);
-        await page.waitForTimeout(500);
-        const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('km-state:') || k.startsWith('dz-state:')));
+        // Watched well past the 250 ms save debounce.
+        const keys = await expectUnchanged(() => page.evaluate(() =>
+            Object.keys(localStorage).filter((k) => k.startsWith('km-state:') || k.startsWith('dz-state:'))), { duration: 500 });
         expect(keys).toEqual([]);
     });
 });
@@ -83,7 +84,9 @@ test.describe('saveStateCallback / loadStateCallback', () => {
     test('after a reload the callback state sizes the popover again', async ({ page }) => {
         await openPopover(page, 'cb');
         await resizePopover(page, 'cb', 380, 240);
-        await expect.poll(() => page.evaluate(() => (window as any).fixture.saveCalls.length)).toBeGreaterThan(0);
+        // The final size, not an earlier save from during the resize.
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.sink))
+            .toEqual(expect.objectContaining({ popoverWidth: 380, popoverHeight: 240 }));
         const saved = await page.evaluate(() => (window as any).fixture.sink);
         await page.reload();
         await waitForFixtureReady(page);

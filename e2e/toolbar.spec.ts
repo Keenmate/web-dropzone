@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page, loadFixture, uploadCalls } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page, loadFixture, uploadCalls, expectUnchanged } from './fixtures';
 
 /**
  * Bulk action buttons. The overall-progress strip (`<web-dropzone-progress>`
@@ -93,8 +93,11 @@ test.describe('overall-progress bulk actions', () => {
 
     test('without an upload pipeline no Pause / Resume all is offered', async ({ page }) => {
         await addNamed(page, 'no-pipe', ['a.txt']);
-        await page.waitForTimeout(100);
-        for (const a of ['pause-all', 'resume-all', 'retry-all']) await expect(btn(page, 'no-pipe', a)).toHaveCount(0);
+        await expect.poll(() => dz(page, 'no-pipe').evaluate((el: any) => el.files.length)).toBe(1);
+        const counts = await expectUnchanged(() => Promise.all(
+            ['pause-all', 'resume-all', 'retry-all'].map((a) => btn(page, 'no-pipe', a).count()),
+        ));
+        expect(counts).toEqual([0, 0, 0]);
     });
 });
 
@@ -133,8 +136,7 @@ test.describe('popover header actions', () => {
         });
         await openPopover(page);
         await btn(page, 'pop', 'clear').click();
-        await page.waitForTimeout(100);
-        expect(await dz(page, 'pop').evaluate((el: any) => el.files.length)).toBe(2);
+        expect(await expectUnchanged(() => dz(page, 'pop').evaluate((el: any) => el.files.length))).toBe(2);
     });
 
     test('a disabled dropzone: the summary line is off (SPEC §6.4 no interaction) — no popover, no Clear all', async ({ page }) => {
@@ -144,9 +146,11 @@ test.describe('popover header actions', () => {
         await expect(line).toHaveAttribute('aria-disabled', 'true');
         await expect(line).toHaveAttribute('tabindex', '-1');
         await line.click({ force: true });
-        await page.waitForTimeout(200);
-        await expect(dz(page, 'pop').locator('.dz__popover')).toHaveCount(0);
-        expect(await dz(page, 'pop').evaluate((el: any) => el.files.length)).toBe(1);
+        const state = await expectUnchanged(async () => ({
+            popovers: await dz(page, 'pop').locator('.dz__popover').count(),
+            files: await dz(page, 'pop').evaluate((el: any) => el.files.length),
+        }));
+        expect(state).toEqual({ popovers: 0, files: 1 });
     });
 
     test('with files, clicking the button selector opens the file dialog — the popover stays closed (NOTES #11)', async ({ page }) => {
@@ -156,8 +160,7 @@ test.describe('popover header actions', () => {
             dz(page, 'pop').locator('.dz__button').click(),
         ]);
         expect(chooser).toBeTruthy();
-        await page.waitForTimeout(100);
-        await expect(dz(page, 'pop').locator('.dz__popover')).toHaveCount(0);
+        expect(await expectUnchanged(() => dz(page, 'pop').locator('.dz__popover').count())).toBe(0);
     });
 
     test('with files, the popover opens from its own summary chip, not the button (NOTES #11)', async ({ page }) => {

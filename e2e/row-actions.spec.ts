@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page, loadFixture, uploadCalls } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page, loadFixture, uploadCalls, expectUnchanged } from './fixtures';
 
 /**
  * Per-row action buttons (UI path, not the methods — api.spec / upload-edge
@@ -77,8 +77,7 @@ test.describe('action slot follows status', () => {
         page.on('filechooser', () => { choosers++; });
         await addNamed(page, 'rows', ['a.txt']);
         await action(page, 'rows', 'a.txt').click();
-        await page.waitForTimeout(200);
-        expect(choosers).toBe(0);
+        expect(await expectUnchanged(() => choosers)).toBe(0);
     });
 });
 
@@ -113,9 +112,11 @@ test.describe('remove ✕', () => {
         await expect.poll(() => status(page, 'rows', 'keep.txt')).toBe('uploading');
         await dz(page, 'rows').evaluate((el: any) => { el.beforeFilesRemoveCallback = () => false; });
         await removeBtn(page, 'rows', 'keep.txt').click();
-        await page.waitForTimeout(100);
-        expect(await status(page, 'rows', 'keep.txt')).toBe('uploading');
-        await expect(row(page, 'rows', 'keep.txt')).toHaveCount(1);
+        const state = await expectUnchanged(async () => ({
+            status: await status(page, 'rows', 'keep.txt'),
+            rows: await row(page, 'rows', 'keep.txt').count(),
+        }));
+        expect(state).toEqual({ status: 'uploading', rows: 1 });
     });
 
     test('⊘ asks beforeFilesCancelCallback (veto → keeps uploading)', async ({ page }) => {
@@ -123,8 +124,7 @@ test.describe('remove ✕', () => {
         await expect.poll(() => status(page, 'rows', 'v.txt')).toBe('uploading');
         await dz(page, 'rows').evaluate((el: any) => { el.beforeFilesCancelCallback = () => false; });
         await cancelBtn(page, 'rows', 'v.txt').click();
-        await page.waitForTimeout(100);
-        expect(await status(page, 'rows', 'v.txt')).toBe('uploading');
+        expect(await expectUnchanged(() => status(page, 'rows', 'v.txt'))).toBe('uploading');
     });
 
     test('a cancelled row offers Retry (cancelled counts as failed, needs user intervention)', async ({ page }) => {

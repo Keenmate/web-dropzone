@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, dragFiles, logLines, type Page, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, dragFiles, logLines, type Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Inputs changed AFTER the store was built must take effect (core: every input
@@ -70,8 +70,7 @@ test.describe('display + mode', () => {
         await expect.poll(() => logLines(page, 'flip')).toEqual(['ready:']);
         await setAttr(page, 'flip', 'display-mode', 'list');
         await expect(dz(page, 'flip').locator('.dz__dropzone--card')).toHaveCount(1);
-        await page.waitForTimeout(50);
-        expect(await logLines(page, 'flip')).toEqual(['ready:']);
+        expect(await expectUnchanged(() => logLines(page, 'flip'))).toEqual(['ready:']);
         // The rebuilt store works: a drop on the new picker adds.
         await dragFiles(dz(page, 'flip').locator('.dz__dropzone'), 'drop', ['x.txt']);
         await expect.poll(() => names(page, 'flip')).toEqual(['x.txt']);

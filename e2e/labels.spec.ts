@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, loadFixture, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * `labels` — the UI-string input (partial object, merged per key over the
@@ -11,7 +11,6 @@ const PAGE = 'cancel';
 
 test.beforeEach(async ({ page }) => {
     await loadFixture(page, PAGE);
-    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function' && !!(window as any).fixture.log?.q);
 });
 
 const rowOf = (page: import('@playwright/test').Page, id: string, name: string) =>
@@ -43,14 +42,12 @@ test('property: per-key merge, placeholders, live re-render', async ({ page }) =
     await expect(dz(page, 'q').locator('[data-dz-action="cancel-all"]')).toHaveText('Zrušit vše');
     await expect(dz(page, 'q').locator('.dz__dropzone-text')).toHaveText('Sem soubory');
     // null = unset (core rc26 toObject: no row default → null clears, no input-rejected) → the defaults
-    const refused = await dz(page, 'q').evaluate(async (el: any) => {
-        const seen: string[] = [];
-        el.addEventListener('input-rejected', (e: any) => seen.push(e.detail.configKey));
+    await attachEventRecorder(dz(page, 'q'), ['input-rejected'], { mapDetail: (detail) => detail.configKey, shouldPrintToLog: false });
+    await dz(page, 'q').evaluate(async (el: any) => {
         el.labels = null;
         await el.whenSettled();
-        return seen;
     });
-    expect(refused).toEqual([]);
+    expect(await getRecordedEvents(page, 'input-rejected')).toEqual([]);
     await expect(row.locator('[data-dz-action="cancel"]')).toHaveAttribute('aria-label', 'Cancel a.txt');
     // undefined resets to the defaults too (SPEC §6.1)
     await dz(page, 'q').evaluate(async (el: any) => { el.labels = { 'ariaLabels.cancelFile': 'Zrušit {ctx.name}' }; await el.whenSettled(); });

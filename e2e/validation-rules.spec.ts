@@ -1,4 +1,4 @@
-import { test, expect, type Page, dz, log, loadFixture } from './fixtures';
+import { test, expect, type Page, dz, log, loadFixture, getRecordedEvents } from './fixtures';
 
 /**
  * Section 14 — additional validation rules.
@@ -135,7 +135,7 @@ test.describe('mixed rejection codes', () => {
             { name: 'over.txt', size: 10 },
         ]);
         expect(await dz(page, 'mixed').evaluate((el: any) => el.files.map((f: any) => f.name))).toEqual(['ok1.txt', 'ok2.txt']);
-        expect(await page.evaluate(() => (window as any).fixture.mixedRejectEvents)).toBe(1);
+        expect(await getRecordedEvents(page, { name: 'file-reject', currentTarget: '#mixed' })).toHaveLength(1);
         const text = await log(page, 'mixed').textContent();
         expect(text).toContain('type pic.png');
         expect(text).toContain('size big.txt');

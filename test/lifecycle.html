@@ -39,7 +39,7 @@
     </div>
 
     <script type="module">
-        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { attachEventRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         ensureFixtureHooks();
 
@@ -47,8 +47,7 @@
         import { installAddNamed, installPump } from './fixture-kit.js';
         installAddNamed();
         const handler = installPump();
-        const log = document.querySelector('[data-testid="lc-log"]');
-        document.getElementById('lc').addEventListener('ready', () => { log.textContent += 'ready:\n'; });
+        attachEventRecorder(document.getElementById('lc'), ['ready'], { renderLogLine: (type) => `${type}:` });
 
         // Move helper: append to the other slot in ONE operation (a DOM move =
         // disconnectedCallback → connectedCallback, same task).

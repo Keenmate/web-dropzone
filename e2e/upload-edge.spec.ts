@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture, uploadCalls } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture, uploadCalls, expectUnchanged } from './fixtures';
 
 /**
  * Section 16 — upload pipeline edge cases.
@@ -104,8 +104,8 @@ test.describe('sink-completed', () => {
         const firstName = (await pendingNames(page))[0];
         await resolveUpload(page, firstName, 'ok');
 
-        // Wait for the delay timer + a frame.
-        await page.waitForTimeout(150);
+        await expect.poll(() => dz(page, 'reorder').evaluate((el: any) =>
+            el.files.find((f: any) => f.status === 'complete')?.name)).toBe(firstName);
 
         // The completed file's id should land at the end of the ordered set.
         const lastName = await dz(page, 'reorder').evaluate((el: any) => {
@@ -199,11 +199,11 @@ test.describe('retryPolicy (auto-retry on handler rejection)', () => {
             await resolveUpload(page, 'ex.txt', 'fail');
         }
         await expect.poll(() => status(page, 'ex.txt')).toBe('error');
-        await page.waitForTimeout(300);
-        expect((await calls(page, 'ex.txt')).length).toBe(3);
+        expect(await expectUnchanged(() => calls(page, 'ex.txt').then((c) => c.length))).toBe(3);
     });
 
     test('pausing during the backoff window aborts the pending retry', async ({ page }) => {
+        await page.clock.install();
         await dz(page, 'policy').evaluate(async (el: any) => {
             el.retryPolicy = { attempts: 3, delayMs: 400, backoff: 1 };
             await el.whenSettled();
@@ -212,9 +212,9 @@ test.describe('retryPolicy (auto-retry on handler rejection)', () => {
         await expect.poll(() => pendingNames(page)).toContain('pz.txt');
         await resolveUpload(page, 'pz.txt', 'fail');
         await dz(page, 'policy').evaluate((el: any) => el.pauseFile(el.files[0].id));
-        await page.waitForTimeout(700);
-        expect((await calls(page, 'pz.txt')).length).toBe(1);
-        expect(await pendingNames(page)).not.toContain('pz.txt');
+        await page.clock.fastForward(700); // past the 400 ms backoff
+        const after = await expectUnchanged(async () => [(await calls(page, 'pz.txt')).length, (await pendingNames(page)).includes('pz.txt')]);
+        expect(after).toEqual([1, false]);
     });
 
     test('auto-retry does not write to the console outside /logging', async ({ page }) => {
@@ -270,9 +270,15 @@ test.describe('sink-completed-delay', () => {
         await addNamed(page, 'reorder-delay', ['r1.txt', 'r2.txt', 'r3.txt']);
         await expect.poll(() => pendingNames(page).then((n) => n.length)).toBe(3);
         await expect.poll(() => visualOrder(page)).toEqual(['r1.txt', 'r2.txt', 'r3.txt']);
+        // Frozen clock: the 600 ms delay only runs when the spec moves time.
+        await page.clock.install();
+        await page.clock.pauseAt(Date.now() + 1000);
         await resolveUpload(page, 'r1.txt', 'ok');
-        await page.waitForTimeout(250);
-        expect(await visualOrder(page)).toEqual(['r1.txt', 'r2.txt', 'r3.txt']);
-        await expect.poll(() => visualOrder(page), { timeout: 2000 }).toEqual(['r2.txt', 'r3.txt', 'r1.txt']);
+        await expect.poll(() => dz(page, 'reorder-delay').evaluate((el: any) => el.files[0].status)).toBe('complete');
+        await page.clock.runFor(500);
+        expect(await expectUnchanged(() => visualOrder(page))).toEqual(['r1.txt', 'r2.txt', 'r3.txt']);
+        await page.clock.runFor(200);
+        await page.clock.resume();
+        await expect.poll(() => visualOrder(page)).toEqual(['r2.txt', 'r3.txt', 'r1.txt']);
     });
 });

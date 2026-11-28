@@ -1,4 +1,4 @@
-import { test, expect, dz, dragFiles, trackFileChoosers, type Page, loadFixture } from './fixtures';
+import { test, expect, dz, dragFiles, trackFileChoosers, type Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Disabled state: no user path (click → file dialog, drop, overlay) adds files.
@@ -31,8 +31,7 @@ test.describe('disabled host', () => {
 
     test('clicking the card does not open the file dialog', async ({ page }) => {
         await card(page, 'dis').click({ force: true });
-        await page.waitForTimeout(250);
-        expect(choosers()).toBe(0);
+        expect(await expectUnchanged(choosers)).toBe(0);
     });
 
     test('dropping files adds nothing and does not light up the card', async ({ page }) => {
@@ -40,15 +39,12 @@ test.describe('disabled host', () => {
         await expect(card(page, 'dis')).not.toHaveClass(/dz__dropzone--active/);
         await dragFiles(card(page, 'dis'), 'drop', ['a.txt']);
         await dragFiles(card(page, 'dis-btn'), 'drop', ['b.txt']);
-        await page.waitForTimeout(100);
-        expect(await count(page, 'dis')).toBe(0);
-        expect(await count(page, 'dis-btn')).toBe(0);
+        expect(await expectUnchanged(() => Promise.all([count(page, 'dis'), count(page, 'dis-btn')]))).toEqual([0, 0]);
     });
 
     test('a file drag does not mount the overlay', async ({ page }) => {
         await dragFiles(page.locator('body'), 'dragenter');
-        await page.waitForTimeout(100);
-        await expect(page.locator('.dz__overlay')).toHaveCount(0);
+        expect(await expectUnchanged(() => page.locator('.dz__overlay').count())).toBe(0);
     });
 });
 
@@ -65,8 +61,7 @@ test.describe('reactive toggle', () => {
         await dz(page, 'dis').evaluate(async (el: any) => { el.isDisabled = true; await el.whenSettled(); });
         await expect(card(page, 'dis')).toHaveClass(/dz__dropzone--disabled/);
         await dragFiles(card(page, 'dis'), 'drop', ['b.txt']);
-        await page.waitForTimeout(100);
-        expect(await count(page, 'dis')).toBe(1);
+        expect(await expectUnchanged(() => count(page, 'dis'))).toBe(1);
     });
 
     test('removing the disabled attribute enables drops', async ({ page }) => {
@@ -94,8 +89,7 @@ test.describe('<fieldset disabled>', () => {
         // Form-associated custom elements match :disabled via the fieldset natively.
         expect(await dz(page, 'in-fs').evaluate((el) => el.matches(':disabled'))).toBe(true);
         await dragFiles(card(page, 'in-fs'), 'drop', ['a.txt']);
-        await page.waitForTimeout(150);
-        expect(await count(page, 'in-fs')).toBe(0);
+        expect(await expectUnchanged(() => count(page, 'in-fs'))).toBe(0);
     });
 
     test('re-enabling the fieldset re-enables the dropzone; el.isDisabled reports the author value', async ({ page }) => {
@@ -111,8 +105,7 @@ test.describe('<fieldset disabled>', () => {
         await page.locator('#fs').evaluate((fs: HTMLFieldSetElement) => { fs.disabled = true; });
         await page.locator('#fs').evaluate((fs: HTMLFieldSetElement) => { fs.disabled = false; });
         await dragFiles(card(page, 'in-fs'), 'drop', ['a.txt']);
-        await page.waitForTimeout(150);
-        expect(await count(page, 'in-fs')).toBe(0);
+        expect(await expectUnchanged(() => count(page, 'in-fs'))).toBe(0);
         expect(await dz(page, 'in-fs').evaluate((el: any) => el.isDisabled)).toBe(true);
     });
 
@@ -120,8 +113,7 @@ test.describe('<fieldset disabled>', () => {
         await page.locator('#fs').evaluate((fs: HTMLFieldSetElement) => { fs.disabled = true; });
         await dz(page, 'in-fs').evaluate(async (el: any) => { el.isDisabled = true; await el.whenSettled(); el.isDisabled = false; await el.whenSettled(); });
         await dragFiles(card(page, 'in-fs'), 'drop', ['a.txt']);
-        await page.waitForTimeout(150);
-        expect(await count(page, 'in-fs')).toBe(0);
+        expect(await expectUnchanged(() => count(page, 'in-fs'))).toBe(0);
     });
 });
 
@@ -132,9 +124,7 @@ test.describe('readonly host (C5)', () => {
         await expect(card(page, 'ro')).not.toHaveClass(/dz__dropzone--disabled/);
         await card(page, 'ro').click({ force: true });
         await dragFiles(card(page, 'ro'), 'drop', ['a.txt']);
-        await page.waitForTimeout(100);
-        expect(choosers()).toBe(0);
-        expect(await count(page, 'ro')).toBe(0);
+        expect(await expectUnchanged(async () => [choosers(), await count(page, 'ro')])).toEqual([0, 0]);
     });
 
     test('programmatic files show without a Remove button and ARE submitted with the form', async ({ page }) => {
@@ -215,11 +205,10 @@ test.describe('disabled store with files (SPEC §6.4: no interaction, not focusa
         await setDisabled(page, true);
         await dz(page, 'dis-files').locator('[data-dz-action="remove"]').click({ force: true });
         await dz(page, 'dis-ls').locator('[data-dz-action="remove"]').click({ force: true });
-        await page.waitForTimeout(200);
         // (an uploading row's remove cancels first — the file would sit in `cancelling`)
         const statuses = (id: string) => dz(page, id).evaluate((el: any) => el.files.map((f: any) => f.status));
-        expect(await statuses('dis-files')).toEqual(['uploading', 'pending']);
-        expect(await statuses('dis-store')).toEqual(['uploading', 'pending']);
+        expect(await expectUnchanged(() => Promise.all([statuses('dis-files'), statuses('dis-store')])))
+            .toEqual([['uploading', 'pending'], ['uploading', 'pending']]);
         await dz(page, 'dis-store').evaluate(async (el: any) => { await el.removeFile(el.files[0].id); });
         expect(await count(page, 'dis-store')).toBe(1);
     });
@@ -263,8 +252,7 @@ test.describe('satellites follow their store (SPEC §6.4; only the picker has it
         await expect.poll(() => controlStates(page, 'fs-prog')).toEqual(['pause-all:off', 'cancel-all:off']);
         await expect(dz(page, 'fs-ind').locator('button.dz__indicator-chip')).toBeDisabled();
         await dz(page, 'fs-ls').locator('[data-dz-action="remove"]').click({ force: true });
-        await page.waitForTimeout(150);
-        expect(await count(page, 'fs-store')).toBe(2);
+        expect(await expectUnchanged(() => count(page, 'fs-store'))).toBe(2);
 
         await setFieldset(false);
         await expect.poll(() => controlStates(page, 'fs-ls')).toEqual(['row-action', 'cancel', 'remove', 'toggle-visible'].map((n) => `${n}:on`));
@@ -278,8 +266,7 @@ test.describe('satellites follow their store (SPEC §6.4; only the picker has it
         // list: no user removal (hidden), the rest focusable / usable like the store's own list
         await expect(dz(page, 'ro-ls').locator('[data-dz-action="remove"]')).toHaveClass(/--hidden/);
         await dz(page, 'ro-ls').locator('[data-dz-action="remove"]').click({ force: true });
-        await page.waitForTimeout(150);
-        expect(await count(page, 'ro-store')).toBe(2);
+        expect(await expectUnchanged(() => count(page, 'ro-store'))).toBe(2);
         await expect(dz(page, 'ro-ls').locator('[data-dz-action="toggle-visible"]')).toBeEnabled();
         // progress: uploads keep running under readonly, the bulk controls stay on
         await expect.poll(() => controlStates(page, 'ro-prog')).toEqual(['pause-all:on', 'cancel-all:on']);
@@ -289,9 +276,7 @@ test.describe('satellites follow their store (SPEC §6.4; only the picker has it
         const pkCard = dz(page, 'ro-pk').locator('.dz__dropzone');
         await expect(pkCard).toHaveClass(/dz__dropzone--readonly/);
         await dragFiles(pkCard, 'drop', ['x.txt']);
-        await page.waitForTimeout(150);
-        expect(await count(page, 'ro-store')).toBe(2);
-        expect(choosers()).toBe(0);
+        expect(await expectUnchanged(async () => [await count(page, 'ro-store'), choosers()])).toEqual([2, 0]);
 
         // live flip: the store leaves readonly → the list offers Remove again
         await dz(page, 'ro-store').evaluate(async (el: any) => { el.isReadonly = false; await el.whenSettled(); });

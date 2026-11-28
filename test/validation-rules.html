@@ -65,7 +65,7 @@
     </div>
 
     <script type="module">
-        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { attachEventRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         ensureFixtureHooks();
 
@@ -83,9 +83,8 @@
             });
         };
         ['min-size', 'max-total', 'min-count', 'dedupe-name', 'dedupe-ns', 'accept-ext', 'mixed'].forEach(wireLog);
-        // Number of file-reject dispatches on #mixed (one batch → one event).
-        window.fixture.mixedRejectEvents = 0;
-        document.getElementById('mixed').addEventListener('file-reject', () => { window.fixture.mixedRejectEvents++; });
+        // file-reject dispatches on #mixed (one batch → one event).
+        attachEventRecorder(document.getElementById('mixed'), ['file-reject'], { shouldPrintToLog: false });
 
         // Track submit attempts on the min-count form
         document.getElementById('min-count-form').addEventListener('submit', (e) => {

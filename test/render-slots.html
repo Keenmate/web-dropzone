@@ -42,7 +42,7 @@
     </div>
 
     <script type="module">
-        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { attachEventRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         ensureFixtureHooks();
 
@@ -64,7 +64,7 @@
                         const n = document.createElement('span');
                         n.className = `cb-${key} cb-node`;
                         n.textContent = html;
-                        n.addEventListener('click', () => { window.fixture.nodeClicks = (window.fixture.nodeClicks ?? 0) + 1; });
+                        attachEventRecorder(n, ['click'], { shouldPrintToLog: false });
                         nodes[key] = n;
                     }
                     return nodes[key];

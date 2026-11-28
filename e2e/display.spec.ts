@@ -1,4 +1,4 @@
-import { test, expect, dz, dragFiles, loadFixture } from './fixtures';
+import { test, expect, dz, dragFiles, loadFixture, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * Section 1 — selector-appearance.
@@ -151,19 +151,25 @@ test.describe('text inputs', () => {
 
 test.describe('labels — validation messages', () => {
     test('rejections carry the labelled message ({ctx.count} / {ctx.name} read the spot context)', async ({ page }) => {
-        const out = await page.evaluate(async () => {
+        await page.evaluate(async () => {
             const el = document.createElement('web-dropzone') as any;
+            el.id = 'labelled-errors';
             el.setAttribute('max-file-count', '1');
             el.setAttribute('display-mode', 'list');
             el.labels = { 'errors.maxFileCount': 'Jen {ctx.count} soubor', 'errors.duplicate': 'Dvojitý: {ctx.name}' };
             document.body.append(el);
             await el.whenReady();
-            const errors: string[] = [];
-            el.addEventListener('file-reject', (e: any) => e.detail.rejectedFiles.forEach((r: any) => errors.push(r.validation.error)));
+        });
+        const created = page.locator('#labelled-errors');
+        await attachEventRecorder(created, ['file-reject'], {
+            mapDetail: (detail) => detail.rejectedFiles.map((r: any) => r.validation.error),
+            shouldPrintToLog: false,
+        });
+        await created.evaluate(async (el: any) => {
             await el.addFiles([new File(['a'], 'a.txt'), new File(['b'], 'b.txt')]);
             el.remove();
-            return errors;
         });
-        expect(out).toEqual(['Jen 1 soubor']);
+        const errors = (await getRecordedEvents<string[]>(page, 'file-reject')).flatMap((e) => e.detail);
+        expect(errors).toEqual(['Jen 1 soubor']);
     });
 });

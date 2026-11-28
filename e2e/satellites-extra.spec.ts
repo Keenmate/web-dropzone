@@ -1,4 +1,4 @@
-import { test, expect, addNamed, dz, pendingNames, resolveUpload, dragFiles, type Page, loadFixture } from './fixtures';
+import { test, expect, addNamed, dz, pendingNames, resolveUpload, dragFiles, type Page, loadFixture, expectUnchanged, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * Section 18 — indicator + progress satellites.
@@ -79,8 +79,7 @@ test.describe('<web-dropzone-picker> attributes', () => {
     test('disabled picker: button disabled, drops ignored — the store and other pickers stay enabled', async ({ page }) => {
         await expect(dz(page, 'pick-dis').locator('.dz__button')).toBeDisabled();
         await dragFiles(dz(page, 'pick-dis').locator('.dz__dropzone'), 'drop', ['x.txt']);
-        await page.waitForTimeout(100);
-        expect(await satFiles(page)).toEqual([]);
+        expect(await expectUnchanged(() => satFiles(page))).toEqual([]);
         await expect(dz(page, 'pick-btn').locator('.dz__button')).toBeEnabled();
     });
 
@@ -154,13 +153,9 @@ test.describe('<web-dropzone-indicator> drawer — core overlay tree', () => {
 
     test('drawer-mode is an enum: an unknown value is refused, a change applies on the next open', async ({ page }) => {
         const ind = dz(page, 'ind-left');
-        const rejected = await ind.evaluate((el: any) => {
-            const seen: string[] = [];
-            el.addEventListener('input-rejected', (e: any) => seen.push(e.detail.configKey));
-            el.setAttribute('drawer-mode', 'sometimes');
-            return seen;
-        });
-        expect(rejected).toEqual(['drawerMode']);
+        await attachEventRecorder(ind, ['input-rejected'], { mapDetail: (detail) => detail.configKey, shouldPrintToLog: false });
+        await ind.evaluate((el: any) => el.setAttribute('drawer-mode', 'sometimes'));
+        expect((await getRecordedEvents(page, 'input-rejected')).map((e) => e.detail)).toEqual(['drawerMode']);
         await chip(page).click();
         await isOpen(page, true);
         await ind.evaluate((el: any) => { el.drawerMode = 'modal'; });
@@ -293,13 +288,9 @@ test.describe('<web-dropzone-indicator> attributes', () => {
     });
 
     test('an unknown position is refused (core invalid rule: previous kept, input-rejected); live change applies', async ({ page }) => {
-        const rejected = await dz(page, 'ind-left').evaluate((el: any) => {
-            const seen: string[] = [];
-            el.addEventListener('input-rejected', (e: any) => seen.push(e.detail.configKey));
-            el.setAttribute('position', 'diagonal');
-            return seen;
-        });
-        expect(rejected).toEqual(['position']);
+        await attachEventRecorder(dz(page, 'ind-left'), ['input-rejected'], { mapDetail: (detail) => detail.configKey, shouldPrintToLog: false });
+        await dz(page, 'ind-left').evaluate((el) => el.setAttribute('position', 'diagonal'));
+        expect((await getRecordedEvents(page, 'input-rejected')).map((e) => e.detail)).toEqual(['position']);
         await expect(dz(page, 'ind-left')).toHaveAttribute('position', 'left'); // reflected back
         await expect(dz(page, 'ind-left')).toHaveAttribute('data-position', 'left');
         await dz(page, 'ind-left').evaluate((el) => el.setAttribute('position', 'top'));

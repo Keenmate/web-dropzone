@@ -75,7 +75,7 @@
     </div>
 
     <script type="module">
-        import { createCallRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+        import { attachEventRecorder, createCallRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         ensureFixtureHooks();
 
@@ -117,31 +117,26 @@
             }, { shouldPrintToLog: false, mapArgs: ({ file }) => [{ name: file.name }] });
         }
 
-        // Per-dropzone event log: "<event>:<name>[:extra]".
-        window.fixture.log = {};
-        const LOGGED = ['file-add', 'file-remove', 'file-delete', 'change', 'file-progress',
+        // Every dropzone's events, recorded with detail "<name>[:extra]" — the spec reads
+        // them per dropzone as "<event>:<name>[:extra]".
+        const RECORDED = ['file-add', 'file-remove', 'file-delete', 'change', 'file-progress',
             'file-status-change', 'file-upload', 'file-cancel', 'file-retry'];
-        function wire(el) {
-            const id = el.id;
-            window.fixture.log[id] = [];
-            el.uploadFileCallback = makeHandler(id);
-            for (const name of LOGGED) {
-                el.addEventListener(name, (e) => {
-                    const d = e.detail ?? {};
-                    const fname = d.file?.name ?? '';
-                    const extra = name === 'file-status-change' ? `:${d.oldStatus}>${d.newStatus}`
-                        : name === 'file-progress' ? `:${d.progress}`
-                        : name === 'file-cancel' ? `:${d.result}`
-                        : '';
-                    window.fixture.log[id].push(`${name}:${fname}${extra}`);
-                });
-            }
+        function mapDetail(detail, event) {
+            const d = detail ?? {};
+            const fname = d.file?.name ?? '';
+            const extra = event.type === 'file-status-change' ? `:${d.oldStatus}>${d.newStatus}`
+                : event.type === 'file-progress' ? `:${d.progress}`
+                : event.type === 'file-cancel' ? `:${d.result}`
+                : '';
+            return `${fname}${extra}`;
         }
 
-        customElements.whenDefined('web-dropzone').then(() => {
-            for (const el of document.querySelectorAll('web-dropzone')) wire(el);
-            document.getElementById('policy').retryPolicy = { attempts: 3, delayMs: 400, backoff: 1 };
-        });
+        await customElements.whenDefined('web-dropzone');
+        for (const el of document.querySelectorAll('web-dropzone')) {
+            el.uploadFileCallback = makeHandler(el.id);
+            attachEventRecorder(el, RECORDED, { mapDetail, shouldPrintToLog: false });
+        }
+        document.getElementById('policy').retryPolicy = { attempts: 3, delayMs: 400, backoff: 1 };
 
         window.fixture.addNamed = (id, names) => {
             const dz = document.getElementById(id);

@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, logLines, type Page, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, type Page, loadFixture, expectUnchanged, getRecordedEvents } from './fixtures';
 
 /**
  * Lifecycle — a DOM move (re-parent / reorder) is `disconnect()` → `connect()`
@@ -15,6 +15,8 @@ const PAGE = 'lifecycle';
 
 const move = (page: Page, id: string, to: string) =>
     page.evaluate(({ id, to }) => (window as any).fixture.move(id, to), { id, to });
+const readyCount = (page: Page) =>
+    getRecordedEvents(page, { name: 'ready', currentTarget: '#lc' }).then((events) => events.length);
 const files = (page: Page) =>
     dz(page, 'lc').evaluate((el: any) => el.files.map((f: any) => `${f.name}:${f.status}`));
 
@@ -26,8 +28,7 @@ test.describe('re-parent keeps state (D1)', () => {
     test('queued files survive a move', async ({ page }) => {
         await addNamed(page, 'lc', ['a.txt', 'b.txt']);
         await move(page, 'lc', 'slot-b');
-        await page.waitForTimeout(100);
-        expect(await files(page)).toEqual(['a.txt:pending', 'b.txt:pending']);
+        expect(await expectUnchanged(() => files(page))).toEqual(['a.txt:pending', 'b.txt:pending']);
         await expect(dz(page, 'lc').locator('.dz__file-item')).toHaveCount(2);
     });
 
@@ -36,19 +37,17 @@ test.describe('re-parent keeps state (D1)', () => {
         await dz(page, 'lc').evaluate((el: any) => { void el.uploadFile(el.files[0].id); });
         await expect.poll(() => pendingNames(page)).toEqual(['up.txt']);
         await move(page, 'lc', 'slot-b');
-        await page.waitForTimeout(100);
         // Not aborted: the handler's promise is still parked.
-        expect(await pendingNames(page)).toEqual(['up.txt']);
+        expect(await expectUnchanged(() => pendingNames(page))).toEqual(['up.txt']);
         await resolveUpload(page, 'up.txt');
         await expect.poll(() => files(page)).toEqual(['up.txt:complete']);
     });
 
     test('a move does not rebuild — `ready` fires once', async ({ page }) => {
-        await expect.poll(() => logLines(page, 'lc')).toEqual(['ready:']);
+        await expect.poll(() => readyCount(page)).toBe(1);
         await move(page, 'lc', 'slot-b');
         await move(page, 'lc', 'slot-a');
-        await page.waitForTimeout(100);
-        expect(await logLines(page, 'lc')).toEqual(['ready:']);
+        expect(await expectUnchanged(() => readyCount(page))).toBe(1);
     });
 });
 
@@ -105,21 +104,19 @@ test.describe('re-parent keeps the element working', () => {
         await move(page, 'lc-ov', 'ov-home');
         await dragFiles(page.locator('body'), 'dragenter');
         await expect(page.locator('.dz__overlay')).toHaveCount(1);
-        await page.waitForTimeout(100);
-        await expect(page.locator('.dz__overlay')).toHaveCount(1);
+        expect(await expectUnchanged(() => page.locator('.dz__overlay').count())).toBe(1);
     });
 
     test('a removed (not re-inserted) overlay dropzone stops reacting to drags', async ({ page }) => {
         await page.locator('#lc-ov').evaluate((el) => el.remove());
         await dragFiles(page.locator('body'), 'dragenter');
-        await page.waitForTimeout(100);
-        await expect(page.locator('.dz__overlay')).toHaveCount(0);
+        expect(await expectUnchanged(() => page.locator('.dz__overlay').count())).toBe(0);
     });
 });
 
 test.describe('core lifecycle — defer / release / destroy', () => {
     test('defer holds the first build until release(); ready fires once, then', async ({ page }) => {
-        const held = await page.evaluate(async () => {
+        await page.evaluate(() => {
             const el = document.createElement('web-dropzone') as any;
             el.id = 'deferred';
             el.setAttribute('defer', '');
@@ -127,9 +124,9 @@ test.describe('core lifecycle — defer / release / destroy', () => {
             (window as any).fixture.deferReady = 0;
             el.addEventListener('ready', () => { (window as any).fixture.deferReady++; });
             document.getElementById('slot-b')!.append(el);
-            await new Promise(r => setTimeout(r, 30));
-            return { ready: (window as any).fixture.deferReady, isReady: el.isReady, isLive: el.controller.isReady };
         });
+        const held = await expectUnchanged(() => dz(page, 'deferred').evaluate((el: any) =>
+            ({ ready: (window as any).fixture.deferReady, isReady: el.isReady, isLive: el.controller.isReady })));
         expect(held).toEqual({ ready: 0, isReady: false, isLive: false });
         await expect(dz(page, 'deferred').locator('.dz__dropzone')).toHaveCount(0);
         const released = await dz(page, 'deferred').evaluate(async (el: any) => {
@@ -143,14 +140,14 @@ test.describe('core lifecycle — defer / release / destroy', () => {
 
     test('destroy() makes the element inert — re-inserting it builds nothing', async ({ page }) => {
         await addNamed(page, 'lc', ['a.txt']);
-        const out = await dz(page, 'lc').evaluate(async (el: any) => {
+        await dz(page, 'lc').evaluate((el: any) => {
             el.destroy();
             const parent = el.parentElement;
             el.remove();
             parent.append(el);
-            await new Promise(r => setTimeout(r, 30));
-            return { isDestroyed: el.isDestroyed, files: el.files.length, isLive: el.controller.isReady, rows: el.shadowRoot.querySelectorAll('.dz__file-item').length };
         });
+        const out = await expectUnchanged(() => dz(page, 'lc').evaluate((el: any) =>
+            ({ isDestroyed: el.isDestroyed, files: el.files.length, isLive: el.controller.isReady, rows: el.shadowRoot.querySelectorAll('.dz__file-item').length })));
         expect(out).toEqual({ isDestroyed: true, files: 0, isLive: false, rows: 0 });
     });
 });

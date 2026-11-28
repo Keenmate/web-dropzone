@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, type Page, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, type Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Screen-reader announcements through core `announce()` (the page's one polite
@@ -70,8 +70,8 @@ test('a user removal (row ✕) says "<name> removed"; a programmatic removeFile 
     await expect(region(page)).toHaveText('gone.txt removed');
 
     await dz(page, 'drop').evaluate((el: any) => el.removeFile(el.files[0].id));
-    await page.waitForTimeout(150);
-    expect(await said(page)).toBe('gone.txt removed');
+    await expect.poll(() => dz(page, 'drop').evaluate((el: any) => el.files.length)).toBe(0);
+    expect(await expectUnchanged(() => said(page))).toBe('gone.txt removed');
 });
 
 test('numbers go to translateCallback raw, as params.ctx', async ({ page }) => {
@@ -94,6 +94,5 @@ test('a label set to "" stays silent', async ({ page }) => {
     await expect.poll(() => dz(page, 'silent').evaluate((el: any) => el.files.map((f: any) => f.status))).toEqual(['complete', 'complete']);
     await dz(page, 'silent').locator('.dz__file-item:has(.dz__file-item-name:text-is("s1.txt")) [data-dz-action="remove"]').click();
     await expect.poll(() => dz(page, 'silent').evaluate((el: any) => el.files.length)).toBe(1);
-    await page.waitForTimeout(150);
-    expect(await said(page)).toBe('');
+    expect(await expectUnchanged(() => said(page))).toBe('');
 });

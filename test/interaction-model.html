@@ -98,12 +98,12 @@
                 if (e.composed) log(`composed:${name}`);
             });
         }
-        // The twin and the DOM event share ONE detail object.
-        window.fixture.sameDetail = {};
-        events.onFileAdd = (d) => { window.fixture.twinDetail = d; log('twin:file-add'); check('twin:file-add', d, events); };
-        events.addEventListener('file-add', (e) => { window.fixture.sameDetail['file-add'] = e.detail === window.fixture.twinDetail; });
+        // The twin and the DOM event share ONE detail object: the details the twins got, for
+        // window.fixture.isTwinDetail(detail) in a spec-side recorder's mapDetail (a fact at dispatch).
+        const twinDetails = new WeakSet();
+        window.fixture.isTwinDetail = (detail) => twinDetails.has(detail);
+        events.onFileAdd = (d) => { twinDetails.add(d); log('twin:file-add'); check('twin:file-add', d, events); };
         for (const name of OLD) events.addEventListener(name, () => log(`OLD:${name}`));
-        document.addEventListener('file-add', (e) => { if (e.target === events) log('document:file-add'); });
 
         customElements.whenDefined('web-dropzone').then(() => {
             // ===== before-hooks =====
@@ -170,7 +170,6 @@
                 });
                 return row;
             };
-            st.addEventListener('file-row-update', () => log('HOST:file-row-update'));
 
             // ===== rolling (inputs) =====
             const ro = document.getElementById('rolling');
@@ -192,7 +191,6 @@
             };
 
             // ===== satellites =====
-            window.fixture.satTwin = {};
             const store = document.getElementById('sat-store');
             const picker = document.getElementById('sat-picker');
             picker.uploadFileCallback = (ctx) => {
@@ -205,14 +203,13 @@
                 for (const name of ['summary-activate', 'queue-open']) {
                     // core emit(): the `on*` twin runs first, with the SAME detail object
                     list[twinOf(name)] = (d) => {
-                        window.fixture.satTwin[`${id}:${name}`] = d;
+                        twinDetails.add(d);
                         check(`${id}:twin:${name}`, d, store);
                         log(`${id}:twin:${name}`);
                     };
                     list.addEventListener(name, (e) => {
                         check(`${id}:${name}`, e.detail, store);
                         log(`${id}:${name} composed=${e.composed}`);
-                        window.fixture.sameDetail[`${id}:${name}`] = e.detail === window.fixture.satTwin[`${id}:${name}`];
                     });
                 }
             }

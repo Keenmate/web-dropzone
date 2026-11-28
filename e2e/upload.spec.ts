@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Section 7 — upload pipeline.
@@ -52,13 +52,13 @@ test.describe('auto-upload (default true)', () => {
 test.describe('auto-upload="false"', () => {
     test('handler does NOT run until uploadAll() is called', async ({ page }) => {
         await addNamed(page, 'manual', ['queued.txt']);
-        // Give the rAF + microtasks a chance to start a worker — they shouldn't.
-        await page.waitForTimeout(50);
-        const status = await dz(page, 'manual').evaluate((el: any) => el.files[0].status);
-        expect(status).toBe('pending');
-        // The synthetic pump never received a registration either.
-        const names = await pendingNames(page);
-        expect(names).not.toContain('queued.txt');
+        // Give the rAF + microtasks a chance to start a worker — they shouldn't: the file stays
+        // pending and the synthetic pump never receives a registration.
+        const state = await expectUnchanged(async () => ({
+            status: await dz(page, 'manual').evaluate((el: any) => el.files[0].status),
+            isRegistered: (await pendingNames(page)).includes('queued.txt'),
+        }));
+        expect(state).toEqual({ status: 'pending', isRegistered: false });
     });
 
     test('uploadAll() starts the worker pool for queued files', async ({ page }) => {

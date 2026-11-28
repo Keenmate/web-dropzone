@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, loadFixture } from './fixtures';
+import { test, expect, dz, addNamed, loadFixture, expectUnchanged, attachEventRecorder, getRecordedEvents } from './fixtures';
 
 /**
  * Section 6 — programmatic API surface.
@@ -83,20 +83,20 @@ test.describe('removeFile / clear', () => {
 
     test('removeFiles(ids) drops a batch: one file-remove each, ONE change, gate once', async ({ page }) => {
         await addNamed(page, 'api', ['a.txt', 'b.txt', 'c.txt']);
+        await attachEventRecorder(dz(page, 'api'), ['file-remove', 'change'], { mapDetail: (detail: any) => detail?.file?.name ?? null });
         const out = await dz(page, 'api').evaluate(async (el: any) => {
-            const events: string[] = [];
             const gateCalls: string[][] = [];
-            el.addEventListener('file-remove', (e: any) => events.push('remove:' + e.detail.file.name));
-            el.addEventListener('change', () => events.push('change'));
             el.beforeFilesRemoveCallback = (ctx: any) => { gateCalls.push(ctx.files.map((f: any) => f.name)); };
             const ids = el.files.filter((f: any) => f.name !== 'b.txt').map((f: any) => f.id);
             await el.removeFiles([...ids, 'no-such-id'], { confirm: true });
             el.beforeFilesRemoveCallback = null;
-            return { events, gateCalls, remaining: el.files.map((f: any) => f.name) };
+            return { gateCalls, remaining: el.files.map((f: any) => f.name) };
         });
+        const events = (await getRecordedEvents<string | null>(page, { currentTarget: '#api' }))
+            .map((event) => (event.name === 'file-remove' ? `remove:${event.detail}` : event.name));
         expect(out.remaining).toEqual(['b.txt']);
         expect(out.gateCalls).toEqual([['a.txt', 'c.txt']]);
-        expect(out.events).toEqual(['remove:a.txt', 'remove:c.txt', 'change']);
+        expect(events).toEqual(['remove:a.txt', 'remove:c.txt', 'change']);
     });
 
     test('removeFiles is on the controller too; a vetoing gate keeps the whole batch', async ({ page }) => {
@@ -228,8 +228,7 @@ test.describe('uploadFile(id) / destroy()', () => {
         await expect.poll(() => pendingIds(page)).toEqual(['q1.txt', 'q2.txt']);
         // A second call for a file already in flight is a no-op (no duplicate handler run).
         await dz(page, 'upload').evaluate((el: any) => { void el.uploadFile(el.files[1].id); });
-        await page.waitForTimeout(100);
-        expect(await pendingIds(page)).toEqual(['q1.txt', 'q2.txt']);
+        expect(await expectUnchanged(() => pendingIds(page))).toEqual(['q1.txt', 'q2.txt']);
     });
 
     test('destroy() aborts in-flight uploads and tears the UI down', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { test, expect, dragFiles, logLines, type Page, loadFixture } from './fixtures';
+import { test, expect, dragFiles, logLines, type Page, loadFixture, expectUnchanged } from './fixtures';
 
 /**
  * Section 8 — drag overlay (overlay-target).
@@ -78,8 +78,7 @@ test.describe('overlay lifecycle', () => {
             dt.setData('text/plain', 'hello');
             document.body.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: dt }));
         });
-        await page.waitForTimeout(100);
-        await expect(overlay(page)).toHaveCount(0);
+        expect(await expectUnchanged(() => overlay(page).count())).toBe(0);
     });
 
     test('overlay-enter fires on dragenter over the overlay; overlay-leave when the drag leaves it', async ({ page }) => {
@@ -105,23 +104,27 @@ test.describe('overlay lifecycle', () => {
     });
 
     test('Escape closes the overlay', async ({ page }) => {
+        await page.clock.install(); // the pulse interval and the heartbeat run on the fake clock
         await startPulse(page);
         await dragFiles(page.locator('body'), 'dragenter');
         await expect(overlay(page)).toHaveCount(1);
-        await page.waitForTimeout(500); // past the heartbeat window — still mounted
+        await page.clock.runFor(500); // past the heartbeat window, pulsing — still mounted
         await expect(overlay(page)).toHaveCount(1);
         await page.keyboard.press('Escape');
         await expect(overlay(page)).toHaveCount(0);
     });
 
     test('the overlay closes on its own once dragover pulses stop (drag cancelled outside the page)', async ({ page }) => {
+        await page.clock.install(); // the pulse interval and the heartbeat run on the fake clock
         await startPulse(page);
         await dragFiles(page.locator('body'), 'dragenter');
-        await page.waitForTimeout(500);
+        await expect(overlay(page)).toHaveCount(1);
+        await page.clock.runFor(500); // the pulses keep it mounted past the heartbeat window
         await expect(overlay(page)).toHaveCount(1);
         await stopPulse(page);
         // No further dragover → the ~350 ms heartbeat tears it down.
-        await expect(overlay(page)).toHaveCount(0, { timeout: 2000 });
+        await page.clock.runFor(500);
+        await expect(overlay(page)).toHaveCount(0);
     });
 });
 
