@@ -1747,9 +1747,17 @@ export class WebDropzone extends DropzoneEngine {
         // (skipped when unchanged), Node = mounted, null / undefined = the
         // built-in summary line, false = the summary hidden.
         const cb = this.isStructuralMode() ? this.config.renderSummaryCallback : null;
+        const anchorBefore = this.isPopoverOpen ? this.getPopoverAnchor() : null;
         renderSlot(this.summaryEl, cb ? () => cb(this.renderCtx({ files: this.getFiles() })) : null, {
-            renderDefault: (el) => { el.innerHTML = this.renderDefaultSummary(); },
+            renderDefault: (el) => this.renderDefaultSummaryInto(el),
         });
+        // The summary line is the open popover's reference: a re-rendered line
+        // (a changed custom summary) would read as "reference removed" and
+        // close the popover on its next placement — follow the new line.
+        if (this.isPopoverOpen && this.getPopoverAnchor() !== anchorBefore) {
+            if (this.getPopoverAnchor()) this.popoverHandle?.reanchor();
+            else this.closePopover();
+        }
 
         // Add click handler for popover (once per line element — an unchanged
         // custom summary keeps its elements).
@@ -1769,16 +1777,37 @@ export class WebDropzone extends DropzoneEngine {
         }
     }
 
-    /** The built-in summary line: status icon + "N files (size)" — opens the popover. */
-    private renderDefaultSummary(): string {
+    /** The built-in summary line (status icon + "N files (size)", opens the popover), built by renderDefaultSummaryInto. */
+    private builtInSummaryLine: HTMLElement | null = null;
+
+    /**
+     * The built-in summary line: built once, then patched in place (text, icon,
+     * disabled state). The line is the popover's anchor and may hold focus — a
+     * rebuilt element would detach the open popover's reference (core closes
+     * the popover as 'reference-removed') and drop the focus.
+     */
+    private renderDefaultSummaryInto(el: HTMLElement): void {
         const totalSize = this.files.reduce((sum, f) => sum + f.size, 0);
         const text = this.label('labels.summary', { ctx: { count: this.files.length, size: formatFileSize(totalSize, this.config.locale), bytes: totalSize } });
-        return `
+        const line = this.builtInSummaryLine;
+        if (line && line.parentNode === el) {
+            line.setAttribute('tabindex', this.config.isDisabled ? '-1' : '0');
+            if (this.config.isDisabled) line.setAttribute('aria-disabled', 'true');
+            else line.removeAttribute('aria-disabled');
+            line.setAttribute('aria-label', this.label('ariaLabels.viewFiles'));
+            const iconEl = line.querySelector('.dz__summary-icon');
+            if (iconEl) iconEl.outerHTML = this.renderSummaryIcon();
+            const textEl = line.querySelector('.dz__summary-text');
+            if (textEl) textEl.textContent = text;
+            return;
+        }
+        el.innerHTML = `
             <div class="dz__summary-line" ${this.config.isDisabled ? 'tabindex="-1" aria-disabled="true"' : 'tabindex="0"'} role="button" aria-label="${escapeHtml(this.label('ariaLabels.viewFiles'))}">
                 ${this.renderSummaryIcon()}
                 <span class="dz__summary-text">${escapeHtml(text)}</span>
             </div>
         `;
+        this.builtInSummaryLine = el.querySelector<HTMLElement>('.dz__summary-line');
     }
 
     /**

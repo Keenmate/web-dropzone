@@ -84,9 +84,52 @@ test.describe('renderFileItemCallback isInPopover', () => {
         await pop.evaluate((el: any) => el.updateFileProgress(el.files[0].id, 40));
         await expect(popover.locator('tr.dz__popover-row--custom').first()).toContainText('POP:a.txt:40');
 
-        // The row's data-dz-action="remove" button is bound like the built-in ✕.
+        // The row's data-dz-action="remove" button is bound like the built-in ✕
+        // (a real mouse click): the file goes, the popover stays open.
         await popover.locator('.pop-row', { hasText: 'b.txt' }).locator('.pop-remove').click();
         await expect.poll(() => pop.evaluate((el: any) => el.files.map((f: any) => f.name))).toEqual(['a.txt']);
+        await expect(popover.locator('.pop-row')).toHaveCount(1);
+        await page.waitForTimeout(200); // past the next placement (the anchor check runs there)
+        await expect(popover).toBeVisible();
+    });
+
+    test('the built-in row ✕ (real mouse click) keeps the popover open; the last remove closes it', async ({ page }) => {
+        const pop = dz(page, 'pop-item');
+        await pop.evaluate((el: any) => { el.renderFileItemCallback = null; });
+        await addNamed(page, 'pop-item', ['a.txt', 'b.txt']);
+        const line = pop.locator('.dz__summary-line');
+        await line.click();
+        const popover = pop.locator('.dz__popover');
+        await expect(popover.locator('.dz__popover-remove')).toHaveCount(2);
+        const lineBefore = await line.elementHandle();
+
+        await popover.locator('tr', { hasText: 'b.txt' }).locator('.dz__popover-remove').click();
+        await expect(popover.locator('.dz__popover-remove')).toHaveCount(1);
+        await page.waitForTimeout(200);
+        await expect(popover).toBeVisible();
+        // The summary line (the popover's anchor) is patched in place, not rebuilt.
+        expect(await lineBefore!.evaluate((el) => el.isConnected)).toBe(true);
+        await expect(line).toContainText('1');
+
+        await popover.locator('.dz__popover-remove').click();
+        await expect(popover).toHaveCount(0);
+    });
+
+    test('a re-rendered custom summary line takes the open popover along', async ({ page }) => {
+        const pop = dz(page, 'pop-item');
+        await pop.evaluate((el: any) => {
+            el.renderSummaryCallback = ({ files }: any) => `<div class="dz__summary-line" role="button" tabindex="0">CUSTOM ${files.length}</div>`;
+        });
+        await addNamed(page, 'pop-item', ['a.txt', 'b.txt']);
+        await pop.locator('.dz__summary-line').click();
+        const popover = pop.locator('.dz__popover');
+        await expect(popover.locator('.pop-row')).toHaveCount(2);
+
+        await popover.locator('.pop-row', { hasText: 'b.txt' }).locator('.pop-remove').click();
+        await expect(pop.locator('.dz__summary-line')).toHaveText('CUSTOM 1');
+        await page.waitForTimeout(200);
+        await expect(popover).toBeVisible();
+        await expect(popover.locator('.pop-row')).toHaveCount(1);
     });
 });
 

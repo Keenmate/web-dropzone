@@ -11,6 +11,13 @@ No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
 
+### Fixed — removing a file from the open compact popover closed it (2026-11-28)
+- A row ✕ in the open compact popover (built-in or a custom `data-dz-action="remove"`) removed the file but closed the
+  popover on its next placement: the summary line — the popover's anchor — was rebuilt on every file change, so core
+  `createPopover()` saw its reference removed (`'reference-removed'`). The built-in summary line is now patched in
+  place (text, icon, disabled state); a re-rendered custom `renderSummaryCallback` line re-anchors the open popover.
+  Removing the last file still closes it.
+
 ### Fixed — `renderFileItemCallback` reaches the popover rows (`isInPopover: true`) (2026-11-28)
 - The compact popover's rows went straight to the built-in row, so `renderFileItemCallback` never ran with
   `isInPopover: true`. Popover rows (open, rebuild, per-tick patch) now run it with `isInPopover: true`; the result
