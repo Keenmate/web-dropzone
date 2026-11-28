@@ -316,7 +316,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
             // Only while attached; Escape gives focus back to the chip (the reference).
             shouldCloseOnEscape: () => this.isConnected,
             shouldCloseOnOutsideClick: () => this.isConnected,
-            closeCallback: () => this.reconcileDrawerClosed(),
+            onClose: () => this.reconcileDrawerClosed(),
         });
     }
 
@@ -688,7 +688,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
         drawer.setAttribute('data-closing', '');
         this.drawerExit = animateOut([drawer], {
             className: 'km-drawer--closing',
-            doneCallback: () => {
+            afterExitCallback: () => {
                 this.drawerExit = null;
                 this.resetDrawerPresentation();
             },

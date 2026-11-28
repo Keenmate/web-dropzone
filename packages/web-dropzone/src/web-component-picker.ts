@@ -332,7 +332,7 @@ export class DropzonePickerElement extends SatelliteElement {
         if (shouldTrack && !this.unsubscribePageDrag) {
             this.unsubscribePageDrag = observePageDrag({
                 types: ['Files'],
-                changeCallback: (isDragging) => {
+                onDropActiveChange: (isDragging) => {
                     this.isPageDragging = isDragging;
                     this.reconcileDropActive();
                 },

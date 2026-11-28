@@ -626,7 +626,7 @@ export class DropzoneElement extends BlissElement<DropzoneEventMap, DropzoneCont
         if (shouldTrack && !this.#unsubscribePageDrag) {
             this.#unsubscribePageDrag = observePageDrag({
                 types: ['Files'],
-                changeCallback: (isDragging) => {
+                onDropActiveChange: (isDragging) => {
                     this.#isPageDragging = isDragging;
                     this.#reconcileDropActive();
                 },

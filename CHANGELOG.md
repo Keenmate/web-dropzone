@@ -11,6 +11,9 @@ No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
 
+### Internal — core 1.0.0-rc28 option renames (rulebook D-NC-26 revised) (2026-11-28)
+- Core option fields renamed in core rc28 (`on*` = an event, `*Callback` = the component relies on it): `createPopover` `onClose`, `observePageDrag` `onDropActiveChange`, `animateOut` `afterExitCallback`. No behaviour change.
+
 ### Fixed — `previewUrl` escaped; XSS notice complete (2026-11-28)
 - A `previewUrl` from an `uploadFileCallback` result is escaped as an attribute value in the thumbnail / grid
   `<img src>` (a `"` in a server URL broke out of the attribute).

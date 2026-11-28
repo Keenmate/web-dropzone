@@ -1906,7 +1906,7 @@ export class WebDropzone extends DropzoneEngine {
             shouldCloseOnOutsideClick: () => this.isActive,
             shouldCloseOnEscape: () => this.isActive,
             getInsideElements: () => [this.inputEl, this.getPopoverAnchor()],
-            closeCallback: () => this.closePopover(),
+            onClose: () => this.closePopover(),
         });
         this.isPopoverOpen = true;
         const focused = deepActiveElement();
@@ -2673,7 +2673,7 @@ export class WebDropzone extends DropzoneEngine {
         // hides it — for every overlay on the page at once (one shared watcher).
         this.stopOverlayDragWatch = observePageDrag({
             types: ['Files'],
-            changeCallback: (isDragging) => (isDragging ? this.showOverlay() : this.removeOverlay()),
+            onDropActiveChange: (isDragging) => (isDragging ? this.showOverlay() : this.removeOverlay()),
         });
         window.addEventListener('blur', this.boundHandleWindowBlur);
 
