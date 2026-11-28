@@ -231,10 +231,10 @@ dz.getCustomStylesCallback = () => `
 LIMITS OF STRUCTURAL MODE
 -------------------------
 - Structural mode uses the in-element renderer, not the satellite elements.
-- There is no render callback for the progress strip or the popover table:
-  popover rows always use the built-in compact row, so in practice
-  renderFileItemCallback is only called with isInPopover === false.
-  Use CSS variables or go headless.
+- There is no render callback for the progress strip or the popover table
+  itself. Popover rows run renderFileItemCallback with isInPopover === true:
+  the result fills one full-width cell of the popover's <tr data-file-id>
+  (a <tr> result is the row itself; return null for the built-in compact row).
 - Popover header/footer text ("Add more", "Clear all", limits line) is not
   replaceable.
 

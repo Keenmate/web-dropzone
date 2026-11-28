@@ -11,6 +11,13 @@ No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
 
+### Fixed — `renderFileItemCallback` reaches the popover rows (`isInPopover: true`) (2026-11-28)
+- The compact popover's rows went straight to the built-in row, so `renderFileItemCallback` never ran with
+  `isInPopover: true`. Popover rows (open, rebuild, per-tick patch) now run it with `isInPopover: true`; the result
+  fills one full-width cell of `<tr class="dz__popover-row dz__popover-row--custom" data-file-id>` (a `<tr>` result is
+  the row itself; `null` = the built-in compact row, `false` = no row). Row ✕ / Cancel / Pause / Retry buttons
+  (`data-dz-action`) work there like in the list. Without a callback nothing changes.
+
 ### Internal — core 1.0.0-rc28 option renames (rulebook D-NC-26 revised) (2026-11-28)
 - Core option fields renamed in core rc28 (`on*` = an event, `*Callback` = the component relies on it): `createPopover` `onClose`, `observePageDrag` `onDropActiveChange`, `animateOut` `afterExitCallback`. No behaviour change.
 

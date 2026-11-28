@@ -42,6 +42,12 @@
         <web-dropzone id="str-badge-thumb" render-mode="structural" list-appearance="badges" show-thumbnails accept="image/*"></web-dropzone>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">renderFileItemCallback with isInPopover — compact popover rows (#pop-item) vs list rows (#list-item), same callback</div>
+        <web-dropzone id="pop-item" render-mode="structural" display-mode="compact" accept="*/*"></web-dropzone>
+        <web-dropzone id="list-item" render-mode="structural" display-mode="list" accept="*/*"></web-dropzone>
+    </div>
+
     <script type="module">
         import '/src/index.ts';
 
@@ -78,6 +84,15 @@
                 `<table class="my-table"><tbody>${rowsHtml}</tbody></table>`;
             wrapEl.renderFileItemCallback = ({ file }) =>
                 `<tr data-file-id="${file.id}"><td>WRAP:${file.name}</td></tr>`;
+
+            // 4b) One callback, distinct markup per surface: `isInPopover`
+            //     true in the compact popover's table rows, false in the list.
+            const popAwareRow = ({ file, isInPopover }) => isInPopover
+                ? `<div class="pop-row" data-file-id="${file.id}">POP:${file.name}:${Math.round(file.progress)}`
+                    + `<button type="button" class="pop-remove" data-dz-action="remove" data-file-id="${file.id}">x</button></div>`
+                : `<div class="list-row" data-file-id="${file.id}">LIST:${file.name}</div>`;
+            document.getElementById('pop-item').renderFileItemCallback = popAwareRow;
+            document.getElementById('list-item').renderFileItemCallback = popAwareRow;
 
             // 5) Set the SAME callbacks on the non-structural dropzone — they
             //    must be ignored (hard switch). Specs assert the normal

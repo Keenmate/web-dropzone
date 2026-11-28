@@ -958,6 +958,13 @@ export interface DropzoneEngineOptions {
      *  - **`null` / `undefined`** — the built-in row for this appearance.
      *  - **`false`** — no row for this file.
      *
+     * Popover rows run it too, with `isInPopover: true`: the popover body is a
+     * table, so the result fills one full-width cell of a
+     * `<tr class="dz__popover-row dz__popover-row--custom" data-file-id>` (a
+     * `<tr>` result is the row itself; `null` = the built-in compact row).
+     * `data-dz-action="remove" | "cancel" | "row-action"` buttons work there
+     * like in the list.
+     *
      * Only honored when `renderMode === 'structural'`. See `DropzoneRenderMode`.
      */
     renderFileItemCallback?: ((ctx: FileItemRenderContext) => RenderCallbackResult) | null;

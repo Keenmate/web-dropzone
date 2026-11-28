@@ -54,6 +54,42 @@ test.describe('renderFileItemCallback (HTMLElement return)', () => {
     });
 });
 
+test.describe('renderFileItemCallback isInPopover', () => {
+    test('popover rows run the callback with isInPopover: true, list rows with false', async ({ page }) => {
+        await addNamed(page, 'list-item', ['l.txt']);
+        const list = dz(page, 'list-item');
+        await expect(list.locator('.list-row')).toHaveText('LIST:l.txt');
+        await expect(list.locator('.pop-row')).toHaveCount(0);
+
+        await addNamed(page, 'pop-item', ['a.txt', 'b.txt']);
+        const pop = dz(page, 'pop-item');
+        await pop.locator('.dz__summary-line').click();
+        const popover = pop.locator('.dz__popover');
+        await expect(popover).toBeVisible();
+        const rows = popover.locator('.dz__popover-table tr.dz__popover-row--custom');
+        await expect(rows).toHaveCount(2);
+        // The custom markup sits in a full-width cell of the table row.
+        await expect(rows.first().locator('td.dz__popover-cell--custom > .pop-row')).toContainText('POP:a.txt:0');
+        await expect(popover.locator('.list-row')).toHaveCount(0);
+        await expect(popover.locator('.dz__popover-cell--name')).toHaveCount(0);
+    });
+
+    test('a progress tick re-runs the popover row in place; the row remove button works', async ({ page }) => {
+        await addNamed(page, 'pop-item', ['a.txt', 'b.txt']);
+        const pop = dz(page, 'pop-item');
+        await pop.locator('.dz__summary-line').click();
+        const popover = pop.locator('.dz__popover');
+        await expect(popover.locator('.pop-row')).toHaveCount(2);
+
+        await pop.evaluate((el: any) => el.updateFileProgress(el.files[0].id, 40));
+        await expect(popover.locator('tr.dz__popover-row--custom').first()).toContainText('POP:a.txt:40');
+
+        // The row's data-dz-action="remove" button is bound like the built-in ✕.
+        await popover.locator('.pop-row', { hasText: 'b.txt' }).locator('.pop-remove').click();
+        await expect.poll(() => pop.evaluate((el: any) => el.files.map((f: any) => f.name))).toEqual(['a.txt']);
+    });
+});
+
 test.describe('renderListWrapperCallback', () => {
     test('wraps rows in the callback markup (table layout)', async ({ page }) => {
         await addNamed(page, 'wrapper', ['p.txt', 'q.txt']);

@@ -1575,7 +1575,7 @@
               },
               {
                 "name": "renderFileItemCallback",
-                "description": "Custom render for a single file row (structural mode). `ctx`: `{ file, fileIndex, displayMode, isInPopover }` + `labels`, `isReadonly`, `isDisabled` (re-run in place when they change). Result: string = the row HTML, HTMLElement = the row itself (kept across updates; `file-row-update` fires on it), `null` / `undefined` = the built-in row, `false` = no row.",
+                "description": "Custom render for a single file row (structural mode). `ctx`: `{ file, fileIndex, displayMode, isInPopover }` + `labels`, `isReadonly`, `isDisabled` (re-run in place when they change). Result: string = the row HTML, HTMLElement = the row itself (kept across updates; `file-row-update` fires on it), `null` / `undefined` = the built-in row, `false` = no row. Popover rows run it too, with `isInPopover: true`: the result fills one full-width cell of the popover table row (a `<tr>` result is the row itself; `null` = the built-in compact row).",
                 "type": "(ctx: FileItemRenderContext) => RenderCallbackResult"
               },
               {

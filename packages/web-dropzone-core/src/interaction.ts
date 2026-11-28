@@ -140,7 +140,11 @@ export interface FileItemRenderContext extends DropzoneRenderContext {
     fileIndex: number;
     /** The display mode (from `display-mode`, or derived from `list-appearance`). */
     displayMode: DisplayMode;
-    /** Whether the row renders inside the compact popover. */
+    /**
+     * `true` for a row of the popover's file table: the result fills one
+     * full-width cell of a `<tr data-file-id>` (a `<tr>` result is the row
+     * itself; `null` = the built-in compact row). `false` in the inline list.
+     */
     isInPopover: boolean;
 }
 

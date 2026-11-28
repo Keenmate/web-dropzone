@@ -87,6 +87,9 @@ import type { DzIconOptions, RowTemplateOptions } from './row-templates';
 // templates port across surfaces unchanged. See ./status-surface.ts.
 import { buildStatusSurfaceArgs, renderRollingSurface } from './status-surface';
 
+/** Cells in the built-in popover row (`renderCompactItem`) — a custom popover row's cell spans them. */
+const POPOVER_COLUMN_COUNT = 7;
+
 /**
  * Expand `displayMode` shorthand into the three orthogonal axes. Explicit
  * values on `config` always win — the shorthand only supplies defaults for
@@ -956,7 +959,7 @@ export class WebDropzone extends DropzoneEngine {
             const existingRow = this.popover.querySelector(`tr[data-file-id="${file.id}"]`) as HTMLTableRowElement | null;
             if (existingRow) {
                 if (hasCustomRenderer) {
-                    const next = this.htmlToElement(this.renderCompactItem(file));
+                    const next = this.htmlToElement(this.renderPopoverRow(file, this.getOrderedFiles().indexOf(file)));
                     if (next) {
                         existingRow.replaceWith(next);
                         this.bindPopoverRemoveHandlers(next);
@@ -1479,6 +1482,27 @@ export class WebDropzone extends DropzoneEngine {
         return this.renderDefaultFileItem(file, listAppearance, isInPopover);
     }
 
+    /** Every popover row, in the popover's order. */
+    private renderPopoverRows(): string {
+        return this.getOrderedFiles().map((f, i) => this.renderPopoverRow(f, i)).join('');
+    }
+
+    /**
+     * One popover row: `renderFileItemCallback` with `isInPopover: true`
+     * (the built-in compact `<tr>` without one, or on `null` / `undefined`;
+     * `false` = no row). The popover body is a `<tbody>`, so custom markup
+     * that isn't a `<tr>` is wrapped in a full-width cell of a
+     * `<tr class="dz__popover-row dz__popover-row--custom" data-file-id>` —
+     * otherwise the HTML parser would hoist it out of the table. A Node
+     * result is serialized (markup only), like every string-path row.
+     */
+    private renderPopoverRow(file: FileState, index: number): string {
+        const html = this.renderFileItem(file, index, true);
+        const trimmed = html.trim();
+        if (!trimmed || /^<tr[\s>]/i.test(trimmed)) return html;
+        return `<tr class="dz__popover-row dz__popover-row--custom" data-file-id="${file.id}"><td class="dz__popover-cell dz__popover-cell--custom" colspan="${POPOVER_COLUMN_COUNT}">${html}</td></tr>`;
+    }
+
     /** The built-in row (string path): the popover's table row, else the list appearance's row. */
     private renderDefaultFileItem(file: FileState, listAppearance: ListAppearance, isInPopover: boolean): string {
         // The popover always uses the compact (table-row) item shape regardless
@@ -1874,7 +1898,7 @@ export class WebDropzone extends DropzoneEngine {
             <div class="dz__popover-body">
                 <table class="dz__popover-table">
                     <tbody>
-                        ${this.getOrderedFiles().map((f) => this.renderCompactItem(f)).join('')}
+                        ${this.renderPopoverRows()}
                     </tbody>
                 </table>
             </div>
@@ -2419,7 +2443,7 @@ export class WebDropzone extends DropzoneEngine {
             body.innerHTML = `
                 <table class="dz__popover-table">
                     <tbody>
-                        ${this.getOrderedFiles().map((f) => this.renderCompactItem(f)).join('')}
+                        ${this.renderPopoverRows()}
                     </tbody>
                 </table>
             `;
