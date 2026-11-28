@@ -460,6 +460,7 @@ the icons in place (rows, focus, an open popover kept).
 | Name | Where |
 |------|-------|
 | `prompt` | the drop-area prompt + the picker (cloud-upload) |
+| `close` | the ✕ of the phone sheets (the popover sheet, the indicator drawer) — the built-in `close` glyph (`--dz-sheet-close-icon`) |
 | `overlay` | the drag overlay (upload) |
 | `summary` | the compact summary line while idle (paperclip) |
 | `rowCancel` / `rowRemove` | the row Cancel (⊘) / Remove (✕) buttons — `rowRemove` defaults to `''`: the CSS-masked ✕ (`--dz-icon-remove`) |

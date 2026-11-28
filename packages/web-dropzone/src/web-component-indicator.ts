@@ -367,6 +367,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
                 this.setDrawerOpen(false);
                 this.chipEl.focus({ preventScroll: true });
             },
+            host: this, // the ✕ is the icon `close` (core renderIcon: `el.icons.close` / page icons)
         });
         header.classList.add('dz__indicator-drawer-header');
         title?.classList.add('dz__indicator-drawer-title');

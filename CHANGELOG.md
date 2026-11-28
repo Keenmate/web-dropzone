@@ -25,6 +25,10 @@ callback and store-access API below is breaking.
   the row itself; `null` = the built-in compact row, `false` = no row). Row ✕ / Cancel / Pause / Retry buttons
   (`data-dz-action`) work there like in the list. Without a callback nothing changes.
 
+### Added — the sheet close button follows `icons` (core 1.0.0-rc28 `createSheetHeader({ host })`) (2026-11-28)
+- The phone sheets' ✕ (popover sheet, indicator drawer) is the icon `close` (core `renderIcon`): `el.icons` / `window.components.icons` / the icon hooks replace it;
+  unset → the same built-in ✕ as before (the `--*-sheet-close-icon` variable still applies).
+
 ### Added — `renderLoadingCallback` ctx gets `labels` / `isReadonly` / `isDisabled` (core 1.0.0-rc28) (2026-11-28)
 - The loader hook (instance and page-wide `window.components.renderLoadingCallback`) now receives the same render state as
   every other render callback: `ctx.labels.text(key)` / `.html(key)`, `ctx.isReadonly`, `ctx.isDisabled` (the effective

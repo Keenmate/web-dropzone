@@ -24,7 +24,7 @@
 
 import { createLayer, createPopover } from '@keenmate/web-components-core/positioning';
 import type { Layer, Placement, PopoverHandle } from '@keenmate/web-components-core/positioning';
-import { adoptStyles, createDebounce, createId, deepActiveElement, dispatch, ICON_CSS, renderSlot, renderSlotHtml, SHEET_CHROME_CSS, startModalSession, observeElementSize, observePageDrag, Z_INDEX, type ModalSession, type SlotHtml } from '@keenmate/web-components-core';
+import { adoptStyles, createDebounce, createId, deepActiveElement, dispatch, ICON_CSS, renderIcon, renderSlot, renderSlotHtml, SHEET_CHROME_CSS, startModalSession, observeElementSize, observePageDrag, Z_INDEX, type ModalSession, type SlotHtml } from '@keenmate/web-components-core';
 import styles from './css/main.css?inline';
 import { isPhoneSheet, observePhoneSheet } from './phone-sheet';
 import {
@@ -1588,8 +1588,15 @@ export class WebDropzone extends DropzoneEngine {
      * drag overlay is built per drag, so its next build reads the new hook.
      * Bound satellites repaint themselves (their own `iconsChanged()`).
      */
+    /** The popover close button's icon: `close` through core renderIcon (hidden from AT — the button is named). */
+    private sheetCloseIcon(): string {
+        return renderIcon('close', { ...this.iconOptions(), prefix: 'km-sheet' }).replace(/^<(\w+)/, '<$1 aria-hidden="true"');
+    }
+
     repaintIcons(): void {
         const opts = this.iconOptions();
+        const popoverClose = this.popover?.querySelector<HTMLElement>('.dz__popover-close');
+        if (popoverClose) popoverClose.innerHTML = this.sheetCloseIcon();
         const roots = new Set<ParentNode>([this.element]);
         if (this.popover) roots.add(this.popover);
         for (const root of roots) {
@@ -1911,7 +1918,8 @@ export class WebDropzone extends DropzoneEngine {
         // The header is shared by the anchored panel and the phone sheet (count +
         // actions, themed by --dz-popover-header-*), so it keeps its own markup —
         // core's createSheetHeader() would put the sheet bar on the desktop panel
-        // too. Only the close button is core's (.km-sheet-close, phones only).
+        // too. Only the close button is core's (.km-sheet-close, phones only): its ✕ is the icon `close`
+        // (core km-sheet-close--icon), so `el.icons.close` / page icons replace it.
         this.popover.innerHTML = `
             <div class="dz__popover-sticky-top">
                 <div class="dz__popover-header">
@@ -1919,7 +1927,7 @@ export class WebDropzone extends DropzoneEngine {
                     <div class="dz__popover-actions">
                         ${this.isAddBlocked ? '' : `<button type="button" class="dz__popover-action" data-dz-action="add-more"${this.disabledAttr}>${escapeHtml(this.label('buttons.addMore'))}</button>`}
                         ${this.config.isReadonly ? '' : `<button type="button" class="dz__popover-action" data-dz-action="clear"${this.disabledAttr}>${escapeHtml(this.label('buttons.clearAll'))}</button>`}
-                        <button type="button" class="dz__popover-close km-sheet-close" data-dz-action="close" aria-label="${escapeHtml(this.label('ariaLabels.close'))}"></button>
+                        <button type="button" class="dz__popover-close km-sheet-close km-sheet-close--icon" data-dz-action="close" aria-label="${escapeHtml(this.label('ariaLabels.close'))}">${this.sheetCloseIcon()}</button>
                     </div>
                 </div>
                 <div class="dz__popover-limits">${escapeHtml(this.getLimitsHint())}</div>
