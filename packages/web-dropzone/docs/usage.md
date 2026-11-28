@@ -331,7 +331,7 @@ Every callback takes **one** `ctx` object that also carries `controller` / `elem
 | `renderSummaryCallback` | `{ files }` + the render ctx | `RenderCallbackResult` (structural mode) |
 | `renderRolling{Body,FileInfo,Progress}Callback` | `StatusSurfaceArgs` (`currentFile`, `aggregate`, `overallPercent`, …) + the render ctx | `RenderCallbackResult` (structural mode, rolling list) |
 | `getCustomStylesCallback` | context only | CSS string injected into the shadow root |
-| `renderLoadingCallback` | `{ component, context: 'upload', containerElement, element, label }` | fill `containerElement`; optional cleanup function — the indicator chip's upload loader (beats `window.components.renderLoadingCallback`) |
+| `renderLoadingCallback` | `{ component, context: 'upload', containerElement, element, label, labels, isReadonly, isDisabled }` | fill `containerElement`; optional cleanup function — the indicator chip's upload loader (beats `window.components.renderLoadingCallback`) |
 | `saveStateCallback` / `loadStateCallback` | `{ key, state }` (the WHOLE state) / `{ key }` | — / `DropzoneState \| null` (may be async) |
 
 ### The render ctx

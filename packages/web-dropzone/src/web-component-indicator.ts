@@ -580,7 +580,8 @@ export class DropzoneIndicatorElement extends SatelliteElement {
             this.removeUploadLoader = renderLoader(this, container, 'upload', {
                 prefix: 'dz',
                 label: this.label('ariaLabels.uploading'),
-                renderLoadingCallback: this.storeEl?.renderLoadingCallback ?? null
+                renderLoadingCallback: this.storeEl?.renderLoadingCallback ?? null,
+                ...this.renderState
             });
             this.uploadLoader = container;
         }

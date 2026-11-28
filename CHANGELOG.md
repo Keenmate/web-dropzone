@@ -25,6 +25,11 @@ callback and store-access API below is breaking.
   the row itself; `null` = the built-in compact row, `false` = no row). Row ✕ / Cancel / Pause / Retry buttons
   (`data-dz-action`) work there like in the list. Without a callback nothing changes.
 
+### Added — `renderLoadingCallback` ctx gets `labels` / `isReadonly` / `isDisabled` (core 1.0.0-rc28) (2026-11-28)
+- The loader hook (instance and page-wide `window.components.renderLoadingCallback`) now receives the same render state as
+  every other render callback: `ctx.labels.text(key)` / `.html(key)`, `ctx.isReadonly`, `ctx.isDisabled` (the effective
+  state). Core `renderLoader()` requires them (core decision 7 of the final audit).
+
 ### Internal — core 1.0.0-rc28 option renames (rulebook D-NC-26 revised) (2026-11-28)
 - Core option fields renamed in core rc28 (`on*` = an event, `*Callback` = the component relies on it): `createPopover` `onClose`, `observePageDrag` `onDropActiveChange`, `animateOut` `afterExitCallback`. No behaviour change.
 
