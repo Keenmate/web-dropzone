@@ -35,6 +35,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed } from './fixture-kit.js';
         installAddNamed();
@@ -44,8 +48,8 @@
         const $ = (id) => document.getElementById(id);
         const show = (ctx) => `${ctx.labels.text('labels.statusPending')}|R:${ctx.isReadonly}|D:${ctx.isDisabled}`;
 
-        window.__calls = {};
-        const count = (key) => { window.__calls[key] = (window.__calls[key] ?? 0) + 1; };
+        window.fixture.renderCounts = {};
+        const count = (key) => { window.fixture.renderCounts[key] = (window.fixture.renderCounts[key] ?? 0) + 1; };
 
         $('ctx').renderPromptCallback = (ctx) => { count('prompt'); return `<div class="cb-prompt">${show(ctx)}</div>`; };
         const rows = new Map();
@@ -68,7 +72,8 @@
 
         $('ind').renderFileInfoCallback = (ctx) => `<span class="cb-ind">${show(ctx)}</span>`;
 
-        window.__ready = true;
+
+        markFixtureReady();
     </script>
 </body>
 </html>

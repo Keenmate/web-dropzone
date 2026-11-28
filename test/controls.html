@@ -36,10 +36,15 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed } from './fixture-kit.js';
         installAddNamed();
-        customElements.whenDefined('web-dropzone').then(() => { window.__ready = true; });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

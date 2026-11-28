@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page, loadFixture, uploadCalls } from './fixtures';
 
 /**
  * Per-row action buttons (UI path, not the methods — api.spec / upload-edge
@@ -13,7 +13,7 @@ import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type
  * fixture-kit.js), `#manual` (auto-upload="false" → pending rows).
  */
 
-const PAGE = '/test/row-actions.html';
+const PAGE = 'row-actions';
 
 const row = (page: Page, id: string, name: string) =>
     dz(page, id).locator(`.dz__file-item:has(.dz__file-item-name:text-is("${name}"))`);
@@ -23,11 +23,10 @@ const cancelBtn = (page: Page, id: string, name: string) => row(page, id, name).
 const status = (page: Page, id: string, name: string) =>
     dz(page, id).evaluate((el: any, n) => el.files.find((f: any) => f.name === n)?.status, name);
 const calls = (page: Page, name: string) =>
-    page.evaluate((n) => (window as any).__calls.filter((c: any) => c.name === n).length, name);
+    uploadCalls(page, name).then((calls) => calls.length);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('action slot follows status', () => {

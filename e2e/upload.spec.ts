@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture } from './fixtures';
 
 /**
  * Section 7 — upload pipeline.
@@ -6,18 +6,18 @@ import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress }
  * Fixture: test/upload.html. Four dropzones, all sharing a synthetic
  * upload handler that parks each upload on a Promise keyed by file.name.
  * Specs drive the lifecycle by resolving / failing / pumping progress
- * through window.__resolve, window.__progress, window.__pendingNames.
+ * through window.fixture.resolve, window.fixture.progress, window.fixture.pendingNames.
  *
  * This gives deterministic control over the worker pool: pause / resume
  * / retry / concurrency / status transitions are all observable without
  * any real HTTP timing.
  */
 
-const PAGE = '/test/upload.html';
+const PAGE = 'upload';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('auto-upload (default true)', () => {

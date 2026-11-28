@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture, waitForFixtureReady } from './fixtures';
 
 /**
  * Persistence of UI state (today: the user-resized popover size) keyed by
@@ -12,7 +12,7 @@ import { test, expect, dz, addNamed, type Page } from './fixtures';
  * native resize handle does); a ResizeObserver debounces the save (250 ms).
  */
 
-const PAGE = '/test/persistence.html';
+const PAGE = 'persistence';
 
 async function openPopover(page: Page, id: string) {
     await addNamed(page, id, ['a.txt']);
@@ -31,8 +31,7 @@ const stored = (page: Page, key: string) =>
     page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), key);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('localStorage (default sink)', () => {
@@ -48,7 +47,7 @@ test.describe('localStorage (default sink)', () => {
         await expect.poll(() => stored(page, 'km-state:web-dropzone:docs')).toEqual({ popoverWidth: 410, popoverHeight: 260 });
 
         await page.reload();
-        await page.waitForFunction(() => (window as any).__ready === true);
+        await waitForFixtureReady(page);
         await openPopover(page, 'ls');
         await expect.poll(() => dz(page, 'ls').locator('.dz__popover').evaluate((el: HTMLElement) =>
             [el.style.width, el.style.height])).toEqual(['410px', '260px']);
@@ -68,14 +67,14 @@ test.describe('saveStateCallback / loadStateCallback', () => {
         await openPopover(page, 'cb');
         await expect.poll(() => dz(page, 'cb').locator('.dz__popover').evaluate((el: HTMLElement) =>
             [el.style.width, el.style.height])).toEqual(['333px', '222px']);
-        const loads = await page.evaluate(() => (window as any).__loadCalls);
+        const loads = await page.evaluate(() => (window as any).fixture.loadCalls);
         expect(loads[0]).toEqual({ key: 'cb' });
     });
 
     test('saveStateCallback gets { key, state } with the WHOLE state; localStorage is untouched', async ({ page }) => {
         await openPopover(page, 'cb');
         await resizePopover(page, 'cb', 380, 240);
-        await expect.poll(() => page.evaluate(() => (window as any).__saveCalls.at(-1)))
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.saveCalls.at(-1)))
             .toEqual({ key: 'cb', state: { popoverWidth: 380, popoverHeight: 240, note: 'kept' }, hasContext: true });
         const keys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(':cb')));
         expect(keys).toEqual([]);
@@ -84,11 +83,11 @@ test.describe('saveStateCallback / loadStateCallback', () => {
     test('after a reload the callback state sizes the popover again', async ({ page }) => {
         await openPopover(page, 'cb');
         await resizePopover(page, 'cb', 380, 240);
-        await expect.poll(() => page.evaluate(() => (window as any).__saveCalls.length)).toBeGreaterThan(0);
-        const saved = await page.evaluate(() => (window as any).__sink);
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.saveCalls.length)).toBeGreaterThan(0);
+        const saved = await page.evaluate(() => (window as any).fixture.sink);
         await page.reload();
-        await page.waitForFunction(() => (window as any).__ready === true);
-        await page.evaluate((s) => { (window as any).__sink = s; }, saved);
+        await waitForFixtureReady(page);
+        await page.evaluate((s) => { (window as any).fixture.sink = s; }, saved);
         await openPopover(page, 'cb');
         await expect.poll(() => dz(page, 'cb').locator('.dz__popover').evaluate((el: HTMLElement) =>
             [el.style.width, el.style.height])).toEqual(['380px', '240px']);

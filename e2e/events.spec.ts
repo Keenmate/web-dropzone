@@ -1,10 +1,10 @@
-import { test, expect, type Page, dz } from './fixtures';
+import { test, expect, type Page, dz, loadFixture, getRecordedEvents } from './fixtures';
 
 /**
  * Section 3 — event contract.
  *
  * Fixture: test/events.html. One dropzone with every public event hooked
- * into a window.__events log. The page exposes four buttons (add one /
+ * into the devkit event recorder (getRecordedEvents). The page exposes four buttons (add one /
  * add two / remove first / clear) so specs can drive the lifecycle
  * declaratively. Per the 2.0 (interaction-model) contract:
  *
@@ -20,14 +20,15 @@ import { test, expect, type Page, dz } from './fixtures';
  * the File object down to `{ name, size }` so page.evaluate can return it.
  */
 
-const PAGE = '/test/events.html';
+const PAGE = 'events';
 
+/** The recorded `type` events — each the page's snapshot at dispatch: { target, detail, snapshotCount }. */
 async function getEvents(page: Page, type: string): Promise<any[]> {
-    return page.evaluate((t) => (window as any).__events[t], type);
+    return (await getRecordedEvents(page, type)).map((event) => event.detail);
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('file-add', () => {

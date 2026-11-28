@@ -27,6 +27,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed, installPump, logEvents } from './fixture-kit.js';
         installAddNamed();
@@ -36,8 +40,9 @@
             for (const id of ['tb', 'pop']) document.getElementById(id).uploadFileCallback = handler;
             logEvents(document.getElementById('pop'), ['file-remove', 'change'],
                 document.querySelector('[data-testid="pop-log"]'));
-            window.__ready = true;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

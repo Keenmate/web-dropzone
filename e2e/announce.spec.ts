@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, type Page } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, type Page, loadFixture } from './fixtures';
 
 /**
  * Screen-reader announcements through core `announce()` (the page's one polite
@@ -10,7 +10,7 @@ import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, typ
  * (fixture pump), `#silent` (every announce* label `''`).
  */
 
-const PAGE = '/test/announce.html';
+const PAGE = 'announce';
 
 const region = (page: Page) => page.locator('[data-km-announcer="polite"]');
 const said = (page: Page) => page.evaluate(() =>
@@ -24,8 +24,7 @@ async function drop(page: Page, id: string, names: string[]): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test('a drop of 3 files is ONE announcement: "Files added: 3"', async ({ page }) => {

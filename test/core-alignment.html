@@ -57,9 +57,12 @@
     <script type="module">
         import '/src/index.ts';
         import { installAddNamed } from './fixture-kit.js';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
         installAddNamed();
         document.getElementById('css-cb').getCustomStylesCallback = () =>
             '.dz__host { outline-color: rgb(0, 0, 255); }';
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { test, expect, dragFiles, type Page } from './fixtures';
+import { test, expect, dragFiles, type Page, loadFixture } from './fixtures';
 
 /**
  * Drag overlay light / dark. Fixture: test/drag-overlay-theme.html.
@@ -9,7 +9,7 @@ import { test, expect, dragFiles, type Page } from './fixtures';
  * proves which branch resolved: blue-ish = light, red-ish = dark.
  */
 
-const PAGE = '/test/drag-overlay-theme.html';
+const PAGE = 'drag-overlay-theme';
 const overlay = (page: Page) => page.locator('.dz__overlay');
 
 async function overlayScheme(page: Page): Promise<{ scheme: string; bg: string }> {
@@ -26,7 +26,7 @@ function channels(color: string): number[] {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.locator('#dz').evaluate((el: any) => el.whenSettled());
 });
 

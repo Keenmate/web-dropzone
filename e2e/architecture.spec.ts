@@ -1,4 +1,4 @@
-import { test, expect, dz } from './fixtures';
+import { test, expect, dz, loadFixture } from './fixtures';
 
 /**
  * Section 8 — store + satellites + headless mode.
@@ -17,29 +17,29 @@ import { test, expect, dz } from './fixtures';
  *      addition regardless of which picker did it.
  */
 
-const PAGE = '/test/architecture.html';
+const PAGE = 'architecture';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('headless store + standalone satellites', () => {
     test('picker resolves its for= and exposes the bound store', async ({ page }) => {
         // Satellite waits for the ready event; give it a frame.
         await expect.poll(() => page.evaluate(() =>
-            (window as any).__satelliteHasStore('web-dropzone-picker[for="store-headless"]')
+            (window as any).fixture.satelliteHasStore('web-dropzone-picker[for="store-headless"]')
         )).toBe(true);
     });
 
     test('list satellite resolves its for= and binds', async ({ page }) => {
         await expect.poll(() => page.evaluate(() =>
-            (window as any).__satelliteHasStore('web-dropzone-list[for="store-headless"]')
+            (window as any).fixture.satelliteHasStore('web-dropzone-list[for="store-headless"]')
         )).toBe(true);
     });
 
     test('list satellite reflects programmatic adds to the store', async ({ page }) => {
-        await page.evaluate(() => (window as any).__addNamed('store-headless', ['from-store.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('store-headless', ['from-store.txt']));
         // The list satellite renders its rows in its own shadow root.
         const list = page.locator('web-dropzone-list[for="store-headless"]');
         await expect(list.locator('.dz__file-item--detailed')).toHaveCount(1);
@@ -48,7 +48,7 @@ test.describe('headless store + standalone satellites', () => {
 
 test.describe('two independent stores', () => {
     test('adds to store-a do not appear in store-b', async ({ page }) => {
-        await page.evaluate(() => (window as any).__addNamed('store-a', ['only-a.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('store-a', ['only-a.txt']));
         const aLen = await dz(page, 'store-a').evaluate((el: any) => el.files.length);
         const bLen = await dz(page, 'store-b').evaluate((el: any) => el.files.length);
         expect(aLen).toBe(1);
@@ -76,8 +76,8 @@ test.describe('two independent stores', () => {
 test.describe('shared store + multiple pickers (Mode A)', () => {
     test('adds to the store from any source converge into one queue', async ({ page }) => {
         // Push directly into the store (simulates either picker adding).
-        await page.evaluate(() => (window as any).__addNamed('shared', ['x.txt']));
-        await page.evaluate(() => (window as any).__addNamed('shared', ['y.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('shared', ['x.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('shared', ['y.txt']));
 
         const names = await dz(page, 'shared').evaluate((el: any) =>
             el.files.map((f: any) => f.name)
@@ -86,7 +86,7 @@ test.describe('shared store + multiple pickers (Mode A)', () => {
     });
 
     test('list satellite reflects the shared queue', async ({ page }) => {
-        await page.evaluate(() => (window as any).__addNamed('shared', ['p.txt', 'q.txt', 'r.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('shared', ['p.txt', 'q.txt', 'r.txt']));
         const list = page.locator('web-dropzone-list[for="shared"]');
         await expect(list.locator('.dz__file-item--list')).toHaveCount(3);
     });

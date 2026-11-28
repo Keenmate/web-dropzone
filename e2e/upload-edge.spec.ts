@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture, uploadCalls } from './fixtures';
 
 /**
  * Section 16 — upload pipeline edge cases.
@@ -9,11 +9,11 @@ import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress }
  * and bulk action methods.
  */
 
-const PAGE = '/test/upload-edge.html';
+const PAGE = 'upload-edge';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('progress-throttle', () => {
@@ -22,13 +22,13 @@ test.describe('progress-throttle', () => {
         await expect.poll(() => pendingNames(page)).toContain('t.txt');
 
         // Reset the counter, then pump 10 progress updates back-to-back.
-        await page.evaluate(() => { (window as any).__throttleCount = 0; });
+        await page.evaluate(() => { (window as any).fixture.throttleCount = 0; });
         for (let i = 1; i <= 10; i++) await pumpProgress(page, 't.txt', i * 10);
 
         // With a 200ms throttle, leading + trailing edge → at most ~2 events.
         // The leading edge may already have been spent on the upload start
         // (before the counter reset), so wait for the trailing edge.
-        const count = () => page.evaluate(() => (window as any).__throttleCount);
+        const count = () => page.evaluate(() => (window as any).fixture.throttleCount);
         await expect.poll(count).toBeGreaterThan(0);
         expect(await count()).toBeLessThan(10);
     });
@@ -68,7 +68,7 @@ test.describe('resume from context.startBytes', () => {
         await dz(page, 'resume').evaluate((el: any) => void el.resumeFile(el.files[0].id));
         await expect.poll(() => pendingNames(page)).toContain('r.txt');
 
-        const info = await page.evaluate((name) => (window as any).__startInfo(name), 'r.txt');
+        const info = await page.evaluate((name) => (window as any).fixture.startInfo(name), 'r.txt');
         expect(info?.startPercent).toBeGreaterThanOrEqual(40);
     });
 });
@@ -171,7 +171,7 @@ test.describe('bulk methods', () => {
 
 test.describe('retryPolicy (auto-retry on handler rejection)', () => {
     const calls = (page: import('@playwright/test').Page, name: string) =>
-        page.evaluate((n) => (window as any).__calls.filter((c: any) => c.name === n).map((c: any) => c.at), name);
+        uploadCalls(page, name).then((calls) => calls.map((call) => call.at));
     const status = (page: import('@playwright/test').Page, name: string) =>
         dz(page, 'policy').evaluate((el: any, n) => el.files.find((f: any) => f.name === n)?.status, name);
 

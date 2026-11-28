@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
 
 /**
  * Every content-returning `render*Callback` reads its result through core
@@ -6,19 +6,18 @@ import { test, expect, dz, addNamed, type Page } from './fixtures';
  * `null` / `undefined` = the built-in rendering, `false` = hidden.
  *
  * Fixture: test/render-slots.html — each callback returns per
- * `window.__mode[key]`; `__rerun(id, key)` re-assigns the callback (re-render).
+ * `window.fixture.mode[key]`; `window.fixture.rerun(id, key)` re-assigns the callback (re-render).
  */
 
-const PAGE = '/test/render-slots.html';
+const PAGE = 'render-slots';
 
 const setMode = (page: Page, key: string, mode: string) =>
-    page.evaluate(({ key, mode }) => { (window as any).__mode[key] = mode; }, { key, mode });
+    page.evaluate(({ key, mode }) => { (window as any).fixture.mode[key] = mode; }, { key, mode });
 const rerun = (page: Page, id: string, key: string) =>
-    page.evaluate(({ id, key }) => (window as any).__rerun(id, key), { id, key });
+    page.evaluate(({ id, key }) => (window as any).fixture.rerun(id, key), { id, key });
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test('renderFileItemCallback: string = the row, null = the built-in row, false = no row', async ({ page }) => {
@@ -56,7 +55,7 @@ test('renderListWrapperCallback: null = the plain rows, Node = mounted, false = 
     await setMode(page, 'wrap', 'node');
     await rerun(page, 'wrap', 'renderListWrapperCallback');
     await expect(list.locator('.cb-node')).toHaveText('WRAP');
-    expect(await page.evaluate(() => (window as any).__nodes.wrap.isConnected)).toBe(true);
+    expect(await page.evaluate(() => (window as any).fixture.nodes.wrap.isConnected)).toBe(true);
     await setMode(page, 'wrap', 'false');
     await rerun(page, 'wrap', 'renderListWrapperCallback');
     await expect(list).toBeHidden();
@@ -74,7 +73,7 @@ test('renderSummaryCallback: a Node is mounted (listeners survive), null = the b
     const node = host.locator('.dz__summary .cb-node');
     await expect(node).toHaveText('SUM:2');     // the cached node: its first text stays
     await node.click();
-    expect(await page.evaluate(() => (window as any).__nodeClicks)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.nodeClicks)).toBe(1);
     await setMode(page, 'summary', 'null');
     await rerun(page, 'summary', 'renderSummaryCallback');
     await expect(host.locator('.dz__summary-line')).toBeVisible();
@@ -93,7 +92,7 @@ for (const [label, store, view, body, info] of [
         await addNamed(page, store, ['r1.txt', 'r2.txt']);
         await expect(block.locator('.cb-node')).toHaveText('BODY');
         await rerun(page, store, 'renderRollingBodyCallback');
-        expect(await page.evaluate((k) => (window as any).__nodes[k].isConnected, body)).toBe(true);
+        expect(await page.evaluate((k) => (window as any).fixture.nodes[k].isConnected, body)).toBe(true);
         await setMode(page, body, 'false');
         await rerun(page, store, 'renderRollingBodyCallback');
         await expect(block).toBeHidden();

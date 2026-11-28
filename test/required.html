@@ -45,6 +45,7 @@
     <script type="module">
         import '/src/index.ts';
         import { installAddNamed } from './fixture-kit.js';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
         installAddNamed();
 
         for (const id of ['req', 'btn', 'min']) {
@@ -53,6 +54,8 @@
                 document.getElementById(`${id}-log`).textContent += 'submitted\n';
             });
         }
+
+        markFixtureReady();
     </script>
 </body>
 </html>

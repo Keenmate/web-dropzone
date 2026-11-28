@@ -1,4 +1,4 @@
-import { test, expect, type Page, dz, log, addNamed } from './fixtures';
+import { test, expect, type Page, dz, log, addNamed, loadFixture } from './fixtures';
 
 /**
  * `required` + the count rules through core validity (SPEC §6.6, rulebook C-CA-41).
@@ -9,7 +9,7 @@ import { test, expect, type Page, dz, log, addNamed } from './fixtures';
  * `aria-required` follow `required`.
  */
 
-const PAGE = '/test/required.html';
+const PAGE = 'required';
 
 type Validity = { valueMissing: boolean; rangeUnderflow: boolean; rangeOverflow: boolean; valid: boolean; message: string };
 
@@ -34,8 +34,8 @@ async function submit(page: Page, id: string): Promise<boolean> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
     await dz(page, 'req').evaluate((el: any) => el.whenReady());
 });
 

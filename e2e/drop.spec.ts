@@ -1,4 +1,4 @@
-import { test, expect, dz, dragFiles, logLines } from './fixtures';
+import { test, expect, dz, dragFiles, logLines, loadFixture } from './fixtures';
 
 /**
  * Drop onto the dropzone itself (not the overlay). The card / button inside
@@ -11,15 +11,14 @@ import { test, expect, dz, dragFiles, logLines } from './fixtures';
  * Drags are synthetic (`dragFiles`, real File objects in a DataTransfer).
  */
 
-const PAGE = '/test/drop.html';
+const PAGE = 'drop';
 
 const card = (id: string) => `#${id} .dz__dropzone`;
 const names = (page: import('@playwright/test').Page, id: string) =>
     dz(page, id).evaluate((el: any) => el.files.map((f: any) => f.name));
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('drag feedback', () => {

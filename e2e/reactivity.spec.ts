@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, dragFiles, logLines, type Page } from './fixtures';
+import { test, expect, dz, addNamed, dragFiles, logLines, type Page, loadFixture } from './fixtures';
 
 /**
  * Inputs changed AFTER the store was built must take effect (core: every input
@@ -9,7 +9,7 @@ import { test, expect, dz, addNamed, dragFiles, logLines, type Page } from './fi
  * (headless at load), `#late-ov` (no overlay target at load).
  */
 
-const PAGE = '/test/reactivity.html';
+const PAGE = 'reactivity';
 
 const names = (page: Page, id: string) => dz(page, id).evaluate((el: any) => el.files.map((f: any) => f.name));
 const setAttr = (page: Page, id: string, name: string, value: string | null) =>
@@ -20,8 +20,7 @@ const setAttr = (page: Page, id: string, name: string, value: string | null) =>
     }, { name, value });
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('validation caps', () => {

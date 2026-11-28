@@ -1,4 +1,4 @@
-import { test, expect, dragFiles, logLines, type Page } from './fixtures';
+import { test, expect, dragFiles, logLines, type Page, loadFixture } from './fixtures';
 
 /**
  * Section 8 — drag overlay (overlay-target).
@@ -14,7 +14,7 @@ import { test, expect, dragFiles, logLines, type Page } from './fixtures';
  * File objects reports `types` including "Files" in Chromium.
  */
 
-const PAGE = '/test/drag-overlay.html';
+const PAGE = 'drag-overlay';
 
 const overlay = (page: Page) => page.locator('.dz__overlay');
 
@@ -38,16 +38,16 @@ async function startPulse(page: Page): Promise<void> {
     await page.evaluate(() => {
         const dt = new DataTransfer();
         dt.items.add(new File(['x'], 'pulse.txt', { type: 'text/plain' }));
-        (window as any).__pulse = setInterval(() => {
+        (window as any).fixture.pulse = setInterval(() => {
             document.body.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
         }, 100);
     });
 }
-const stopPulse = (page: Page) => page.evaluate(() => clearInterval((window as any).__pulse));
+const stopPulse = (page: Page) => page.evaluate(() => clearInterval((window as any).fixture.pulse));
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__wire === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.wire === 'function');
     await page.locator('#overlay-dz').evaluate((el: any) => el.whenSettled());
 });
 
@@ -133,7 +133,7 @@ test.describe('two overlays on one page', () => {
             el.setAttribute('overlay-target', 'target2');
             el.setAttribute('accept', '*/*');
             document.body.append(el);
-            (window as any).__wire(el);
+            (window as any).fixture.wire(el);
             await el.whenSettled();
         });
         await startPulse(page);

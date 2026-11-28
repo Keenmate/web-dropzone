@@ -32,6 +32,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         // Wire listeners BEFORE the element upgrades (static import below is
         // hoisted, so the definition is loaded dynamically after wiring):
         // `ready` must be counted from the very first build.
@@ -45,7 +49,8 @@
 
         await import('/src/index.ts');
         await customElements.whenDefined('web-dropzone');
-        window.__ready = true;
+
+        markFixtureReady();
     </script>
 </body>
 </html>

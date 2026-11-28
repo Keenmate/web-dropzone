@@ -1,4 +1,4 @@
-import { test, expect, type Page, dz } from './fixtures';
+import { test, expect, type Page, dz, loadFixture } from './fixtures';
 
 /**
  * Section 12 — CSS variable theming.
@@ -9,18 +9,18 @@ import { test, expect, type Page, dz } from './fixtures';
  * on the shadow-DOM nodes rather than poking at internal class names.
  */
 
-const PAGE = '/test/theming.html';
+const PAGE = 'theming';
 
 async function cssvar(page: Page, id: string, name: string): Promise<string> {
     return page.evaluate(
-        ({ id, name }) => (window as any).__cssvar(id, name),
+        ({ id, name }) => (window as any).fixture.cssvar(id, name),
         { id, name }
     );
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__cssvar === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.cssvar === 'function');
 });
 
 test.describe('--dz-rem scaling', () => {

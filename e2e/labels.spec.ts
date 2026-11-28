@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, loadFixture } from './fixtures';
 
 /**
  * `labels` — the UI-string input (partial object, merged per key over the
@@ -7,11 +7,11 @@ import { test, expect, dz, addNamed, pendingNames } from './fixtures';
  * #list-store + its list / progress satellites).
  */
 
-const PAGE = '/test/cancel.html';
+const PAGE = 'cancel';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function' && !!(window as any).__log?.q);
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function' && !!(window as any).fixture.log?.q);
 });
 
 const rowOf = (page: import('@playwright/test').Page, id: string, name: string) =>

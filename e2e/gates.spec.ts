@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed } from './fixtures';
+import { test, expect, dz, addNamed, loadFixture } from './fixtures';
 
 /**
  * Section 10 — async confirmation gates.
@@ -17,11 +17,11 @@ import { test, expect, dz, addNamed } from './fixtures';
  *     `file-remove` event, no state change.
  */
 
-const PAGE = '/test/gates.html';
+const PAGE = 'gates';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('beforeFilesAddCallback', () => {

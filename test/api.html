@@ -23,22 +23,26 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         // Synthetic upload handler controlled by window-level promise
         // pumps so specs can step the upload state machine deterministically.
         // Each pending upload sits on a deferred Promise that the spec
-        // resolves / rejects via window.__resolveUpload(id, 'ok'|'fail').
+        // resolves / rejects via window.fixture.resolveUpload(id, 'ok'|'fail').
         const pending = new Map(); // id -> { resolve, reject, signal }
-        window.__pending = pending;
-        window.__resolveUpload = (id, outcome = 'ok') => {
+        window.fixture.pending = pending;
+        window.fixture.resolveUpload = (id, outcome = 'ok') => {
             const entry = pending.get(id);
             if (!entry) throw new Error(`No pending upload for ${id}`);
             pending.delete(id);
             if (outcome === 'ok') entry.resolve();
             else entry.reject(new Error('simulated'));
         };
-        window.__progress = (id, pct) => {
+        window.fixture.progress = (id, pct) => {
             const entry = pending.get(id);
             if (!entry) throw new Error(`No pending upload for ${id}`);
             entry.onProgress(pct);
@@ -59,11 +63,13 @@
             };
         });
 
-        window.__addNamed = (id, names) => {
+        window.fixture.addNamed = (id, names) => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(16)], n, { type: 'text/plain' }));
             return dz.addFiles(files);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

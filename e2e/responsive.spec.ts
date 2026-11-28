@@ -1,4 +1,4 @@
-import { test, expect, dz } from './fixtures';
+import { test, expect, dz, loadFixture } from './fixtures';
 
 /**
  * Responsive rules (web-components-core SPEC §6.7) on `<web-dropzone>`:
@@ -9,7 +9,7 @@ import { test, expect, dz } from './fixtures';
  * Viewport 390×844 + touch → device class `mobile` (the map's `device` axis).
  */
 
-const PAGE = '/test/reactivity.html';
+const PAGE = 'reactivity';
 const RULE = { device: { mobile: { displayMode: 'compact', maxVisibleFileCount: 3 } } };
 
 test.describe('touch phone (device axis)', () => {
@@ -17,8 +17,7 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
 
 test('a per-tag page rule applies; an instance attribute beats it; nothing reflects', async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 
     // Assigning the per-tag rule re-evaluates the live instances.
     await page.evaluate((rule) => { (window as any).components['web-dropzone'].responsive = rule; }, RULE);
@@ -54,8 +53,7 @@ test('a per-tag rule set before the script loaded is adopted', async ({ page }) 
     await page.addInitScript((rule) => {
         (window as any).components = { 'web-dropzone': { responsive: rule } };
     }, RULE);
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
     const flip = await dz(page, 'flip').evaluate(async (el: any) => {
         await el.whenReady();
         return [el.displayMode, el.maxVisibleFileCount, typeof (window as any).components['web-dropzone'].version];
@@ -68,8 +66,7 @@ test.describe('narrowed desktop window (breakpoint axis)', () => {
 test.use({ viewport: { width: 700, height: 900 }, hasTouch: false });
 
 test('a breakpoint-axis rule applies on a narrow desktop window; a device-axis mobile rule does not', async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
     const res = await dz(page, 'flip').evaluate(async (el: any) => {
         el.responsive = { device: { mobile: { maxVisibleFileCount: 2 } }, breakpoint: { mobile: { maxVisibleFileCount: 4 } } };
         await el.whenSettled();

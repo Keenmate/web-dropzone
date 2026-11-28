@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
 
 /**
  * Compact (popover list) mode: the list satellite renders a summary line;
@@ -9,7 +9,7 @@ import { test, expect, dz, addNamed, type Page } from './fixtures';
  * labels.summary), `#top` (popover-placement="top-end", with room above).
  */
 
-const PAGE = '/test/popover.html';
+const PAGE = 'popover';
 
 const popover = (page: Page, id: string) => dz(page, id).locator('.dz__popover');
 const summary = (page: Page, id: string) => dz(page, id).locator('.dz__summary-line');
@@ -24,8 +24,7 @@ async function open(page: Page, id: string) {
 const anchorBox = (page: Page, id: string) => dz(page, id).locator('web-dropzone-list').boundingBox();
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('placement', () => {

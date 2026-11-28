@@ -29,13 +29,19 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { logEvents } from './fixture-kit.js';
 
         // Specs assert the lifecycle via the log, not the overlay internals.
         const log = document.querySelector('[data-testid="overlay-log"]');
-        window.__wire = (el) => logEvents(el, ['overlay-enter', 'overlay-leave', 'file-add'], log);
-        customElements.whenDefined('web-dropzone').then(() => window.__wire(document.getElementById('overlay-dz')));
+        window.fixture.wire = (el) => logEvents(el, ['overlay-enter', 'overlay-leave', 'file-add'], log);
+        customElements.whenDefined('web-dropzone').then(() => window.fixture.wire(document.getElementById('overlay-dz')));
+
+        markFixtureReady();
     </script>
 </body>
 </html>

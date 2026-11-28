@@ -53,12 +53,16 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         // Helpers exposed so specs can stage files via page.evaluate without
         // having to construct File arrays one by one. `count` files,
         // optional MIME (default text/plain) so we can drive image-only
         // grid fixtures too.
-        window.__stage = (id, count, type = 'text/plain', baseName = 'f') => {
+        window.fixture.stage = (id, count, type = 'text/plain', baseName = 'f') => {
             const dz = document.getElementById(id);
             const files = [];
             for (let i = 0; i < count; i++) {
@@ -67,6 +71,8 @@
             }
             return dz.addFiles(files);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

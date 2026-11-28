@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, logLines } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, logLines, loadFixture, uploadCalls } from './fixtures';
 
 /**
  * Section 17 — file-update, file-row-update, renderSummaryCallback.
@@ -19,11 +19,11 @@ import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, 
  *     replaces the inline summary line that opens the popover.
  */
 
-const PAGE = '/test/events-extra.html';
+const PAGE = 'events-extra';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('file-update', () => {
@@ -45,7 +45,7 @@ test.describe('file-row-update', () => {
         await pumpProgress(page, 'p.txt', 30);
         await pumpProgress(page, 'p.txt', 60);
 
-        const events = await page.evaluate(() => (window as any).__rowUpdateLog);
+        const events = await page.evaluate(() => (window as any).fixture.rowUpdateLog);
         // The listener attached at first render received at least 2 ticks.
         expect(events.length).toBeGreaterThanOrEqual(2);
         const lastProgress = events[events.length - 1].progress;
@@ -67,7 +67,7 @@ test.describe('file-delete (server-side state) + setMetadata / uploadMetadata', 
     const fileId = (page: import('@playwright/test').Page, name: string) =>
         del(page).evaluate((el: any, n) => el.files.find((f: any) => f.name === n).id, name);
     const calls = (page: import('@playwright/test').Page, name: string) =>
-        page.evaluate((n) => (window as any).__calls.filter((c: any) => c.name === n), name);
+        uploadCalls(page, name);
     const startUpload = (page: import('@playwright/test').Page) => del(page).evaluate((el: any) => { void el.uploadAll(); });
 
     test('removing a never-uploaded file fires file-remove only', async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe('file-delete (server-side state) + setMetadata / uploadMetadata', 
         await addNamed(page, 'del', ['m.txt']);
         await startUpload(page);
         await expect.poll(() => pendingNames(page)).toContain('m.txt');
-        await page.evaluate(() => (window as any).__setMeta('m.txt', { session: 'tus-1' }));
+        await page.evaluate(() => (window as any).fixture.setMeta('m.txt', { session: 'tus-1' }));
         const id = await fileId(page, 'm.txt');
         await del(page).evaluate((el: any, id) => el.pauseFile(id), id);
         await expect.poll(() => del(page).evaluate((el: any) => el.files[0].status)).toBe('paused');
@@ -104,7 +104,7 @@ test.describe('file-delete (server-side state) + setMetadata / uploadMetadata', 
         await addNamed(page, 'del', ['r.txt']);
         await startUpload(page);
         await expect.poll(() => pendingNames(page)).toContain('r.txt');
-        await page.evaluate(() => (window as any).__setMeta('r.txt', { session: 'abc', offset: 10 }));
+        await page.evaluate(() => (window as any).fixture.setMeta('r.txt', { session: 'abc', offset: 10 }));
         const id = await fileId(page, 'r.txt');
         await del(page).evaluate((el: any, id) => el.pauseFile(id), id);
         await expect.poll(() => del(page).evaluate((el: any) => el.files[0].status)).toBe('paused');

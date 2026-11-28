@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
 
 /**
  * Plyr-style allowlists. `controls` picks the top-level surfaces the host
@@ -9,7 +9,7 @@ import { test, expect, dz, addNamed, type Page } from './fixtures';
  * Fixture: test/controls.html.
  */
 
-const PAGE = '/test/controls.html';
+const PAGE = 'controls';
 
 const surfaces = (page: Page, id: string) =>
     dz(page, id).evaluate((el: any) => ({
@@ -19,8 +19,7 @@ const surfaces = (page: Page, id: string) =>
     }));
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('controls', () => {

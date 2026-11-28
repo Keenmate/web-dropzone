@@ -1,4 +1,4 @@
-import { test, expect, dz, dragFiles, trackFileChoosers, type Page } from './fixtures';
+import { test, expect, dz, dragFiles, trackFileChoosers, type Page, loadFixture } from './fixtures';
 
 /**
  * Disabled state: no user path (click → file dialog, drop, overlay) adds files.
@@ -9,7 +9,7 @@ import { test, expect, dz, dragFiles, trackFileChoosers, type Page } from './fix
  * (theming.spec.ts covers that).
  */
 
-const PAGE = '/test/disabled.html';
+const PAGE = 'disabled';
 
 const card = (page: Page, id: string) => page.locator(`#${id} .dz__dropzone`);
 const count = (page: Page, id: string) => dz(page, id).evaluate((el: any) => el.files.length);
@@ -18,8 +18,7 @@ let choosers: () => number;
 
 test.beforeEach(async ({ page }) => {
     choosers = trackFileChoosers(page);
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('disabled host', () => {

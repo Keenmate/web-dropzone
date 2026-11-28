@@ -45,22 +45,28 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         // Helper: programmatically push a file into a store. Specs call
         // through the bound satellite OR directly on the store, depending
         // on what's being verified.
-        window.__addNamed = (storeId, names) => {
+        window.fixture.addNamed = (storeId, names) => {
             const dz = document.getElementById(storeId);
             const files = names.map(n => new File([new Uint8Array(8)], n, { type: 'text/plain' }));
             return dz.addFiles(files);
         };
 
         // Probe helper: does a satellite have its store bound?
-        window.__satelliteHasStore = (sel) => {
+        window.fixture.satelliteHasStore = (sel) => {
             const el = document.querySelector(sel);
             return !!el?.controller;
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

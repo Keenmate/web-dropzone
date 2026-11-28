@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed } from './fixtures';
+import { test, expect, dz, addNamed, loadFixture } from './fixtures';
 
 /**
  * Section 9 — structural mode (render-mode="structural").
@@ -8,11 +8,11 @@ import { test, expect, dz, addNamed } from './fixtures';
  * ignored when mode != "structural").
  */
 
-const PAGE = '/test/structural.html';
+const PAGE = 'structural';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('renderPromptCallback', () => {
@@ -48,7 +48,7 @@ test.describe('renderFileItemCallback (HTMLElement return)', () => {
             el.updateFileProgress(f.id, 50);
         });
         const updates = await page.evaluate(() =>
-            Array.from((window as any).__updateCounts.values()).reduce((a: any, b: any) => a + b, 0)
+            Array.from((window as any).fixture.updateCounts.values()).reduce((a: any, b: any) => a + b, 0)
         );
         expect(updates).toBeGreaterThanOrEqual(1);
     });
@@ -156,8 +156,8 @@ test.describe('callbacks ignored when mode != "structural"', () => {
 
 test.describe('structural + badges + show-thumbnails (built-in inline template)', () => {
     test('previewUrl swaps the badge icon to an <img> via the inline patch path', async ({ page }) => {
-        await page.waitForFunction(() => typeof (window as any).__addPng === 'function');
-        await page.evaluate(() => (window as any).__addPng('str-badge-thumb', 2));
+        await page.waitForFunction(() => typeof (window as any).fixture.addPng === 'function');
+        await page.evaluate(() => (window as any).fixture.addPng('str-badge-thumb', 2));
         const d = dz(page, 'str-badge-thumb');
         await expect(d.locator('.dz__badge')).toHaveCount(2);
         // Regression: the structural inline path (patchInlineRowInPlace) must

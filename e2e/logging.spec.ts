@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * Section 13 — global API + logging.
@@ -9,10 +9,10 @@ import { test, expect } from './fixtures';
  * the round-trip of setLogLevel / setCategoryLevel.
  */
 
-const PAGE = '/test/logging.html';
+const PAGE = 'logging';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() =>
         !!(window as any).components?.['web-dropzone']
     );

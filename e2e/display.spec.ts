@@ -1,4 +1,4 @@
-import { test, expect, dz, dragFiles } from './fixtures';
+import { test, expect, dz, dragFiles, loadFixture } from './fixtures';
 
 /**
  * Section 1 — selector-appearance.
@@ -7,10 +7,10 @@ import { test, expect, dz, dragFiles } from './fixtures';
  * (plus a localized native to verify labels.noFileChosen + buttons.selectFiles).
  */
 
-const PAGE = '/test/display.html';
+const PAGE = 'display';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('selector-appearance="card" (default)', () => {

@@ -9,13 +9,16 @@
  *                                 any other value resolves WITH that value
  *   __progress(name, pct)         ctx.setProgress for a parked upload
  *   __setMeta(name, patch)        ctx.setMetadata for a parked upload
- *   __calls                       one entry per handler invocation:
- *                                 { name, startPercent, metadata, uploadMetadata }
+ *   (the handler's calls are recorded as 'uploadFileCallback' — devkit createCallRecorder —
+ *    one per invocation: [{ name, startPercent, metadata, uploadMetadata }])
  *   (synthetic drags: e2e/helpers.ts dragFiles — no page hook needed)
  */
+import { createCallRecorder, ensureFixtureHooks } from '@keenmate/web-components-devkit/fixtures';
+
+ensureFixtureHooks();
 
 export function installAddNamed() {
-    window.__addNamed = (id, names, opts) => {
+    window.fixture.addNamed = (id, names, opts) => {
         const el = document.getElementById(id);
         const files = names.map((n) => new File([new Uint8Array(64)], n, { type: 'text/plain' }));
         return el.addFiles(files, opts);
@@ -25,25 +28,23 @@ export function installAddNamed() {
 /** Install the upload pump; returns the `uploadFileCallback` to assign. */
 export function installPump() {
     const pending = new Map(); // name -> { resolve, reject, setProgress, setMetadata }
-    window.__pending = pending;
-    window.__calls = [];
-    window.__pendingNames = () => Array.from(pending.keys());
-    window.__resolve = (name, outcome = 'ok') => {
+    window.fixture.pending = pending;
+    window.fixture.pendingNames = () => Array.from(pending.keys());
+    window.fixture.resolve = (name, outcome = 'ok') => {
         const e = pending.get(name);
         if (!e) throw new Error(`No pending: ${name}`);
         pending.delete(name);
         if (outcome === 'fail') e.reject(new Error('simulated'));
         else e.resolve(outcome === 'ok' ? undefined : outcome);
     };
-    window.__progress = (name, pct) => {
+    window.fixture.progress = (name, pct) => {
         const e = pending.get(name);
         if (!e) throw new Error(`No pending: ${name}`);
         e.setProgress(pct);
     };
-    window.__setMeta = (name, patch) => pending.get(name).setMetadata(patch);
+    window.fixture.setMeta = (name, patch) => pending.get(name).setMetadata(patch);
 
-    return function handler({ file, signal, setProgress, setMetadata, startPercent, metadata, uploadMetadata }) {
-        window.__calls.push({ name: file.name, startPercent, metadata: metadata ?? null, uploadMetadata: uploadMetadata ?? null });
+    const handler = ({ file, signal, setProgress, setMetadata }) => {
         return new Promise((resolve, reject) => {
             pending.set(file.name, { resolve, reject, setProgress, setMetadata });
             signal?.addEventListener('abort', () => {
@@ -52,6 +53,11 @@ export function installPump() {
             });
         });
     };
+    return createCallRecorder('uploadFileCallback', handler, {
+        shouldPrintToLog: false,
+        mapArgs: ({ file, startPercent, metadata, uploadMetadata }) =>
+            [{ name: file.name, startPercent, metadata: metadata ?? null, uploadMetadata: uploadMetadata ?? null }]
+    });
 }
 
 /** One `type:detail` line per event into `pre` (file events log the name). */

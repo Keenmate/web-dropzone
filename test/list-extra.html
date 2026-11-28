@@ -61,6 +61,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         // Resolve uploads immediately so grid tiles reach `complete` — lets the
         // grid-status="overlay" variant be asserted without a real backend.
@@ -68,14 +72,14 @@
             const ov = document.getElementById('grid-overlay');
             if (ov) ov.uploadFileCallback = () => Promise.resolve();
         });
-        window.__addNamed = (id, names, mime = 'text/plain') => {
+        window.fixture.addNamed = (id, names, mime = 'text/plain') => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(64)], n, { type: mime }));
             return dz.addFiles(files);
         };
         // Build a real 1x1 PNG so the thumbnail path can decode something.
         // FileReader → data URL is async — the test waits for the badge img.
-        window.__addPng = (id, count) => {
+        window.fixture.addPng = (id, count) => {
             const dz = document.getElementById(id);
             const pngBytes = new Uint8Array([
                 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82,
@@ -92,7 +96,7 @@
         // Real images of arbitrary width×height via canvas — so the grid can
         // measure genuine aspect ratios (portrait vs landscape). `dims` is an
         // array of [w, h] pairs; returns once every File is added.
-        window.__addSizedImages = async (id, dims) => {
+        window.fixture.addSizedImages = async (id, dims) => {
             const dz = document.getElementById(id);
             const files = await Promise.all(dims.map(([w, h], i) => new Promise((resolve) => {
                 const c = document.createElement('canvas');
@@ -104,6 +108,8 @@
             })));
             return dz.addFiles(files);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 </head>
 <body>
     <h1>cancel / remove / teardown</h1>
-    <p>Targeted by <code>e2e/cancel.spec.ts</code>. Every upload parks in <code>window.__pending</code> until the spec settles it.</p>
+    <p>Targeted by <code>e2e/cancel.spec.ts</code>. Every upload parks in <code>window.fixture.pending</code> until the spec settles it.</p>
 
     <div class="fixture">
         <div class="fixture-label">#q — concurrency 1, handler honours the AbortSignal</div>
@@ -75,23 +75,26 @@
     </div>
 
     <script type="module">
+        import { createCallRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         // name -> { resolve, reject, setProgress, signal, startPercent, dz }
         const pending = new Map();
-        window.__pending = pending;
-        window.__pendingNames = () => Array.from(pending.keys());
-        window.__calls = {};      // name -> handler invocation count
-        window.__startPercent = {}; // name -> startPercent of the latest call
-        window.__aborted = {};     // name -> signal fired
-        window.__resolve = (name, outcome = 'ok') => {
+        window.fixture.pending = pending;
+        window.fixture.pendingNames = () => Array.from(pending.keys());
+        window.fixture.startPercent = {}; // name -> startPercent of the latest call
+        window.fixture.aborted = {};     // name -> signal fired
+        window.fixture.resolve = (name, outcome = 'ok') => {
             const e = pending.get(name);
             if (!e) throw new Error(`No pending: ${name}`);
             pending.delete(name);
             if (outcome === 'ok') e.resolve();
             else e.reject(new Error('simulated'));
         };
-        window.__progress = (name, pct) => {
+        window.fixture.progress = (name, pct) => {
             const e = pending.get(name);
             if (!e) throw new Error(`No pending: ${name}`);
             e.setProgress(pct);
@@ -99,28 +102,28 @@
 
         const IGNORES_SIGNAL = new Set(['stubborn', 'stubborn-remove']);
         function makeHandler(id) {
-            return ({ file, setProgress, signal, startPercent }) => {
-                window.__calls[file.name] = (window.__calls[file.name] ?? 0) + 1;
-                window.__startPercent[file.name] = startPercent;
+            // Each call is recorded as 'uploadFileCallback' ([{ name }]).
+            return createCallRecorder('uploadFileCallback', ({ file, setProgress, signal, startPercent }) => {
+                window.fixture.startPercent[file.name] = startPercent;
                 return new Promise((resolve, reject) => {
                     pending.set(file.name, { resolve, reject, setProgress, signal, startPercent, dz: id });
                     signal.addEventListener('abort', () => {
-                        window.__aborted[file.name] = true;
+                        window.fixture.aborted[file.name] = true;
                         if (IGNORES_SIGNAL.has(id)) return; // keeps running
                         pending.delete(file.name);
                         reject(new DOMException('Aborted', 'AbortError'));
                     });
                 });
-            };
+            }, { shouldPrintToLog: false, mapArgs: ({ file }) => [{ name: file.name }] });
         }
 
         // Per-dropzone event log: "<event>:<name>[:extra]".
-        window.__log = {};
+        window.fixture.log = {};
         const LOGGED = ['file-add', 'file-remove', 'file-delete', 'change', 'file-progress',
             'file-status-change', 'file-upload', 'file-cancel', 'file-retry'];
         function wire(el) {
             const id = el.id;
-            window.__log[id] = [];
+            window.fixture.log[id] = [];
             el.uploadFileCallback = makeHandler(id);
             for (const name of LOGGED) {
                 el.addEventListener(name, (e) => {
@@ -130,7 +133,7 @@
                         : name === 'file-progress' ? `:${d.progress}`
                         : name === 'file-cancel' ? `:${d.result}`
                         : '';
-                    window.__log[id].push(`${name}:${fname}${extra}`);
+                    window.fixture.log[id].push(`${name}:${fname}${extra}`);
                 });
             }
         }
@@ -140,13 +143,15 @@
             document.getElementById('policy').retryPolicy = { attempts: 3, delayMs: 400, backoff: 1 };
         });
 
-        window.__addNamed = (id, names) => {
+        window.fixture.addNamed = (id, names) => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(1000)], n, { type: 'text/plain' }));
             return dz.addFiles(files);
         };
-        window.__fileId = (id, name) => document.getElementById(id).files.find(f => f.name === name)?.id;
-        window.__status = (id, name) => document.getElementById(id).files.find(f => f.name === name)?.status;
+        window.fixture.fileId = (id, name) => document.getElementById(id).files.find(f => f.name === name)?.id;
+        window.fixture.status = (id, name) => document.getElementById(id).files.find(f => f.name === name)?.status;
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { test, expect, type Page, dz, addNamed } from './fixtures';
+import { test, expect, type Page, dz, addNamed, loadFixture } from './fixtures';
 
 /**
  * Section 19 — remaining list-appearance variants.
@@ -10,15 +10,15 @@ import { test, expect, type Page, dz, addNamed } from './fixtures';
  *   - popover content interaction (click summary → list visible)
  */
 
-const PAGE = '/test/list-extra.html';
+const PAGE = 'list-extra';
 
 async function addPng(page: Page, id: string, count: number): Promise<void> {
-    await page.evaluate(({ id, count }) => (window as any).__addPng(id, count), { id, count });
+    await page.evaluate(({ id, count }) => (window as any).fixture.addPng(id, count), { id, count });
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('badges + show-thumbnails', () => {
@@ -62,8 +62,8 @@ test.describe('CSS-var relay into managed satellites', () => {
 test.describe('grid-layout="natural" (equal-height justified gallery)', () => {
     test('rows share one height; tiles keep each image aspect ratio (no crop/stretch)', async ({ page }) => {
         // A landscape (200×100) and a portrait (100×200) image.
-        await page.waitForFunction(() => typeof (window as any).__addSizedImages === 'function');
-        await page.evaluate(() => (window as any).__addSizedImages('grid-natural', [[200, 100], [100, 200]]));
+        await page.waitForFunction(() => typeof (window as any).fixture.addSizedImages === 'function');
+        await page.evaluate(() => (window as any).fixture.addSizedImages('grid-natural', [[200, 100], [100, 200]]));
         const info = await dz(page, 'grid-natural').evaluate((el: any) => {
             const list = el.shadowRoot.querySelector('web-dropzone-list');
             const grid = list.shadowRoot.querySelector('.dz__file-list--grid');
@@ -92,8 +92,8 @@ test.describe('grid-layout="natural" (equal-height justified gallery)', () => {
 
 test.describe('grid-status="overlay" (finished-tile veil + big glyph)', () => {
     test('a completed tile gets a full-cover light veil with a big centred glyph', async ({ page }) => {
-        await page.waitForFunction(() => typeof (window as any).__addSizedImages === 'function');
-        await page.evaluate(() => (window as any).__addSizedImages('grid-overlay', [[200, 200]]));
+        await page.waitForFunction(() => typeof (window as any).fixture.addSizedImages === 'function');
+        await page.evaluate(() => (window as any).fixture.addSizedImages('grid-overlay', [[200, 200]]));
         // #grid-overlay resolves uploads immediately (see fixture) → complete.
         await page.waitForFunction(() => {
             const el: any = document.getElementById('grid-overlay');

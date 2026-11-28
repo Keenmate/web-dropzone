@@ -1,26 +1,26 @@
-import { test, expect, type Page, dz } from './fixtures';
+import { test, expect, type Page, dz, loadFixture } from './fixtures';
 
 /**
  * Section 4 — list-appearance.
  *
  * Fixture: test/list.html. One dropzone per variant; specs assert the
- * variant-specific DOM signature after staging N files via window.__stage.
+ * variant-specific DOM signature after staging N files via window.fixture.stage.
  * Per-file rendering specifics (icons, sizes, MIME labels) are covered
  * by separate appearance / theming specs — here we only verify the
  * structural / layout contract of each variant.
  */
 
-const PAGE = '/test/list.html';
+const PAGE = 'list';
 
 async function stage(page: Page, id: string, count: number, type?: string): Promise<void> {
     await page.evaluate(
-        ({ id, count, type }) => (window as any).__stage(id, count, type),
+        ({ id, count, type }) => (window as any).fixture.stage(id, count, type),
         { id, count, type }
     );
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('list-appearance="list" (default)', () => {

@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
 
 /**
  * Compact popover on a phone: the same sheet presentation as the indicator
@@ -10,7 +10,7 @@ import { test, expect, dz, addNamed, type Page } from './fixtures';
  * Fixture: test/popover.html (`#pop`, compact display mode).
  */
 
-const PAGE = '/test/popover.html';
+const PAGE = 'popover';
 const PHONE = { width: 390, height: 844 };
 
 const popover = (page: Page) => dz(page, 'pop').locator('.dz__popover');
@@ -18,8 +18,7 @@ const summary = (page: Page) => dz(page, 'pop').locator('.dz__summary-line');
 const closeButton = (page: Page) => popover(page).locator('.dz__popover-close');
 
 async function open(page: Page) {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
     await addNamed(page, 'pop', ['a.txt', 'b.txt']);
     await summary(page).click();
     await expect(popover(page)).toBeVisible();

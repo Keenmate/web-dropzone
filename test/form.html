@@ -41,6 +41,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         // Intercept submit and dump FormData into the log as `key:filename` lines
@@ -76,11 +80,13 @@
             }
         });
 
-        window.__stage = (id, names) => {
+        window.fixture.stage = (id, names) => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(8)], n, { type: 'text/plain' }));
             return dz.addFiles(files);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

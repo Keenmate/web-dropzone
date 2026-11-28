@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
 
 /**
  * Every render callback's ctx carries `labels` (core `createLabelsView`),
@@ -11,7 +11,7 @@ import { test, expect, dz, addNamed, type Page } from './fixtures';
  * `ctx.labels.text('labels.statusPending')|R:<isReadonly>|D:<isDisabled>`.
  */
 
-const PAGE = '/test/render-context.html';
+const PAGE = 'render-context';
 
 const set = (page: Page, id: string, values: Record<string, unknown>) =>
     page.evaluate(async ({ id, values }) => {
@@ -21,8 +21,7 @@ const set = (page: Page, id: string, values: Record<string, unknown>) =>
     }, { id, values });
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.afterEach(async ({ page }) => {
@@ -38,7 +37,7 @@ test('prompt + element row: labels / readonly / disabled re-run in place; files,
     await page.evaluate(() => {
         const el = document.getElementById('ctx') as any;
         el.controller.updateFileProgress(el.controller.getFiles()[0].id, 40);
-        (window as any).__row = el.shadowRoot.querySelector('.cb-row');
+        (window as any).fixture.row = el.shadowRoot.querySelector('.cb-row');
     });
 
     await set(page, 'ctx', { labels: { 'labels.statusPending': 'Waiting' } });
@@ -54,7 +53,7 @@ test('prompt + element row: labels / readonly / disabled re-run in place; files,
     await expect(row).toHaveText('a.txt|40|Waiting|R:true|D:true');
 
     // The same element row (the callback returned its cached element) — not replaced.
-    expect(await page.evaluate(() => (window as any).__row === document.getElementById('ctx')!.shadowRoot!.querySelector('.cb-row'))).toBe(true);
+    expect(await page.evaluate(() => (window as any).fixture.row === document.getElementById('ctx')!.shadowRoot!.querySelector('.cb-row'))).toBe(true);
     await expect(host.locator('.cb-row')).toHaveCount(1);
 });
 
@@ -75,9 +74,9 @@ test('the page-wide locale labels re-run the callbacks; an unrelated input runs 
     const host = dz(page, 'ctx');
     await addNamed(page, 'ctx', ['a.txt']);
     await expect(host.locator('.cb-row')).toHaveText('a.txt|0|Pending|R:false|D:false');
-    const before = await page.evaluate(() => (window as any).__calls.row);
+    const before = await page.evaluate(() => (window as any).fixture.renderCounts.row);
     await set(page, 'ctx', { concurrency: 3 });
-    expect(await page.evaluate(() => (window as any).__calls.row)).toBe(before);
+    expect(await page.evaluate(() => (window as any).fixture.renderCounts.row)).toBe(before);
 
     await page.evaluate(() => {
         (window as any).components.locale = { labels: { 'web-dropzone.labels.statusPending': 'Čeká' } };

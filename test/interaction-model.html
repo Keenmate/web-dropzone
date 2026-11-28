@@ -56,15 +56,19 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         // Every observation goes into one ordered log; details are checked
         // in the page (the controller / element can't cross page.evaluate).
-        window.__log = [];
-        window.__checks = [];
-        const log = (s) => window.__log.push(s);
+        window.fixture.log = [];
+        window.fixture.checks = [];
+        const log = (s) => window.fixture.log.push(s);
         const check = (label, detail, el) => {
-            window.__checks.push({
+            window.fixture.checks.push({
                 label,
                 hasController: detail.controller === el.controller,
                 hasElement: detail.element === el,
@@ -95,22 +99,22 @@
             });
         }
         // The twin and the DOM event share ONE detail object.
-        window.__sameDetail = {};
-        events.onFileAdd = (d) => { window.__twinDetail = d; log('twin:file-add'); check('twin:file-add', d, events); };
-        events.addEventListener('file-add', (e) => { window.__sameDetail['file-add'] = e.detail === window.__twinDetail; });
+        window.fixture.sameDetail = {};
+        events.onFileAdd = (d) => { window.fixture.twinDetail = d; log('twin:file-add'); check('twin:file-add', d, events); };
+        events.addEventListener('file-add', (e) => { window.fixture.sameDetail['file-add'] = e.detail === window.fixture.twinDetail; });
         for (const name of OLD) events.addEventListener(name, () => log(`OLD:${name}`));
         document.addEventListener('file-add', (e) => { if (e.target === events) log('document:file-add'); });
 
         customElements.whenDefined('web-dropzone').then(() => {
             // ===== before-hooks =====
             const addGate = document.getElementById('add-gate');
-            window.__addMode = 'continue';
+            window.fixture.addMode = 'continue';
             addGate.beforeFilesAddCallback = async (ctx) => {
                 check('beforeFilesAdd', ctx, addGate);
                 log(`beforeFilesAdd files=${ctx.files.map(f => f.name).join(',')} existing=${ctx.existingFiles.length}`);
                 await new Promise(r => setTimeout(r, 10));
-                if (window.__addMode === 'cancel') return false;
-                if (window.__addMode === 'replace') {
+                if (window.fixture.addMode === 'cancel') return false;
+                if (window.fixture.addMode === 'replace') {
                     return ctx.files.map(f => new File([new Uint8Array(4)], `renamed-${f.name}`, { type: 'text/plain' }));
                 }
                 return undefined;
@@ -120,18 +124,18 @@
             });
 
             const cb = document.getElementById('callbacks');
-            window.__allowRemove = false;
+            window.fixture.allowRemove = false;
             cb.beforeFilesRemoveCallback = (ctx) => {
                 check('beforeFilesRemove', ctx, cb);
                 log(`beforeFilesRemove files=${ctx.files.map(f => f.name).join(',')} all=${ctx.allFiles.length}`);
-                return window.__allowRemove ? undefined : false;
+                return window.fixture.allowRemove ? undefined : false;
             };
             cb.validateCallback = (ctx) => {
                 check('validate', ctx, cb);
                 return ctx.file.name.startsWith('bad') ? { valid: false, error: 'bad name' } : { valid: true };
             };
             cb.getFileIconCallback = (ctx) => {
-                if (!window.__iconChecked) { window.__iconChecked = true; check('getFileIcon', ctx, cb); }
+                if (!window.fixture.iconChecked) { window.fixture.iconChecked = true; check('getFileIcon', ctx, cb); }
                 return ctx.file.name.endsWith('.star') ? '<span class="im-star">★</span>' : null;
             };
             cb.getCustomStylesCallback = (ctx) => {
@@ -141,14 +145,14 @@
 
             // ===== upload =====
             const up = document.getElementById('upload');
-            window.__uploads = new Map();
+            window.fixture.uploads = new Map();
             up.uploadFileCallback = (ctx) => {
                 check('uploadFile', ctx, up);
                 log(`upload ${ctx.file.name} startBytes=${ctx.startBytes} startPercent=${ctx.startPercent} signal=${ctx.signal instanceof AbortSignal}`);
-                return new Promise((resolve) => window.__uploads.set(ctx.file.name, { ctx, resolve }));
+                return new Promise((resolve) => window.fixture.uploads.set(ctx.file.name, { ctx, resolve }));
             };
-            window.__progress = (name, pct) => window.__uploads.get(name).ctx.setProgress(pct);
-            window.__finish = (name) => window.__uploads.get(name).resolve({ metadata: { serverId: 42 } });
+            window.fixture.progress = (name, pct) => window.fixture.uploads.get(name).ctx.setProgress(pct);
+            window.fixture.finish = (name) => window.fixture.uploads.get(name).resolve({ metadata: { serverId: 42 } });
             up.onFileUpload = (d) => { check('twin:file-upload', d, up); log(`complete ${d.file.name} meta=${d.file.metadata?.serverId}`); };
 
             // ===== structural =====
@@ -161,7 +165,7 @@
                 row.dataset.fileId = ctx.file.id;
                 row.textContent = `${ctx.fileIndex}:${ctx.file.name}:${ctx.displayMode}:${ctx.isInPopover}`;
                 row.addEventListener('file-row-update', (e) => {
-                    if (!window.__rowUpdateChecked) { window.__rowUpdateChecked = true; check('file-row-update', e.detail, st); }
+                    if (!window.fixture.rowUpdateChecked) { window.fixture.rowUpdateChecked = true; check('file-row-update', e.detail, st); }
                     log(`row-update ${e.detail.file.name} composed=${e.composed}`);
                 });
                 return row;
@@ -171,7 +175,7 @@
             // ===== rolling (inputs) =====
             const ro = document.getElementById('rolling');
             ro.renderRollingBodyCallback = (args) => {
-                if (!window.__rollingChecked) { window.__rollingChecked = true; check('renderRollingBody', args, ro); }
+                if (!window.fixture.rollingChecked) { window.fixture.rollingChecked = true; check('renderRollingBody', args, ro); }
                 return `<div class="im-rolling">${args.aggregate.total} files · ${typeof args.controller.pauseAll}</div>`;
             };
 
@@ -188,7 +192,7 @@
             };
 
             // ===== satellites =====
-            window.__satTwin = {};
+            window.fixture.satTwin = {};
             const store = document.getElementById('sat-store');
             const picker = document.getElementById('sat-picker');
             picker.uploadFileCallback = (ctx) => {
@@ -201,24 +205,26 @@
                 for (const name of ['summary-activate', 'queue-open']) {
                     // core emit(): the `on*` twin runs first, with the SAME detail object
                     list[twinOf(name)] = (d) => {
-                        window.__satTwin[`${id}:${name}`] = d;
+                        window.fixture.satTwin[`${id}:${name}`] = d;
                         check(`${id}:twin:${name}`, d, store);
                         log(`${id}:twin:${name}`);
                     };
                     list.addEventListener(name, (e) => {
                         check(`${id}:${name}`, e.detail, store);
                         log(`${id}:${name} composed=${e.composed}`);
-                        window.__sameDetail[`${id}:${name}`] = e.detail === window.__satTwin[`${id}:${name}`];
+                        window.fixture.sameDetail[`${id}:${name}`] = e.detail === window.fixture.satTwin[`${id}:${name}`];
                     });
                 }
             }
         });
 
-        window.__addNamed = (id, names) => {
+        window.fixture.addNamed = (id, names) => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(64)], n, { type: 'text/plain' }));
             return dz.controller.addFiles(files);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

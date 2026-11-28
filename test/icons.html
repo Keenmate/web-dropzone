@@ -82,10 +82,14 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed } from './fixture-kit.js';
 
-        window.__addTyped = (id, specs) => document.getElementById(id).addFiles(
+        window.fixture.addTyped = (id, specs) => document.getElementById(id).addFiles(
             specs.map((s) => new File(['x'], s.name, { type: s.type ?? '' })));
         installAddNamed();
 
@@ -97,26 +101,27 @@
             document.getElementById('fi').fileIcons = { pdf: 'fa-solid fa-file-pdf', txt: 'later-file' };
             const cb = document.getElementById('cb');
             cb.fileIcons = { text: '<i class="ico-text">T</i>' };
-            window.__iconCtx = [];
+            window.fixture.iconCtx = [];
             cb.getFileIconCallback = (ctx) => {
-                window.__iconCtx.push({ name: ctx.file.name, hasController: !!ctx.controller, isElement: ctx.element === cb });
+                window.fixture.iconCtx.push({ name: ctx.file.name, hasController: !!ctx.controller, isElement: ctx.element === cb });
                 return ctx.file.name.endsWith('.csv') ? '<i class="ico-csv">C</i>' : null;
             };
             // Icon hooks (core renderIcon order): element → page; built-ins never asked.
-            window.__pageNames = [];
-            window.__ownCalls = [];
+            window.fixture.pageNames = [];
+            window.fixture.ownCalls = [];
             window.components.renderIconCallback = (name) => {
-                window.__pageNames.push(name);
+                window.fixture.pageNames.push(name);
                 return name === 'my-up' || name === 'page-only' ? `<b class="page-icon">${name}</b>` : null;
             };
             const own = (name, ctx) => {
-                window.__ownCalls.push({ name, component: ctx.component, prefix: ctx.prefix, file: ctx.file?.name ?? null, element: ctx.element?.id ?? null });
+                window.fixture.ownCalls.push({ name, component: ctx.component, prefix: ctx.prefix, file: ctx.file?.name ?? null, element: ctx.element?.id ?? null });
                 return name === 'my-up' ? '<b class="own-icon">own</b>' : null;
             };
             document.getElementById('hooks').renderIconCallback = own;
             document.getElementById('hooks-builtin').renderIconCallback = own;
-            window.__ready = true;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

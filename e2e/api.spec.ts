@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed } from './fixtures';
+import { test, expect, dz, addNamed, loadFixture } from './fixtures';
 
 /**
  * Section 6 — programmatic API surface.
@@ -9,22 +9,22 @@ import { test, expect, dz, addNamed } from './fixtures';
  *     addFiles, removeFile, clear, getFiles, getFileById, getOptions.
  *
  *   - `#upload` — wired to a synthetic upload handler controlled by
- *     window.__pending pumps. auto-upload="false" so the spec drives the
+ *     window.fixture.pending pumps. auto-upload="false" so the spec drives the
  *     state machine explicitly via uploadAll(). Covers the lifecycle
  *     methods: pauseFile / resumeFile / cancelFile / retryFile,
  *     pauseAll / resumeAll / retryAll, and the getOverallProgress
  *     aggregate.
  */
 
-const PAGE = '/test/api.html';
+const PAGE = 'api';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    // The fixture's setup script registers window.__addNamed asynchronously
+    await loadFixture(page, PAGE);
+    // The fixture's setup script registers window.fixture.addNamed asynchronously
     // when the module finishes loading. Specs drive everything via
     // page.evaluate, which has no auto-wait for module readiness — so
     // explicitly gate the suite on the helper being present.
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('addFiles / files getter / getFileById', () => {
@@ -161,7 +161,7 @@ test.describe('upload lifecycle (uploadFileCallback wired)', () => {
             () => dz(page, 'upload').evaluate((el: any) => el.files[0].status)
         ).toBe('uploading');
 
-        await page.evaluate(() => (window as any).__resolveUpload('x.txt', 'ok'));
+        await page.evaluate(() => (window as any).fixture.resolveUpload('x.txt', 'ok'));
 
         await expect.poll(
             () => dz(page, 'upload').evaluate((el: any) => el.files[0].status)
@@ -218,7 +218,7 @@ test.describe('controller.getOverallProgress aggregate', () => {
 
 test.describe('uploadFile(id) / destroy()', () => {
     const pendingIds = (page: import('@playwright/test').Page) =>
-        page.evaluate(() => Array.from((window as any).__pending.keys()));
+        page.evaluate(() => Array.from((window as any).fixture.pending.keys()));
 
     test('uploadFile(id) starts that file immediately, bypassing the concurrency cap (1)', async ({ page }) => {
         await addNamed(page, 'upload', ['q1.txt', 'q2.txt']);

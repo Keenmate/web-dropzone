@@ -26,27 +26,32 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed } from './fixture-kit.js';
         installAddNamed();
 
         // In-memory sink for #cb; every call is recorded for the spec.
-        window.__saveCalls = [];
-        window.__loadCalls = [];
-        window.__sink = { popoverWidth: 333, popoverHeight: 222, note: 'kept' };
+        window.fixture.saveCalls = [];
+        window.fixture.loadCalls = [];
+        window.fixture.sink = { popoverWidth: 333, popoverHeight: 222, note: 'kept' };
         customElements.whenDefined('web-dropzone').then(() => {
             const cb = document.getElementById('cb');
             cb.saveStateCallback = (ctx) => {
                 const { key, state } = ctx;
-                window.__saveCalls.push({ key, state, hasContext: ctx.element === cb && !!ctx.controller });
-                window.__sink = state;
+                window.fixture.saveCalls.push({ key, state, hasContext: ctx.element === cb && !!ctx.controller });
+                window.fixture.sink = state;
             };
             cb.loadStateCallback = ({ key }) => {
-                window.__loadCalls.push({ key });
-                return window.__sink;
+                window.fixture.loadCalls.push({ key });
+                return window.fixture.sink;
             };
-            window.__ready = true;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -75,7 +75,9 @@
 
     <script type="module">
         import '/src/index.ts';
-        customElements.whenDefined('web-dropzone').then(() => { window.__ready = true; });
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        markFixtureReady();
     </script>
 </body>
 </html>

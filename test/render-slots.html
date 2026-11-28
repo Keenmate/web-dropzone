@@ -10,7 +10,7 @@
 </head>
 <body>
     <h1>render*Callback results: string = HTML, Node = mounted, null / undefined = default, false = hidden</h1>
-    <p>Targeted by <code>e2e/render-slots.spec.ts</code>. Each callback reads its result from <code>window.__mode[id]</code>.</p>
+    <p>Targeted by <code>e2e/render-slots.spec.ts</code>. Each callback reads its result from <code>window.fixture.mode[id]</code>.</p>
 
     <div class="fixture">
         <div class="fixture-label">#items — renderFileItemCallback per file: "def*" → null (built-in row), "skip*" → false (no row), else a string</div>
@@ -42,25 +42,29 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed } from './fixture-kit.js';
         installAddNamed();
 
-        // window.__mode[key]: 'string' | 'node' | 'null' | 'undefined' | 'false'
-        window.__mode = {};
-        window.__calls = {};
+        // window.fixture.mode[key]: 'string' | 'node' | 'null' | 'undefined' | 'false'
+        window.fixture.mode = {};
+        window.fixture.renderCounts = {};
         // One cached node per key — a Node result returned on every tick.
         const nodes = {};
         const result = (key, html) => {
-            window.__calls[key] = (window.__calls[key] ?? 0) + 1;
-            switch (window.__mode[key] ?? 'null') {
+            window.fixture.renderCounts[key] = (window.fixture.renderCounts[key] ?? 0) + 1;
+            switch (window.fixture.mode[key] ?? 'null') {
                 case 'string': return `<span class="cb-${key}">${html}</span>`;
                 case 'node': {
                     if (!nodes[key]) {
                         const n = document.createElement('span');
                         n.className = `cb-${key} cb-node`;
                         n.textContent = html;
-                        n.addEventListener('click', () => { window.__nodeClicks = (window.__nodeClicks ?? 0) + 1; });
+                        n.addEventListener('click', () => { window.fixture.nodeClicks = (window.fixture.nodeClicks ?? 0) + 1; });
                         nodes[key] = n;
                     }
                     return nodes[key];
@@ -70,7 +74,7 @@
                 default: return null;
             }
         };
-        window.__nodes = nodes;
+        window.fixture.nodes = nodes;
 
         await customElements.whenDefined('web-dropzone');
         const $ = (id) => document.getElementById(id);
@@ -91,13 +95,14 @@
         $('ind').renderFileInfoCallback = () => result('ind-info', 'IND');
 
         // Re-run a callback: assign a fresh wrapper (an `on: 'update'` input).
-        window.__rerun = async (id, key) => {
+        window.fixture.rerun = async (id, key) => {
             const el = $(id);
             const fn = el[key];
             el[key] = (...a) => fn(...a);
             await el.whenSettled();
         };
-        window.__ready = true;
+
+        markFixtureReady();
     </script>
 </body>
 </html>

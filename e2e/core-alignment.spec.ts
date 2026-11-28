@@ -8,17 +8,17 @@
  *
  * Fixture: test/core-alignment.html.
  */
-import { test, expect, dz, addNamed, dragFiles, trackFileChoosers } from './fixtures';
+import { test, expect, dz, addNamed, dragFiles, trackFileChoosers, loadFixture } from './fixtures';
 import type { Page } from '@playwright/test';
 
-const PAGE = '/test/core-alignment.html';
+const PAGE = 'core-alignment';
 
 /** Native file dialogs opened so far (tracked from before `goto`, see trackFileChoosers). */
 let choosers: () => number;
 
 test.beforeEach(async ({ page }) => {
     choosers = trackFileChoosers(page);
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() =>
         ['css-page', 'css-inst', 'css-cb', 'ro', 'dis', 'ro-btn', 'store-a', 'store-b', 'pk', 'ls', 'ind', 'prog', 'sizes']
             .every((id) => (document.getElementById(id) as any)?.isReady)

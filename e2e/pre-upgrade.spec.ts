@@ -5,10 +5,10 @@
  *
  * Fixture: test/pre-upgrade.html.
  */
-import { test, expect, dz } from './fixtures';
+import { test, expect, dz, loadFixture } from './fixtures';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto('/test/pre-upgrade.html');
+    await loadFixture(page, 'pre-upgrade');
     await page.waitForFunction(() => ['store', 'pk', 'ind'].every((id) => (document.getElementById(id) as any)?.isReady));
 });
 

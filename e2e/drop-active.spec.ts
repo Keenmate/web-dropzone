@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures';
+import { test, expect, loadFixture } from './fixtures';
 
 /**
  * `highlight-on-page-drag` — the "drop-active" state: while FILES are dragged
@@ -11,7 +11,7 @@ import { test, expect } from './fixtures';
  * live native drag does (the tracker's heartbeat ends a silent drag).
  */
 
-const PAGE = '/test/drop-active.html';
+const PAGE = 'drop-active';
 
 const isDropActive = (page: import('@playwright/test').Page, id: string) =>
     page.evaluate((id) => document.getElementById(id)!.hasAttribute('drop-active'), id);
@@ -23,23 +23,22 @@ const managedPickerDropActive = (page: import('@playwright/test').Page, id: stri
     page.evaluate((id) => document.getElementById(id)!.shadowRoot!.querySelector('web-dropzone-picker')!.hasAttribute('drop-active'), id);
 
 const cardBg = (page: import('@playwright/test').Page, id: string) =>
-    page.evaluate((id) => getComputedStyle((window as any).__card(id)).backgroundColor, id);
+    page.evaluate((id) => getComputedStyle((window as any).fixture.card(id)).backgroundColor, id);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
     await page.evaluate(() => {
         document.documentElement.style.setProperty('--base-drop-target-bg', 'rgb(7, 8, 9)');
     });
 });
 
 test.afterEach(async ({ page }) => {
-    await page.evaluate(() => (window as any).__stopPulse?.());
+    await page.evaluate(() => (window as any).fixture.stopPulse?.());
 });
 
 test('off by default: a file drag over the page never activates a dropzone without the attribute', async ({ page }) => {
     expect(await page.evaluate(() => (document.getElementById('plain') as any).shouldHighlightOnPageDrag)).toBe(false);
-    await page.evaluate(() => (window as any).__startDrag());
+    await page.evaluate(() => (window as any).fixture.startDrag());
     await expect(page.locator('#bulk')).toHaveAttribute('drop-active', '');
     expect(await isDropActive(page, 'plain')).toBe(false);
     expect(await page.evaluate(() => (document.getElementById('plain') as any).isDropActive)).toBe(false);
@@ -49,7 +48,7 @@ test('off by default: a file drag over the page never activates a dropzone witho
 test('on: a file drag anywhere over the page activates every opted-in target (attribute, :state, isDropActive, bg)', async ({ page }) => {
     for (const id of ['bulk', 'structural', 'picker']) expect(await isDropActive(page, id)).toBe(false);
 
-    await page.evaluate(() => (window as any).__startDrag());
+    await page.evaluate(() => (window as any).fixture.startDrag());
     await expect(page.locator('#bulk')).toHaveAttribute('drop-active', '');
     await expect(page.locator('#structural')).toHaveAttribute('drop-active', '');
     await expect(page.locator('#picker')).toHaveAttribute('drop-active', '');
@@ -66,11 +65,11 @@ test('on: a file drag anywhere over the page activates every opted-in target (at
 test('the card under the pointer keeps -bg-active over the drop-active tint', async ({ page }) => {
     await page.evaluate(() => {
         document.documentElement.style.setProperty('--base-drop-target-bg-active', 'rgb(1, 2, 3)');
-        (window as any).__startDrag();
+        (window as any).fixture.startDrag();
     });
     await expect(page.locator('#bulk')).toHaveAttribute('drop-active', '');
     await page.evaluate(() => {
-        const card = (window as any).__card('bulk') as HTMLElement;
+        const card = (window as any).fixture.card('bulk') as HTMLElement;
         const dt = new DataTransfer();
         dt.items.add(new File([new Uint8Array(8)], 'a.txt', { type: 'text/plain' }));
         card.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, composed: true, dataTransfer: dt }));
@@ -80,7 +79,7 @@ test('the card under the pointer keeps -bg-active over the drop-active tint', as
 });
 
 test('disabled targets never activate', async ({ page }) => {
-    await page.evaluate(() => (window as any).__startDrag());
+    await page.evaluate(() => (window as any).fixture.startDrag());
     await expect(page.locator('#bulk')).toHaveAttribute('drop-active', '');
     expect(await isDropActive(page, 'disabled')).toBe(false);
     expect(await managedPickerDropActive(page, 'disabled')).toBe(false);
@@ -88,10 +87,10 @@ test('disabled targets never activate', async ({ page }) => {
 
 for (const end of ['drop', 'dragleave', 'dragend', 'Escape'] as const) {
     test(`cleared on ${end}`, async ({ page }) => {
-        await page.evaluate(() => (window as any).__startDrag());
+        await page.evaluate(() => (window as any).fixture.startDrag());
         await expect(page.locator('#bulk')).toHaveAttribute('drop-active', '');
         // Synchronous: cleared by the event itself, not by the heartbeat.
-        expect(await page.evaluate((t) => (window as any).__endDrag(t), end)).toBe(false);
+        expect(await page.evaluate((t) => (window as any).fixture.endDrag(t), end)).toBe(false);
         for (const id of ['structural', 'picker']) expect(await isDropActive(page, id)).toBe(false);
         expect(await managedPickerDropActive(page, 'bulk')).toBe(false);
         expect(await dropActiveState(page, 'bulk')).toBe(false);
@@ -101,7 +100,7 @@ for (const end of ['drop', 'dragleave', 'dragend', 'Escape'] as const) {
 test('enter/leave across elements is counted: only the leave out of the window clears it', async ({ page }) => {
     const dropActiveAfter = await page.evaluate(() => {
         const w = window as any;
-        w.__startDrag();
+        w.fixture.startDrag();
         const fire = (el: Element, type: string) => {
             const dt = new DataTransfer();
             dt.items.add(new File([new Uint8Array(8)], 'a.txt', { type: 'text/plain' }));
@@ -111,7 +110,7 @@ test('enter/leave across elements is counted: only the leave out of the window c
         fire(document.body, 'dragenter');             // pointer moves to <body> (depth 2)
         fire(document.getElementById('outside')!, 'dragleave'); // ... leaving #outside (depth 1)
         const midway = bulk.hasAttribute('drop-active');
-        w.__stopPulse();
+        w.fixture.stopPulse();
         fire(document.body, 'dragleave');              // out of the window (depth 0)
         return { midway, after: bulk.hasAttribute('drop-active') };
     });
@@ -119,20 +118,20 @@ test('enter/leave across elements is counted: only the leave out of the window c
 });
 
 test('a silent drag (no dragover pulse — Esc on an external drag) clears it via the heartbeat', async ({ page }) => {
-    await page.evaluate(() => (window as any).__startDrag());
+    await page.evaluate(() => (window as any).fixture.startDrag());
     await expect(page.locator('#bulk')).toHaveAttribute('drop-active', '');
-    await page.evaluate(() => (window as any).__stopPulse());
+    await page.evaluate(() => (window as any).fixture.stopPulse());
     await expect(page.locator('#bulk')).not.toHaveAttribute('drop-active', '', { timeout: 2000 });
 });
 
 test('a text drag never activates', async ({ page }) => {
-    await page.evaluate(() => (window as any).__startDrag('text'));
+    await page.evaluate(() => (window as any).fixture.startDrag('text'));
     await page.waitForTimeout(200);
     for (const id of ['bulk', 'structural', 'picker']) expect(await isDropActive(page, id)).toBe(false);
 });
 
 test('disconnect clears the drop-active state; the other instances stay drop-active', async ({ page }) => {
-    await page.evaluate(() => (window as any).__startDrag());
+    await page.evaluate(() => (window as any).fixture.startDrag());
     await expect(page.locator('#bulk')).toHaveAttribute('drop-active', '');
     const result = await page.evaluate(() => {
         const bulk = document.getElementById('bulk')!;
@@ -143,7 +142,7 @@ test('disconnect clears the drop-active state; the other instances stay drop-act
 });
 
 test('toggling the input live subscribes / unsubscribes (reactive)', async ({ page }) => {
-    await page.evaluate(() => (window as any).__startDrag());
+    await page.evaluate(() => (window as any).fixture.startDrag());
     await expect(page.locator('#structural')).toHaveAttribute('drop-active', '');
     await page.evaluate(() => document.getElementById('structural')!.removeAttribute('highlight-on-page-drag'));
     await expect(page.locator('#structural')).not.toHaveAttribute('drop-active', '');
@@ -153,25 +152,25 @@ test('toggling the input live subscribes / unsubscribes (reactive)', async ({ pa
 
 test('all instances share ONE page listener set (added once, removed with the last)', async ({ page }) => {
     // bulk + its managed picker, structural, disabled + its managed picker, standalone picker.
-    expect(await page.evaluate(() => (window as any).__dragenterCaptureAdds)).toBe(1);
-    expect(await page.evaluate(() => (window as any).__dragenterCaptureRemoves)).toBe(0);
+    expect(await page.evaluate(() => (window as any).fixture.dragenterCaptureAdds)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.dragenterCaptureRemoves)).toBe(0);
 
     // Removing some of them keeps the shared set...
     await page.evaluate(() => {
         document.getElementById('bulk')!.remove();
         document.getElementById('structural')!.remove();
     });
-    expect(await page.evaluate(() => (window as any).__dragenterCaptureRemoves)).toBe(0);
-    await page.evaluate(() => (window as any).__startDrag());
+    expect(await page.evaluate(() => (window as any).fixture.dragenterCaptureRemoves)).toBe(0);
+    await page.evaluate(() => (window as any).fixture.startDrag());
     await expect(page.locator('#picker')).toHaveAttribute('drop-active', '');
-    await page.evaluate(() => (window as any).__endDrag('drop'));
+    await page.evaluate(() => (window as any).fixture.endDrag('drop'));
 
     // ...the last one out removes it; a new opt-in adds it again (once).
     await page.evaluate(() => {
         document.getElementById('disabled')!.remove();
         document.getElementById('picker')!.remove();
     });
-    expect(await page.evaluate(() => (window as any).__dragenterCaptureRemoves)).toBe(1);
+    expect(await page.evaluate(() => (window as any).fixture.dragenterCaptureRemoves)).toBe(1);
     await page.evaluate(() => { (document.getElementById('plain') as any).shouldHighlightOnPageDrag = true; });
-    await expect.poll(() => page.evaluate(() => (window as any).__dragenterCaptureAdds)).toBe(2);
+    await expect.poll(() => page.evaluate(() => (window as any).fixture.dragenterCaptureAdds)).toBe(2);
 });

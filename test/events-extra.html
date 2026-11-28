@@ -35,32 +35,34 @@
     </div>
 
     <script type="module">
+        import { createCallRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         // Synthetic upload pump for the file-update fixture so we can drive
         // a post-success merge (handler returns { metadata: {...} } which the
         // store stamps onto the FileState and fires file-update).
         const pending = new Map();
-        window.__pending = pending;
-        window.__pendingNames = () => Array.from(pending.keys());
-        window.__resolve = (name, value) => {
+        window.fixture.pending = pending;
+        window.fixture.pendingNames = () => Array.from(pending.keys());
+        window.fixture.resolve = (name, value) => {
             const e = pending.get(name);
             pending.delete(name);
             e.resolve(value);
         };
-        window.__progress = (name, pct) => pending.get(name)?.onProgress(pct);
+        window.fixture.progress = (name, pct) => pending.get(name)?.onProgress(pct);
 
-        // __calls: one entry per handler invocation (metadata seen by the
-        // handler); __setMeta: ctx.setMetadata for a parked upload.
-        window.__calls = [];
-        window.__setMeta = (name, patch) => pending.get(name).setMetadata(patch);
-        function handler({ file, setProgress: onProgress, signal, setMetadata, metadata, uploadMetadata }) {
-            window.__calls.push({ name: file.name, metadata: metadata ?? null, uploadMetadata: uploadMetadata ?? null });
+        // The handler's calls are recorded as 'uploadFileCallback' (metadata seen by the
+        // handler); setMeta: ctx.setMetadata for a parked upload.
+        window.fixture.setMeta = (name, patch) => pending.get(name).setMetadata(patch);
+        const handler = createCallRecorder('uploadFileCallback', ({ file, setProgress: onProgress, signal, setMetadata }) => {
             return new Promise((resolve, reject) => {
                 pending.set(file.name, { resolve, reject, onProgress, signal, setMetadata });
                 signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
             });
-        }
+        }, { shouldPrintToLog: false, mapArgs: ({ file, metadata, uploadMetadata }) => [{ name: file.name, metadata: metadata ?? null, uploadMetadata: uploadMetadata ?? null }] });
 
         customElements.whenDefined('web-dropzone').then(() => {
             // ===== file-update fixture =====
@@ -81,7 +83,7 @@
             }
 
             // ===== row-update fixture (structural) =====
-            window.__rowUpdateLog = [];
+            window.fixture.rowUpdateLog = [];
             const r = document.getElementById('row-update');
             r.uploadFileCallback = handler;
             r.renderFileItemCallback = ({ file }) => {
@@ -90,7 +92,7 @@
                 div.dataset.fileId = file.id;
                 div.textContent = `${file.name}`;
                 div.addEventListener('file-row-update', (e) => {
-                    window.__rowUpdateLog.push({ id: file.id, name: e.detail.file.name, progress: e.detail.file.progress });
+                    window.fixture.rowUpdateLog.push({ id: file.id, name: e.detail.file.name, progress: e.detail.file.progress });
                 });
                 return div;
             };
@@ -107,11 +109,13 @@
             };
         });
 
-        window.__addNamed = (id, names, opts) => {
+        window.fixture.addNamed = (id, names, opts) => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(64)], n, { type: 'text/plain' }));
             return dz.addFiles(files, opts);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

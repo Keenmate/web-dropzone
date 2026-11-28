@@ -7,18 +7,20 @@
     <style>web-dropzone, web-dropzone-picker { display: block; max-width: 420px; }</style>
     <script>
         // Count the page-drag tracker's window-level capture listeners (the
-        // drag overlay listens on `document`, so it doesn't show up here).
-        window.__dragenterCaptureAdds = 0;
-        window.__dragenterCaptureRemoves = 0;
+        // drag overlay listens on `document`, so it doesn't show up here). A classic script runs
+        // before the module: it makes window.fixture itself (ensureFixtureHooks keeps it).
+        window.fixture ??= {};
+        window.fixture.dragenterCaptureAdds = 0;
+        window.fixture.dragenterCaptureRemoves = 0;
         const isCapture = (o) => o === true || (o && o.capture === true);
         const add = window.addEventListener;
         const remove = window.removeEventListener;
         window.addEventListener = function (type, fn, opts) {
-            if (type === 'dragenter' && isCapture(opts)) window.__dragenterCaptureAdds++;
+            if (type === 'dragenter' && isCapture(opts)) window.fixture.dragenterCaptureAdds++;
             return add.call(this, type, fn, opts);
         };
         window.removeEventListener = function (type, fn, opts) {
-            if (type === 'dragenter' && isCapture(opts)) window.__dragenterCaptureRemoves++;
+            if (type === 'dragenter' && isCapture(opts)) window.fixture.dragenterCaptureRemoves++;
             return remove.call(this, type, fn, opts);
         };
     </script>
@@ -59,6 +61,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         const outside = document.getElementById('outside');
@@ -77,17 +83,17 @@
 
         let pulse = null;
         /** Start a drag over the page: dragenter + a dragover pulse (a live native drag pulses). */
-        window.__startDrag = (kind = 'files') => {
+        window.fixture.startDrag = (kind = 'files') => {
             const dt = kind === 'files' ? fileTransfer() : textTransfer();
             fire(outside, 'dragenter', dt);
             fire(outside, 'dragover', dt);
             clearInterval(pulse);
             pulse = setInterval(() => fire(outside, 'dragover', dt), 80);
         };
-        window.__stopPulse = () => { clearInterval(pulse); pulse = null; };
+        window.fixture.stopPulse = () => { clearInterval(pulse); pulse = null; };
         /** End the drag with `type` on `#outside` (pulse stopped first); returns whether #bulk is still drop-active right after. */
-        window.__endDrag = (type) => {
-            window.__stopPulse();
+        window.fixture.endDrag = (type) => {
+            window.fixture.stopPulse();
             if (type === 'Escape') {
                 window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
             } else {
@@ -96,15 +102,14 @@
             return !!document.getElementById('bulk')?.hasAttribute('drop-active');
         };
         /** The card surface of a dropzone / picker (bulk: inside the managed picker's shadow). */
-        window.__card = (id) => {
+        window.fixture.card = (id) => {
             const el = document.getElementById(id);
             const inner = el.shadowRoot.querySelector('web-dropzone-picker');
             return (inner ? inner.shadowRoot : el.shadowRoot).querySelector('.dz__dropzone--card');
         };
 
-        Promise.all(['web-dropzone', 'web-dropzone-picker'].map((t) => customElements.whenDefined(t)))
-            .then(() => Promise.all([...document.querySelectorAll('web-dropzone')].map((el) => el.whenReady())))
-            .then(() => { window.__ready = true; });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

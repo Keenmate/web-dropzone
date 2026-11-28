@@ -38,6 +38,7 @@
 
     <script type="module">
         import '/src/index.ts';
+        import { markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 
         // Wire a deterministic rejection log onto every dropzone that has a
         // sibling .event-log. Each rejection appends one line per file:
@@ -64,6 +65,8 @@
                 return { valid: true };
             };
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

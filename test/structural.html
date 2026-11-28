@@ -49,6 +49,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         customElements.whenDefined('web-dropzone').then(() => {
@@ -63,17 +67,17 @@
             // 3) HTMLElement-returning row callback. Listeners attached during
             //    initial render must survive across state ticks because the
             //    framework caches the element and dispatches file-row-update
-            //    instead of re-rendering. We expose window.__updateCounts so
+            //    instead of re-rendering. We expose window.fixture.updateCounts so
             //    the spec can assert listener survival.
-            window.__updateCounts = new Map();
+            window.fixture.updateCounts = new Map();
             document.getElementById('item-el').renderFileItemCallback = ({ file }) => {
                 const row = document.createElement('div');
                 row.className = 'my-row-el';
                 row.dataset.fileId = file.id;
                 row.textContent = `EL:${file.name}`;
-                window.__updateCounts.set(file.id, 0);
+                window.fixture.updateCounts.set(file.id, 0);
                 row.addEventListener('file-row-update', () => {
-                    window.__updateCounts.set(file.id, (window.__updateCounts.get(file.id) || 0) + 1);
+                    window.fixture.updateCounts.set(file.id, (window.fixture.updateCounts.get(file.id) || 0) + 1);
                 });
                 return row;
             };
@@ -101,7 +105,7 @@
                 `<div class="should-be-ignored">${file.name}</div>`;
         });
 
-        window.__addNamed = (id, names) => {
+        window.fixture.addNamed = (id, names) => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(8)], n, { type: 'text/plain' }));
             return dz.addFiles(files);
@@ -109,7 +113,7 @@
 
         // Real 1x1 PNG so the inline thumbnail path (patchInlineRowInPlace)
         // has something to decode into a data URL.
-        window.__addPng = (id, count) => {
+        window.fixture.addPng = (id, count) => {
             const dz = document.getElementById(id);
             const pngBytes = new Uint8Array([
                 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82,
@@ -123,6 +127,8 @@
             }
             return dz.addFiles(files);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

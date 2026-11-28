@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, logLines, type Page } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, logLines, type Page, loadFixture } from './fixtures';
 
 /**
  * Lifecycle — a DOM move (re-parent / reorder) is `disconnect()` → `connect()`
@@ -8,19 +8,18 @@ import { test, expect, dz, addNamed, pendingNames, resolveUpload, dragFiles, log
  *
  * Fixture: test/lifecycle.html — `#lc` (pump, auto-upload="false"; the spec
  * calls uploadFile to start an upload), `#lc-ov` (overlay-target).
- * `window.__move(id, toId)` re-parents in one operation.
+ * `window.fixture.move(id, toId)` re-parents in one operation.
  */
 
-const PAGE = '/test/lifecycle.html';
+const PAGE = 'lifecycle';
 
 const move = (page: Page, id: string, to: string) =>
-    page.evaluate(({ id, to }) => (window as any).__move(id, to), { id, to });
+    page.evaluate(({ id, to }) => (window as any).fixture.move(id, to), { id, to });
 const files = (page: Page) =>
     dz(page, 'lc').evaluate((el: any) => el.files.map((f: any) => `${f.name}:${f.status}`));
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('re-parent keeps state (D1)', () => {
@@ -125,18 +124,18 @@ test.describe('core lifecycle — defer / release / destroy', () => {
             el.id = 'deferred';
             el.setAttribute('defer', '');
             el.setAttribute('display-mode', 'list');
-            (window as any).__deferReady = 0;
-            el.addEventListener('ready', () => { (window as any).__deferReady++; });
+            (window as any).fixture.deferReady = 0;
+            el.addEventListener('ready', () => { (window as any).fixture.deferReady++; });
             document.getElementById('slot-b')!.append(el);
             await new Promise(r => setTimeout(r, 30));
-            return { ready: (window as any).__deferReady, isReady: el.isReady, isLive: el.controller.isReady };
+            return { ready: (window as any).fixture.deferReady, isReady: el.isReady, isLive: el.controller.isReady };
         });
         expect(held).toEqual({ ready: 0, isReady: false, isLive: false });
         await expect(dz(page, 'deferred').locator('.dz__dropzone')).toHaveCount(0);
         const released = await dz(page, 'deferred').evaluate(async (el: any) => {
             el.release();
             await el.whenReady();
-            return { ready: (window as any).__deferReady, isReady: el.isReady, isLive: el.controller.isReady, attr: el.hasAttribute('ready') };
+            return { ready: (window as any).fixture.deferReady, isReady: el.isReady, isLive: el.controller.isReady, attr: el.hasAttribute('ready') };
         });
         expect(released).toEqual({ ready: 1, isReady: true, isLive: true, attr: true });
         await expect(dz(page, 'deferred').locator('.dz__dropzone')).toHaveCount(1);

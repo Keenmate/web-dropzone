@@ -1,31 +1,31 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, pumpProgress, loadFixture, uploadCalls } from './fixtures';
 import type { Page } from '@playwright/test';
 
 /**
  * Cancel / remove / teardown — the cancel rule, the bulk + row controls,
  * element removal vs DOM move, and the lifecycle bug fixes.
  *
- * Fixture: test/cancel.html. Every upload parks in `window.__pending` until
+ * Fixture: test/cancel.html. Every upload parks in `window.fixture.pending` until
  * the spec settles it (`resolveUpload`). `#stubborn*` handlers ignore their
  * AbortSignal (exercise the cancel timeout).
  */
 
-const PAGE = '/test/cancel.html';
+const PAGE = 'cancel';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function'
-        && !!(window as any).__log?.q);
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function'
+        && !!(window as any).fixture.log?.q);
 });
 
 const logOf = (page: Page, id: string): Promise<string[]> =>
-    page.evaluate((id) => [...(window as any).__log[id]], id);
+    page.evaluate((id) => [...(window as any).fixture.log[id]], id);
 const clearLog = (page: Page, id: string): Promise<void> =>
-    page.evaluate((id) => { (window as any).__log[id].length = 0; }, id);
+    page.evaluate((id) => { (window as any).fixture.log[id].length = 0; }, id);
 const statusOf = (page: Page, id: string, name: string): Promise<string | undefined> =>
-    page.evaluate(({ id, name }) => (window as any).__status(id, name), { id, name });
+    page.evaluate(({ id, name }) => (window as any).fixture.status(id, name), { id, name });
 const callsOf = (page: Page, name: string): Promise<number> =>
-    page.evaluate((name) => (window as any).__calls[name] ?? 0, name);
+    uploadCalls(page, name).then((calls) => calls.length);
 
 test.describe('lifecycle bug fixes', () => {
     test('cancel during the auto-retry backoff → cancelled, no further attempt', async ({ page }) => {
@@ -50,7 +50,7 @@ test.describe('lifecycle bug fixes', () => {
         expect(await callsOf(page, '2.txt')).toBe(0);
         expect(await callsOf(page, '3.txt')).toBe(0);
         expect(await logOf(page, 'q')).toEqual([]);
-        expect(await page.evaluate(() => (window as any).__aborted['1.txt'])).toBe(true);
+        expect(await page.evaluate(() => (window as any).fixture.aborted['1.txt'])).toBe(true);
     });
 
     test('a handler resolving after destroy() emits nothing', async ({ page }) => {
@@ -66,7 +66,7 @@ test.describe('lifecycle bug fixes', () => {
     test('a handler resolving after its file was removed emits nothing for it', async ({ page }) => {
         await addNamed(page, 'stubborn', ['gone.txt']);
         await expect.poll(() => pendingNames(page)).toContain('gone.txt');
-        await page.evaluate(() => (window as any).__progress('gone.txt', 30));
+        await page.evaluate(() => (window as any).fixture.progress('gone.txt', 30));
         // Remove waits for the cancel; the stubborn handler times out (300 ms).
         await dz(page, 'stubborn').evaluate((el: any) => el.removeFile(el.files[0].id));
         expect(await dz(page, 'stubborn').evaluate((el: any) => el.files.length)).toBe(0);
@@ -108,7 +108,7 @@ test.describe('lifecycle bug fixes', () => {
             await expect.poll(() => statusOf(page, 'q', 'c.txt')).toBe('cancelled');
             await dz(page, 'q').evaluate((el: any, how) => { void el[how](el.files[0].id); }, how);
             await expect.poll(() => callsOf(page, 'c.txt')).toBe(2);
-            expect(await page.evaluate(() => (window as any).__startPercent['c.txt'])).toBe(0);
+            expect(await page.evaluate(() => (window as any).fixture.startPercent['c.txt'])).toBe(0);
             expect(await dz(page, 'q').evaluate((el: any) => el.files[0].progress)).toBe(0);
         });
     }
@@ -140,7 +140,7 @@ test.describe('cancel rule', () => {
         await expect.poll(() => pendingNames(page)).toEqual(['1.txt']);
         await dz(page, 'q').evaluate((el: any) => el.cancelFile(el.files[0].id));
         expect(await statusOf(page, 'q', '1.txt')).toBe('cancelled');
-        expect(await page.evaluate(() => (window as any).__aborted['1.txt'])).toBe(true);
+        expect(await page.evaluate(() => (window as any).fixture.aborted['1.txt'])).toBe(true);
         await expect.poll(() => pendingNames(page)).toEqual(['2.txt']);
     });
 
@@ -248,7 +248,7 @@ test.describe('beforeFilesCancelCallback + file-cancel', () => {
         });
         expect(out.seen).toEqual([{ files: ['v.txt'], all: 2, ctl: true }]);
         expect(out.status).toBe('uploading');
-        expect(await page.evaluate(() => (window as any).__aborted['v.txt'])).toBeUndefined();
+        expect(await page.evaluate(() => (window as any).fixture.aborted['v.txt'])).toBeUndefined();
         expect(await logOf(page, 'q')).not.toContain('file-cancel:v.txt:cancelled');
     });
 
@@ -330,15 +330,15 @@ test.describe('element removal (removedCallback) vs DOM move', () => {
     test('removing the element cancels every upload (signal + file-cancel), then destroys the store', async ({ page }) => {
         await addNamed(page, 'mover', ['m1.txt', 'm2.txt', 'm3.txt']); // concurrency 2 → m3 queued
         await expect.poll(() => pendingNames(page)).toEqual(['m1.txt', 'm2.txt']);
-        await page.evaluate(() => { (window as any).__el = document.getElementById('mover'); (window as any).__el.remove(); });
-        await expect.poll(() => page.evaluate(() => (window as any).__aborted['m1.txt'])).toBe(true);
-        expect(await page.evaluate(() => (window as any).__aborted['m2.txt'])).toBe(true);
+        await page.evaluate(() => { (window as any).fixture.el = document.getElementById('mover'); (window as any).fixture.el.remove(); });
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.aborted['m1.txt'])).toBe(true);
+        expect(await page.evaluate(() => (window as any).fixture.aborted['m2.txt'])).toBe(true);
         await expect.poll(() => logOf(page, 'mover')).toContain('file-cancel:m1.txt:cancelled');
         const log = await logOf(page, 'mover');
         expect(log).toContain('file-cancel:m2.txt:cancelled');
         expect(log).toContain('file-cancel:m3.txt:cancelled');
         expect(await callsOf(page, 'm3.txt')).toBe(0);
-        await expect.poll(() => page.evaluate(() => (window as any).__el.controller.isReady)).toBe(false);
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.el.controller.isReady)).toBe(false);
     });
 
     test('a DOM move keeps the store — uploads continue and complete', async ({ page }) => {
@@ -346,7 +346,7 @@ test.describe('element removal (removedCallback) vs DOM move', () => {
         await expect.poll(() => pendingNames(page)).toContain('k1.txt');
         await page.evaluate(() => document.getElementById('host-b')!.append(document.getElementById('mover')!));
         await page.waitForTimeout(100); // past the removal check
-        expect(await page.evaluate(() => (window as any).__aborted['k1.txt'])).toBeUndefined();
+        expect(await page.evaluate(() => (window as any).fixture.aborted['k1.txt'])).toBeUndefined();
         expect(await statusOf(page, 'mover', 'k1.txt')).toBe('uploading');
         await resolveUpload(page, 'k1.txt', 'ok');
         await expect.poll(() => statusOf(page, 'mover', 'k1.txt')).toBe('complete');
@@ -355,10 +355,10 @@ test.describe('element removal (removedCallback) vs DOM move', () => {
     test('re-adding a removed element later builds a fresh, empty store (ready does not re-fire)', async ({ page }) => {
         await addNamed(page, 'mover', ['r1.txt']);
         await expect.poll(() => pendingNames(page)).toContain('r1.txt');
-        await page.evaluate(() => { (window as any).__el = document.getElementById('mover'); (window as any).__el.remove(); });
-        await expect.poll(() => page.evaluate(() => (window as any).__el.controller.isReady)).toBe(false);
+        await page.evaluate(() => { (window as any).fixture.el = document.getElementById('mover'); (window as any).fixture.el.remove(); });
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.el.controller.isReady)).toBe(false);
         const out = await page.evaluate(async () => {
-            const el = (window as any).__el;
+            const el = (window as any).fixture.el;
             let ready = 0;
             el.addEventListener('ready', () => { ready++; });
             document.getElementById('host-a')!.append(el);
@@ -371,15 +371,15 @@ test.describe('element removal (removedCallback) vs DOM move', () => {
     test('keep-alive-when-removed: removal keeps uploads running (hasActiveUploads still accurate)', async ({ page }) => {
         await addNamed(page, 'keep', ['alive.txt']);
         await expect.poll(() => pendingNames(page)).toContain('alive.txt');
-        await page.evaluate(() => { (window as any).__el = document.getElementById('keep'); (window as any).__el.remove(); });
+        await page.evaluate(() => { (window as any).fixture.el = document.getElementById('keep'); (window as any).fixture.el.remove(); });
         await page.waitForTimeout(150);
-        expect(await page.evaluate(() => (window as any).__aborted['alive.txt'])).toBeUndefined();
+        expect(await page.evaluate(() => (window as any).fixture.aborted['alive.txt'])).toBeUndefined();
         // hasActiveUploads stays accurate while the kept-alive store is detached
-        expect(await page.evaluate(() => (window as any).__el.hasActiveUploads)).toBe(true);
+        expect(await page.evaluate(() => (window as any).fixture.el.hasActiveUploads)).toBe(true);
         await resolveUpload(page, 'alive.txt', 'ok');
-        await expect.poll(() => page.evaluate(() => (window as any).__el.files[0]?.status)).toBe('complete');
-        expect(await page.evaluate(() => (window as any).__el.hasActiveUploads)).toBe(false);
-        await page.evaluate(() => document.getElementById('keep-host')!.append((window as any).__el));
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.el.files[0]?.status)).toBe('complete');
+        expect(await page.evaluate(() => (window as any).fixture.el.hasActiveUploads)).toBe(false);
+        await page.evaluate(() => document.getElementById('keep-host')!.append((window as any).fixture.el));
         expect(await page.evaluate(() => (document.getElementById('keep') as any).files.length)).toBe(1);
     });
 
@@ -388,7 +388,7 @@ test.describe('element removal (removedCallback) vs DOM move', () => {
         await expect.poll(() => pendingNames(page)).toContain('f.txt');
         await page.evaluate(() => (document.getElementById('the-form') as HTMLFormElement).reset());
         await expect.poll(() => page.evaluate(() => (document.getElementById('form-dz') as any).files.length)).toBe(0);
-        expect(await page.evaluate(() => (window as any).__aborted['f.txt'])).toBe(true);
+        expect(await page.evaluate(() => (window as any).fixture.aborted['f.txt'])).toBe(true);
         const log = await logOf(page, 'form-dz');
         expect(log.indexOf('file-cancel:f.txt:cancelled')).toBeGreaterThan(-1);
         expect(log.indexOf('file-cancel:f.txt:cancelled')).toBeLessThan(log.indexOf('file-remove:f.txt'));
@@ -404,7 +404,7 @@ test.describe('multiple="false": a new file replaces the current one', () => {
         await clearLog(page, 'single');
         await addNamed(page, 'single', ['two.txt']);
         await expect.poll(() => names(page, 'single')).toEqual(['two.txt']);
-        expect(await page.evaluate(() => (window as any).__aborted['one.txt'])).toBe(true);
+        expect(await page.evaluate(() => (window as any).fixture.aborted['one.txt'])).toBe(true);
         const log = await logOf(page, 'single');
         expect(log).toContain('file-add:two.txt');
         expect(log).toContain('file-cancel:one.txt:cancelled');

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from './fixtures';
+import { test, expect, type Page, loadFixture } from './fixtures';
 
 /**
  * The Keenmate interaction model (web-components-core SPEC §12.5):
@@ -16,10 +16,10 @@ import { test, expect, type Page } from './fixtures';
  * Fixture: test/interaction-model.html.
  */
 
-const PAGE = '/test/interaction-model.html';
+const PAGE = 'interaction-model';
 
-const logOf = (page: Page) => page.evaluate(() => (window as any).__log as string[]);
-const checksOf = (page: Page) => page.evaluate(() => (window as any).__checks as Array<{
+const logOf = (page: Page) => page.evaluate(() => (window as any).fixture.log as string[]);
+const checksOf = (page: Page) => page.evaluate(() => (window as any).fixture.checks as Array<{
     label: string; hasController: boolean; hasElement: boolean; keys: string; json: string;
 }>);
 const checkOf = async (page: Page, label: string) => {
@@ -29,7 +29,7 @@ const checkOf = async (page: Page, label: string) => {
     return found!;
 };
 const addNamed = (page: Page, id: string, names: string[]) =>
-    page.evaluate(({ id, names }) => (window as any).__addNamed(id, names), { id, names });
+    page.evaluate(({ id, names }) => (window as any).fixture.addNamed(id, names), { id, names });
 
 /** ctx / detail carries controller + element, and they are non-enumerable. */
 async function expectContext(page: Page, label: string): Promise<void> {
@@ -42,9 +42,9 @@ async function expectContext(page: Page, label: string): Promise<void> {
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
     await page.waitForFunction(() => (document.getElementById('events') as any)?.controller?.isReady);
-    await page.evaluate(() => { (window as any).__log = []; (window as any).__checks = []; });
+    await page.evaluate(() => { (window as any).fixture.log = []; (window as any).fixture.checks = []; });
 });
 
 test.describe('events + on* twins', () => {
@@ -61,7 +61,7 @@ test.describe('events + on* twins', () => {
         expect(log.filter(l => l.startsWith('composed:'))).toEqual([]);
         expect(log.filter(l => l.startsWith('OLD:'))).toEqual([]);
         expect(log).toContain('document:file-add');
-        expect(await page.evaluate(() => (window as any).__sameDetail['file-add'])).toBe(true);
+        expect(await page.evaluate(() => (window as any).fixture.sameDetail['file-add'])).toBe(true);
 
         await expectContext(page, 'twin:file-add');
         await expectContext(page, 'twin:change');
@@ -147,7 +147,7 @@ test.describe('el.controller (replaces getStore)', () => {
 
 test.describe('beforeFilesAddCallback({ files, existingFiles })', () => {
     test('false cancels → file-reject with code "rejected"', async ({ page }) => {
-        await page.evaluate(() => { (window as any).__addMode = 'cancel'; });
+        await page.evaluate(() => { (window as any).fixture.addMode = 'cancel'; });
         await addNamed(page, 'add-gate', ['a.txt']);
         const log = await logOf(page);
         expect(log).toContain('beforeFilesAdd files=a.txt existing=0');
@@ -157,7 +157,7 @@ test.describe('beforeFilesAddCallback({ files, existingFiles })', () => {
     });
 
     test('a File[] replaces the batch (async)', async ({ page }) => {
-        await page.evaluate(() => { (window as any).__addMode = 'replace'; });
+        await page.evaluate(() => { (window as any).fixture.addMode = 'replace'; });
         await addNamed(page, 'add-gate', ['a.txt', 'b.txt']);
         const names = await page.evaluate(() => (document.getElementById('add-gate') as any).files.map((f: any) => f.name));
         expect(names).toEqual(['renamed-a.txt', 'renamed-b.txt']);
@@ -179,7 +179,7 @@ test.describe('beforeFilesRemoveCallback / validateCallback / getFileIconCallbac
         expect(await page.evaluate(() => (document.getElementById('callbacks') as any).files.length)).toBe(1);
         await expectContext(page, 'beforeFilesRemove');
 
-        await page.evaluate(() => { (window as any).__allowRemove = true; });
+        await page.evaluate(() => { (window as any).fixture.allowRemove = true; });
         await remove.click();
         await expect.poll(() => page.evaluate(() => (document.getElementById('callbacks') as any).files.length)).toBe(0);
     });
@@ -220,10 +220,10 @@ test.describe('uploadFileCallback(ctx)', () => {
         expect(await logOf(page)).toContain('upload up.txt startBytes=0 startPercent=0 signal=true');
         await expectContext(page, 'uploadFile');
 
-        await page.evaluate(() => (window as any).__progress('up.txt', 40));
+        await page.evaluate(() => (window as any).fixture.progress('up.txt', 40));
         expect(await page.evaluate(() => (document.getElementById('upload') as any).files[0].progress)).toBe(40);
 
-        await page.evaluate(() => (window as any).__finish('up.txt'));
+        await page.evaluate(() => (window as any).fixture.finish('up.txt'));
         await expect.poll(async () => (await logOf(page)).includes('complete up.txt meta=42')).toBe(true);
         await expectContext(page, 'twin:file-upload');
     });
@@ -307,7 +307,7 @@ test.describe('satellites', () => {
             expect(log.filter((l) => l === `${id}:twin:${name}`), `${label} twin called once`).toHaveLength(1);
             expect(log.indexOf(`${id}:twin:${name}`)).toBeLessThan(log.indexOf(`${label} composed=false`));
             await expectContext(page, `${id}:twin:${name}`);
-            expect(await page.evaluate((l) => (window as any).__sameDetail[l], label), `${label}: twin + event share one detail`).toBe(true);
+            expect(await page.evaluate((l) => (window as any).fixture.sameDetail[l], label), `${label}: twin + event share one detail`).toBe(true);
         }
         // The detail carries no data of its own (shape unchanged: context only).
         expect((await checkOf(page, 'sat-summary:summary-activate')).json).toBe('{}');

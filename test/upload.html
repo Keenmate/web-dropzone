@@ -34,24 +34,28 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
         // Synthetic pump shared across every fixture's handler. Specs
         // resolve / fail / progress per file name. The handler keys on
         // file.name so specs target predictable IDs.
         const pending = new Map(); // name -> { resolve, reject, onProgress, signal }
-        window.__pending = pending;
-        window.__pendingCount = () => pending.size;
-        window.__pendingNames = () => Array.from(pending.keys());
+        window.fixture.pending = pending;
+        window.fixture.pendingCount = () => pending.size;
+        window.fixture.pendingNames = () => Array.from(pending.keys());
 
-        window.__resolve = (name, outcome = 'ok') => {
+        window.fixture.resolve = (name, outcome = 'ok') => {
             const e = pending.get(name);
             if (!e) throw new Error(`No pending: ${name}`);
             pending.delete(name);
             if (outcome === 'ok') e.resolve();
             else e.reject(new Error('simulated'));
         };
-        window.__progress = (name, pct) => {
+        window.fixture.progress = (name, pct) => {
             const e = pending.get(name);
             if (!e) throw new Error(`No pending: ${name}`);
             e.onProgress(pct);
@@ -84,11 +88,13 @@
             });
         });
 
-        window.__addNamed = (id, names) => {
+        window.fixture.addNamed = (id, names) => {
             const dz = document.getElementById(id);
             const files = names.map(n => new File([new Uint8Array(64)], n, { type: 'text/plain' }));
             return dz.addFiles(files);
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

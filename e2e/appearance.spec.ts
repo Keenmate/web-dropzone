@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed } from './fixtures';
+import { test, expect, dz, addNamed, loadFixture } from './fixtures';
 
 /**
  * Section 15 — card-size + display-mode shorthand + button badge.
@@ -10,11 +10,11 @@ import { test, expect, dz, addNamed } from './fixtures';
  *   - Button selector with a post-add count badge.
  */
 
-const PAGE = '/test/appearance.html';
+const PAGE = 'appearance';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('card-size variants', () => {

@@ -1,4 +1,4 @@
-import { test, expect, addNamed, dz, pendingNames, resolveUpload, dragFiles, type Page } from './fixtures';
+import { test, expect, addNamed, dz, pendingNames, resolveUpload, dragFiles, type Page, loadFixture } from './fixtures';
 
 /**
  * Section 18 — indicator + progress satellites.
@@ -16,11 +16,11 @@ import { test, expect, addNamed, dz, pendingNames, resolveUpload, dragFiles, typ
  * added / progressed / completed.
  */
 
-const PAGE = '/test/satellites-extra.html';
+const PAGE = 'satellites-extra';
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__addNamed === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.addNamed === 'function');
 });
 
 test.describe('<web-dropzone-indicator>', () => {
@@ -136,12 +136,12 @@ test.describe('<web-dropzone-indicator> drawer — core overlay tree', () => {
             b.id = 'outside-btn';
             b.textContent = 'outside';
             b.style.cssText = 'position: fixed; inset-inline-end: 1rem; inset-block-end: 1rem; z-index: 1';
-            (window as any).__outsideClicks = 0;
-            b.addEventListener('click', () => { (window as any).__outsideClicks++; });
+            (window as any).fixture.outsideClicks = 0;
+            b.addEventListener('click', () => { (window as any).fixture.outsideClicks++; });
             document.body.append(b);
         });
         await page.locator('#outside-btn').click();
-        expect(await page.evaluate(() => (window as any).__outsideClicks)).toBe(1);
+        expect(await page.evaluate(() => (window as any).fixture.outsideClicks)).toBe(1);
         await isOpen(page, false);
         await expect(drawer).toBeHidden();
         // Escape closes it too, focus back to the chip.
@@ -252,16 +252,16 @@ test.describe('<web-dropzone-indicator> drawer — core overlay tree', () => {
             const trigger = host.shadowRoot!.querySelector('.dz__indicator-drawer-title')!;
             const panel = document.createElement('div');
             document.body.append(panel);
-            (window as any).__childClosed = '';
-            const child = (window as any).__registerOverlay(
-                (reason: string) => { (window as any).__childClosed = reason; },
+            (window as any).fixture.childClosed = '';
+            const child = (window as any).fixture.registerOverlay(
+                (reason: string) => { (window as any).fixture.childClosed = reason; },
                 undefined,
                 { getElement: () => panel, shouldCloseOnEscape: true },
             );
             child.activate({ trigger });
         });
         await page.keyboard.press('Escape');
-        await expect.poll(() => page.evaluate(() => (window as any).__childClosed)).toBe('escape');
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.childClosed)).toBe('escape');
         await isOpen(page, true);
         await page.keyboard.press('Escape');
         await isOpen(page, false);
@@ -389,7 +389,7 @@ test.describe('shared loader', () => {
 
     test("the store's renderLoadingCallback beats the page hook; the cleanup runs when the upload ends", async ({ page }) => {
         await page.evaluate(() => {
-            (window as any).__cleanups = 0;
+            (window as any).fixture.cleanups = 0;
             (window as any).components.renderLoadingCallback = ({ containerElement }: any) => {
                 containerElement.innerHTML = '<i class="page-dots"></i>';
             };
@@ -399,7 +399,7 @@ test.describe('shared loader', () => {
                 const b = document.createElement('b');
                 b.className = 'own-loader';
                 containerElement.appendChild(b);
-                return () => { (window as any).__cleanups++; };
+                return () => { (window as any).fixture.cleanups++; };
             };
         });
         await addNamed(page, 'sat', ['a.txt']);
@@ -411,7 +411,7 @@ test.describe('shared loader', () => {
         await resolveUpload(page, 'a.txt');
         await expect(ind(page).locator('.own-loader')).toHaveCount(0);
         // Both indicators bound to #sat drew (and released) one loader each.
-        await expect.poll(() => page.evaluate(() => (window as any).__cleanups)).toBe(2);
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.cleanups)).toBe(2);
     });
 });
 

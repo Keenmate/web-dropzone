@@ -39,6 +39,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         // Wire `ready` before the element upgrades so the first build is counted.
         import { installAddNamed, installPump } from './fixture-kit.js';
         installAddNamed();
@@ -48,12 +52,13 @@
 
         // Move helper: append to the other slot in ONE operation (a DOM move =
         // disconnectedCallback → connectedCallback, same task).
-        window.__move = (id, to) => document.getElementById(to).append(document.getElementById(id));
+        window.fixture.move = (id, to) => document.getElementById(to).append(document.getElementById(id));
 
         await import('/src/index.ts');
         await customElements.whenDefined('web-dropzone');
         document.getElementById('lc').uploadFileCallback = handler;
-        window.__ready = true;
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-import { test, expect, type Page, dz } from './fixtures';
+import { test, expect, type Page, dz, loadFixture } from './fixtures';
 
 /**
  * Section 5b — host-framework form delegation (`el.form` / `event.target.form`).
@@ -16,14 +16,14 @@ import { test, expect, type Page, dz } from './fixtures';
  * `"<dropzone-id> -> <form-id|null>"` into `#delegation-log`.
  */
 
-const PAGE = '/test/form.html';
+const PAGE = 'form';
 
 async function stage(page: Page, id: string, names: string[]): Promise<void> {
-    await page.evaluate(({ id, names }) => (window as any).__stage(id, names), { id, names });
+    await page.evaluate(({ id, names }) => (window as any).fixture.stage(id, names), { id, names });
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('el.form / event.target.form (host-framework delegation)', () => {

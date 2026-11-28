@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page } from './fixtures';
+import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type Page, loadFixture, uploadCalls } from './fixtures';
 
 /**
  * Bulk action buttons. The overall-progress strip (`<web-dropzone-progress>`
@@ -10,15 +10,14 @@ import { test, expect, dz, addNamed, pendingNames, resolveUpload, logLines, type
  * uploadFileCallback), `#pop` (button + popover, auto-upload="false").
  */
 
-const PAGE = '/test/toolbar.html';
+const PAGE = 'toolbar';
 
 const btn = (page: Page, id: string, action: string) => dz(page, id).locator(`[data-dz-action="${action}"]`);
 const statuses = (page: Page, id: string) => dz(page, id).evaluate((el: any) => el.files.map((f: any) => f.status));
-const calls = (page: Page) => page.evaluate(() => (window as any).__calls.length);
+const calls = (page: Page) => uploadCalls(page).then((calls) => calls.length);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('overall-progress bulk actions', () => {

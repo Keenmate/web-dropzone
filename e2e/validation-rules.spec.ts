@@ -1,4 +1,4 @@
-import { test, expect, type Page, dz, log } from './fixtures';
+import { test, expect, type Page, dz, log, loadFixture } from './fixtures';
 
 /**
  * Section 14 — additional validation rules.
@@ -8,15 +8,15 @@ import { test, expect, type Page, dz, log } from './fixtures';
  * + form validity (rangeUnderflow; `required` is required.spec.ts), and dedupe-mode.
  */
 
-const PAGE = '/test/validation-rules.html';
+const PAGE = 'validation-rules';
 
 async function stage(page: Page, id: string, specs: Array<{ name: string; size: number; type?: string }>): Promise<void> {
-    await page.evaluate(({ id, specs }) => (window as any).__stage(id, specs), { id, specs });
+    await page.evaluate(({ id, specs }) => (window as any).fixture.stage(id, specs), { id, specs });
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => typeof (window as any).__stage === 'function');
+    await loadFixture(page, PAGE);
+    await page.waitForFunction(() => typeof (window as any).fixture.stage === 'function');
 });
 
 test.describe('min-file-size', () => {
@@ -135,7 +135,7 @@ test.describe('mixed rejection codes', () => {
             { name: 'over.txt', size: 10 },
         ]);
         expect(await dz(page, 'mixed').evaluate((el: any) => el.files.map((f: any) => f.name))).toEqual(['ok1.txt', 'ok2.txt']);
-        expect(await page.evaluate(() => (window as any).__mixedRejectEvents)).toBe(1);
+        expect(await page.evaluate(() => (window as any).fixture.mixedRejectEvents)).toBe(1);
         const text = await log(page, 'mixed').textContent();
         expect(text).toContain('type pic.png');
         expect(text).toContain('size big.txt');

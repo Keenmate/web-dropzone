@@ -22,32 +22,24 @@
     </div>
 
     <script type="module">
+        import { attachEventRecorder, ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
 
-        // Specs read window.__events for assertion. Each entry is the event
-        // detail (or a snapshot) at the moment of dispatch — keeping it
-        // serializable so page.evaluate() can hand it back cleanly.
-        window.__events = {
-            'file-add': [],
-            'file-remove': [],
-            'file-reject': [],
-            'change': [],
-            'files-change': [],
-            'file-update': []
-        };
-
+        // Recorded with the devkit recorder (specs: getRecordedEvents). Each entry's detail is a
+        // snapshot at the moment of dispatch: the target's tag, the flattened detail and the
+        // file count then.
         const dz = document.getElementById('events');
 
-        for (const type of Object.keys(window.__events)) {
-            dz.addEventListener(type, (e) => {
-                const entry = {
-                    target: e.target?.tagName,
-                    detail: serialize(e.detail),
-                    snapshotCount: dz.files.length
-                };
-                window.__events[type].push(entry);
-            });
-        }
+        attachEventRecorder(dz, ['file-add', 'file-remove', 'file-reject', 'change', 'files-change', 'file-update'], {
+            mapDetail: (detail, e) => ({
+                target: e.target?.tagName,
+                detail: serialize(detail),
+                snapshotCount: dz.files.length
+            })
+        });
 
         function serialize(d) {
             // Detail can contain non-cloneable things (File objects), so we
@@ -74,14 +66,14 @@
         // Build a deterministic synthetic File for tests to drive via the
         // buttons. We expose a helper too so specs can construct ad-hoc files
         // via page.evaluate.
-        window.__makeFile = (name, content = 'hello', type = 'text/plain') =>
+        window.fixture.makeFile = (name, content = 'hello', type = 'text/plain') =>
             new File([content], name, { type });
 
         document.getElementById('add-one').onclick = () => {
-            dz.addFiles([window.__makeFile('one.txt')]);
+            dz.addFiles([window.fixture.makeFile('one.txt')]);
         };
         document.getElementById('add-two').onclick = () => {
-            dz.addFiles([window.__makeFile('a.txt'), window.__makeFile('b.txt')]);
+            dz.addFiles([window.fixture.makeFile('a.txt'), window.fixture.makeFile('b.txt')]);
         };
         document.getElementById('remove-first').onclick = () => {
             const first = dz.files[0];
@@ -90,6 +82,8 @@
         document.getElementById('clear-all').onclick = () => {
             dz.clear();
         };
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -28,6 +28,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed, installPump } from './fixture-kit.js';
         installAddNamed();
@@ -35,8 +39,9 @@
 
         customElements.whenDefined('web-dropzone').then(() => {
             for (const id of ['up', 'silent']) document.getElementById(id).uploadFileCallback = handler;
-            window.__ready = true;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

@@ -44,6 +44,10 @@
     </div>
 
     <script type="module">
+        import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
+
+        ensureFixtureHooks();
+
         import '/src/index.ts';
         import { installAddNamed, installPump, logEvents } from './fixture-kit.js';
         installAddNamed();
@@ -53,8 +57,9 @@
             for (const id of ['rows', 'manual', 'icons', 'sat-store', 'pop']) document.getElementById(id).uploadFileCallback = handler;
             logEvents(document.getElementById('rows'), ['file-remove', 'file-retry', 'file-cancel'],
                 document.querySelector('[data-testid="rows-log"]'));
-            window.__ready = true;
         });
+
+        markFixtureReady();
     </script>
 </body>
 </html>

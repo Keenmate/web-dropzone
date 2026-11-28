@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, trackFileChoosers, type Page } from './fixtures';
+import { test, expect, dz, addNamed, trackFileChoosers, type Page, loadFixture } from './fixtures';
 
 /**
  * Keyboard operation + accessible names.
@@ -11,7 +11,7 @@ import { test, expect, dz, addNamed, trackFileChoosers, type Page } from './fixt
  * <button>s around them as tab anchors.
  */
 
-const PAGE = '/test/a11y.html';
+const PAGE = 'a11y';
 
 /** Deepest focused element (through shadow roots) as "TAG.class". */
 const focused = (page: Page) => page.evaluate(() => {
@@ -24,8 +24,7 @@ let choosers: () => number;
 
 test.beforeEach(async ({ page }) => {
     choosers = trackFileChoosers(page);
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
     await page.locator('#start').focus();
 });
 

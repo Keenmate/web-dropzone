@@ -1,4 +1,4 @@
-import { test, expect, type Locator, dz, log } from './fixtures';
+import { test, expect, type Locator, dz, log, loadFixture } from './fixtures';
 
 /**
  * Section 2 — validation gates.
@@ -10,7 +10,7 @@ import { test, expect, type Locator, dz, log } from './fixtures';
  * which keeps the assertions simple and robust to detail-shape evolution.
  */
 
-const PAGE = '/test/validation.html';
+const PAGE = 'validation';
 
 async function addFiles(p: Locator, specs: Array<{ name: string; size: number; type?: string }>): Promise<void> {
     await p.evaluate((el: any, specs) => {
@@ -24,7 +24,7 @@ async function addFiles(p: Locator, specs: Array<{ name: string; size: number; t
 }
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
+    await loadFixture(page, PAGE);
 });
 
 test.describe('max-file-size', () => {

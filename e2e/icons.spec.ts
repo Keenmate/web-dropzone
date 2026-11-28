@@ -1,4 +1,4 @@
-import { test, expect, dz, dragFiles, type Page } from './fixtures';
+import { test, expect, dz, dragFiles, type Page, loadFixture } from './fixtures';
 
 /**
  * File icons in the rows. Resolution order (first hit wins):
@@ -11,16 +11,15 @@ import { test, expect, dz, dragFiles, type Page } from './fixtures';
  * (getFileIconCallback + fileIcons fallback). `__addTyped(id, [{name, type}])`.
  */
 
-const PAGE = '/test/icons.html';
+const PAGE = 'icons';
 
 const add = (page: Page, id: string, specs: { name: string; type?: string }[]) =>
-    page.evaluate(({ id, specs }) => (window as any).__addTyped(id, specs), { id, specs });
+    page.evaluate(({ id, specs }) => (window as any).fixture.addTyped(id, specs), { id, specs });
 const icon = (page: Page, id: string, name: string) =>
     dz(page, id).locator(`.dz__file-item:has(.dz__file-item-name:text-is("${name}")) .dz__file-item-icon`);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test('default: the icon slot carries the category modifier and built-in markup', async ({ page }) => {
@@ -46,7 +45,7 @@ test('getFileIconCallback wins; returning null falls back to fileIcons; ctx carr
     await add(page, 'cb', [{ name: 'data.csv', type: 'text/csv' }, { name: 'readme.txt', type: 'text/plain' }]);
     await expect(icon(page, 'cb', 'data.csv').locator('i.ico-csv')).toHaveText('C');
     await expect(icon(page, 'cb', 'readme.txt').locator('i.ico-text')).toHaveText('T');
-    const ctx = await page.evaluate(() => (window as any).__iconCtx);
+    const ctx = await page.evaluate(() => (window as any).fixture.iconCtx);
     expect(ctx).toEqual(expect.arrayContaining([{ name: 'data.csv', hasController: true, isElement: true }]));
 });
 
@@ -77,14 +76,14 @@ test('a built-in name → a masked .km-icon (prompt, row cancel + remove) drawn 
     const prompt = dz(page, 'named').locator('.dz__dropzone-icon .km-icon.dz__icon.dz__icon--check');
     await expect(prompt).toHaveCount(1);
     expect(await drawn(prompt)).toEqual({ square: true, mask: expect.stringContaining('url(') });
-    await page.evaluate(() => (window as any).__addNamed('named', ['a.txt']));
+    await page.evaluate(() => (window as any).fixture.addNamed('named', ['a.txt']));
     await expect(dz(page, 'named').locator('[data-dz-action="remove"][data-custom-icon] .km-icon.dz__icon--check')).toHaveCount(1);
     await expect(dz(page, 'named').locator('[data-dz-action="cancel"] .km-icon.dz__icon--check')).toHaveCount(1);
 });
 
 test('markup is inserted raw; an emoji / other text is escaped text', async ({ page }) => {
     await expect(dz(page, 'raw').locator('.dz__dropzone-icon b.raw-icon')).toHaveText('R');
-    await page.evaluate(() => (window as any).__addNamed('raw', ['a.txt']));
+    await page.evaluate(() => (window as any).fixture.addNamed('raw', ['a.txt']));
     const remove = dz(page, 'raw').locator('[data-dz-action="remove"]');
     await expect(remove).toHaveText('🗑');
     await expect(remove.locator('.km-icon')).toHaveCount(0);
@@ -97,7 +96,7 @@ test('satellites: the picker icon and the list remove-icon draw in their own sha
     const pick = page.locator('#sat-picker').locator('.dz__dropzone-icon .km-icon.dz__icon--check');
     await expect(pick).toHaveCount(1);
     expect((await drawn(pick)).square).toBe(true);
-    await page.evaluate(() => (window as any).__addNamed('sat-store', ['s.txt']));
+    await page.evaluate(() => (window as any).fixture.addNamed('sat-store', ['s.txt']));
     const rm = page.locator('#sat-list').locator('[data-dz-action="remove"] .km-icon.dz__icon--check');
     await expect(rm).toHaveCount(1);
     expect(await drawn(rm)).toEqual({ square: true, mask: expect.stringContaining('url(') });
@@ -116,19 +115,19 @@ test('the drag overlay layer draws a built-in overlay-icon', async ({ page }) =>
 test('the element renderIconCallback beats the page hook; ctx carries component / prefix / element', async ({ page }) => {
     await expect(dz(page, 'hooks').locator('.dz__dropzone-icon b.own-icon')).toHaveText('own');
     await expect(dz(page, 'hooks').locator('.dz__dropzone-icon b.page-icon')).toHaveCount(0);
-    const calls = await page.evaluate(() => (window as any).__ownCalls);
+    const calls = await page.evaluate(() => (window as any).fixture.ownCalls);
     expect(calls).toEqual(expect.arrayContaining([{ name: 'my-up', component: 'web-dropzone', prefix: 'dz', file: null, element: 'hooks' }]));
 });
 
 test('null from the element hook falls through to the page hook (row remove gets { file })', async ({ page }) => {
-    await page.evaluate(() => (window as any).__addNamed('hooks', ['a.txt']));
+    await page.evaluate(() => (window as any).fixture.addNamed('hooks', ['a.txt']));
     await expect(dz(page, 'hooks').locator('[data-dz-action="remove"] b.page-icon')).toHaveText('page-only');
-    const calls = await page.evaluate(() => (window as any).__ownCalls);
+    const calls = await page.evaluate(() => (window as any).fixture.ownCalls);
     expect(calls).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'page-only', file: 'a.txt', element: 'hooks' })]));
 });
 
 test('an unanswered class list renders an icon-font <i class="dz__icon …"> that does not shrink', async ({ page }) => {
-    await page.evaluate(() => (window as any).__addNamed('hooks', ['b.txt']));
+    await page.evaluate(() => (window as any).fixture.addNamed('hooks', ['b.txt']));
     const i = dz(page, 'hooks').locator('[data-dz-action="cancel"] i.dz__icon.fa-solid.fa-ban');
     await expect(i).toHaveCount(1);
     await expect(i).toHaveAttribute('aria-hidden', 'true');
@@ -137,7 +136,7 @@ test('an unanswered class list renders an icon-font <i class="dz__icon …"> tha
 
 test('a built-in name is never sent to a hook', async ({ page }) => {
     await expect(dz(page, 'hooks-builtin').locator('.dz__dropzone-icon .km-icon.dz__icon--close')).toHaveCount(1);
-    const names = await page.evaluate(() => [...(window as any).__ownCalls.map((c: any) => c.name), ...(window as any).__pageNames]);
+    const names = await page.evaluate(() => [...(window as any).fixture.ownCalls.map((c: any) => c.name), ...(window as any).fixture.pageNames]);
     expect(names).not.toContain('close');
     expect(names).not.toContain('check');
 });
@@ -156,12 +155,12 @@ test('a bound picker draws with its store hook; assigning renderIconCallback re-
 // ── The page hook changes later (core iconsChanged(), C-CA-40) ───────────────
 
 test('assigning window.components.renderIconCallback later repaints store + satellites in place (rows + focus kept)', async ({ page }) => {
-    await page.evaluate(() => (window as any).__addNamed('late', ['a.txt', 'b.txt']));
+    await page.evaluate(() => (window as any).fixture.addNamed('late', ['a.txt', 'b.txt']));
     const storeRm = dz(page, 'late').locator('.dz__file-item:has(.dz__file-item-name:text-is("a.txt")) [data-dz-action="remove"]');
     await expect(storeRm.locator('i.dz__icon.later-x')).toHaveCount(1);   // unanswered → icon-font <i>
     // Keep state: the row button stays focused, the rows stay.
     await storeRm.focus();
-    const rowBefore = await storeRm.evaluate((el) => { (window as any).__lateBtn = el; return el.isConnected; });
+    const rowBefore = await storeRm.evaluate((el) => { (window as any).fixture.lateBtn = el; return el.isConnected; });
     expect(rowBefore).toBe(true);
     try {
         await page.evaluate(() => {
@@ -176,7 +175,7 @@ test('assigning window.components.renderIconCallback later repaints store + sate
         await expect(page.locator('#late-picker').locator('.dz__dropzone-icon b[data-test-icon]')).toHaveText('later-up');
         await expect(page.locator('#late-list').locator('[data-dz-action="remove"] b[data-test-icon]')).toHaveCount(2);
         // Same button element, still focused; files kept.
-        const kept = await storeRm.evaluate((el) => el === (window as any).__lateBtn && el.getRootNode().activeElement === el);
+        const kept = await storeRm.evaluate((el) => el === (window as any).fixture.lateBtn && el.getRootNode().activeElement === el);
         expect(kept).toBe(true);
         expect(await dz(page, 'late').evaluate((el: any) => el.files.length)).toBe(2);
     } finally {
@@ -200,7 +199,7 @@ test('a fileIcons name the page hook answers later repaints the file icons in pl
     const listSlot = page.locator('#fi-list').locator('.dz__badge:has(.dz__badge-name:text-is("b.txt")) .dz__badge-icon');
     await expect(storeSlot.locator('i.dz__icon.later-file')).toHaveCount(1);   // unanswered → icon-font <i>
     await expect(listSlot.locator('i.dz__icon.later-file')).toHaveCount(1);
-    await storeSlot.evaluate((el) => { (window as any).__fiSlot = el; });
+    await storeSlot.evaluate((el) => { (window as any).fixture.fiSlot = el; });
     try {
         await page.evaluate(() => {
             (window as any).components.renderIconCallback = (name: string, ctx: any) =>
@@ -208,7 +207,7 @@ test('a fileIcons name the page hook answers later repaints the file icons in pl
         });
         await expect(storeSlot.locator('b[data-test-file-icon]')).toHaveText('b.txt');   // ctx carries { file }
         await expect(listSlot.locator('b[data-test-file-icon]')).toHaveText('b.txt');
-        expect(await storeSlot.evaluate((el) => el === (window as any).__fiSlot)).toBe(true);   // repainted in place
+        expect(await storeSlot.evaluate((el) => el === (window as any).fixture.fiSlot)).toBe(true);   // repainted in place
     } finally {
         await page.evaluate(() => { (window as any).components.renderIconCallback = null; });
     }
@@ -222,7 +221,7 @@ test.describe('icons by name', () => {
     });
 
     test('unreplaced names draw the Lucide defaults (no icon-font <i> for a name)', async ({ page }) => {
-        await page.evaluate(() => (window as any).__addNamed('nm', ['a.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('nm', ['a.txt']));
         const row = dz(page, 'nm').locator('.dz__file-item');
         await expect(row.locator('.dz__file-item-status[data-dz-icon-name="statusPending"] svg')).toHaveCount(1);
         await expect(row.locator('.dz__file-item-icon svg')).toHaveCount(1);
@@ -232,7 +231,7 @@ test.describe('icons by name', () => {
 
     test('the icons JSON attribute + el.icons replace named icons (prompt, status, file type)', async ({ page }) => {
         await expect(dz(page, 'nm').locator('.dz__dropzone-icon i.dz__icon.fa-solid.fa-cloud-arrow-up')).toHaveCount(1);
-        await page.evaluate(() => (window as any).__addNamed('nm', ['a.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('nm', ['a.txt']));
         await page.evaluate(async () => {
             const el = document.getElementById('nm') as any;
             el.icons = { statusPending: '<b class="nm-status">S</b>', fileText: 'fa-solid fa-file-lines' };
@@ -245,13 +244,13 @@ test.describe('icons by name', () => {
     });
 
     test('window.components.icons (web-dropzone.<name>) repaints the store map + a bound list in place', async ({ page }) => {
-        await page.evaluate(() => (window as any).__addNamed('nm-store', ['a.txt']));
+        await page.evaluate(() => (window as any).fixture.addNamed('nm-store', ['a.txt']));
         const listStatus = page.locator('#nm-list').locator('.dz__file-item-status');
         await expect(listStatus.locator('svg')).toHaveCount(1);
-        await listStatus.evaluate((el) => { (window as any).__nmStatus = el; });
+        await listStatus.evaluate((el) => { (window as any).fixture.nmStatus = el; });
         await page.evaluate(() => { (window as any).components.icons = { 'web-dropzone.statusPending': '<b class="pg-status">G</b>' }; });
         await expect(listStatus.locator('.pg-status')).toHaveText('G');
-        expect(await listStatus.evaluate((el) => el === (window as any).__nmStatus)).toBe(true);   // repainted, not re-rendered
+        expect(await listStatus.evaluate((el) => el === (window as any).fixture.nmStatus)).toBe(true);   // repainted, not re-rendered
         // The store's own map wins over the page-wide one.
         await page.evaluate(async () => {
             const el = document.getElementById('nm-store') as any;

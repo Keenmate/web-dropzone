@@ -1,4 +1,4 @@
-import { test, expect, dz, addNamed, type Page } from './fixtures';
+import { test, expect, dz, addNamed, type Page, loadFixture } from './fixtures';
 
 /**
  * Buttons through core `/actions` (SPEC §12.12): `beforeActionCallback` →
@@ -10,19 +10,18 @@ import { test, expect, dz, addNamed, type Page } from './fixtures';
  * the store, so `action` fires on `<web-dropzone>`).
  */
 
-const PAGE = '/test/actions.html';
+const PAGE = 'actions';
 
 type Entry = Record<string, unknown> & { id: string; type: string };
 const entries = (page: Page, id: string): Promise<Entry[]> =>
-    page.evaluate((i) => (window as any).__log.filter((e: Entry) => e.id === i), id);
+    page.evaluate((i) => (window as any).fixture.log.filter((e: Entry) => e.id === i), id);
 const names = (page: Page, id: string): Promise<string[]> =>
     dz(page, id).evaluate((el: any) => el.files.map((f: any) => f.name));
 const removeIn = (page: Page, host: string, name: string) =>
     dz(page, host).locator(`.dz__file-item:has(.dz__file-item-name:text-is("${name}")) [data-dz-action="remove"]`);
 
 test.beforeEach(async ({ page }) => {
-    await page.goto(PAGE);
-    await page.waitForFunction(() => (window as any).__ready === true);
+    await loadFixture(page, PAGE);
 });
 
 test('row remove fires `action` with the file in the detail, after the built-in', async ({ page }) => {
@@ -45,7 +44,7 @@ test('the old `file-remove` still fires; order: before → file-remove → actio
 
 test('beforeActionCallback returning false keeps the file (no file-remove, no action)', async ({ page }) => {
     await addNamed(page, 'acts', ['keep.txt']);
-    await page.evaluate(() => { (window as any).__cancelActions = true; });
+    await page.evaluate(() => { (window as any).fixture.cancelActions = true; });
     await removeIn(page, 'acts', 'keep.txt').click();
     await expect.poll(async () => (await entries(page, 'acts')).length).toBe(1);
     await page.waitForTimeout(100);
