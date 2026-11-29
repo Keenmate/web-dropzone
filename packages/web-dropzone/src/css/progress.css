@@ -163,3 +163,9 @@
 .dz__overall-progress-action:hover {
   background: var(--dz-overall-progress-action-bg-hover);
 }
+
+.dz__overall-progress-action:focus { outline: none; }
+.dz__overall-progress-action:focus-visible {
+  outline: var(--dz-focus-outline);
+  outline-offset: var(--dz-focus-outline-offset);
+}

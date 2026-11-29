@@ -38,8 +38,7 @@
                 "type": {
                   "text": "void"
                 }
-              },
-              "description": "Repaint every icon this store drew through core `renderIcon` in place —\nthe page-wide `window.components.renderIconCallback` / `window.components.icons`\nor the element's `icons` changed (the element's `iconsChanged()`, C-CA-40 /\nC-CA-42). Only the icon slots are replaced (prompt icon, row Cancel / Remove /\nPause / Resume / Retry buttons, status glyphs, the summary icon and file-type\nicons in the list and the open popover), so files, scroll, focus and the open\npopover are kept. The\ndrag overlay is built per drag, so its next build reads the new hook.\nBound satellites repaint themselves (their own `iconsChanged()`)."
+              }
             }
           ],
           "superclass": {
@@ -1577,6 +1576,18 @@
               "description": "accent color light hover"
             },
             {
+              "name": "--dz-focus-color",
+              "description": "Keyboard-focus color: --base-focused-outline-color, else the contract's formula on --dz-accent-color (moved just far enough for 3:1). Every focus mark draws with it"
+            },
+            {
+              "name": "--dz-focus-outline",
+              "description": "Keyboard-focus outline shorthand (reads --base-focused-outline; default 2px solid --dz-focus-color) for buttons, the card, summary line, indicator chip and progress actions"
+            },
+            {
+              "name": "--dz-focus-outline-offset",
+              "description": "Gap between a control and its focus outline (default 2px, drawn outside)"
+            },
+            {
               "name": "--dz-background",
               "description": "background"
             },
@@ -1646,7 +1657,7 @@
             },
             {
               "name": "--dz-badge-remove-box-shadow-focus",
-              "description": "badge remove box shadow focus"
+              "description": "Badge remove button focus ring (default 2px --dz-focus-color)"
             },
             {
               "name": "--dz-badge-remove-color",
@@ -2718,7 +2729,7 @@
             },
             {
               "name": "--dz-sheet-close-focus-color",
-              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (→ --base-primary-color)"
+              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (unset: --km-sheet-close-focus-color, then --dz-focus-color)"
             },
             {
               "name": "--dz-transition-fast",
@@ -3394,6 +3405,18 @@
               "description": "accent color light hover"
             },
             {
+              "name": "--dz-focus-color",
+              "description": "Keyboard-focus color: --base-focused-outline-color, else the contract's formula on --dz-accent-color (moved just far enough for 3:1). Every focus mark draws with it"
+            },
+            {
+              "name": "--dz-focus-outline",
+              "description": "Keyboard-focus outline shorthand (reads --base-focused-outline; default 2px solid --dz-focus-color) for buttons, the card, summary line, indicator chip and progress actions"
+            },
+            {
+              "name": "--dz-focus-outline-offset",
+              "description": "Gap between a control and its focus outline (default 2px, drawn outside)"
+            },
+            {
               "name": "--dz-background",
               "description": "background"
             },
@@ -3463,7 +3486,7 @@
             },
             {
               "name": "--dz-badge-remove-box-shadow-focus",
-              "description": "badge remove box shadow focus"
+              "description": "Badge remove button focus ring (default 2px --dz-focus-color)"
             },
             {
               "name": "--dz-badge-remove-color",
@@ -4535,7 +4558,7 @@
             },
             {
               "name": "--dz-sheet-close-focus-color",
-              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (→ --base-primary-color)"
+              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (unset: --km-sheet-close-focus-color, then --dz-focus-color)"
             },
             {
               "name": "--dz-transition-fast",
@@ -5325,6 +5348,18 @@
               "description": "accent color light hover"
             },
             {
+              "name": "--dz-focus-color",
+              "description": "Keyboard-focus color: --base-focused-outline-color, else the contract's formula on --dz-accent-color (moved just far enough for 3:1). Every focus mark draws with it"
+            },
+            {
+              "name": "--dz-focus-outline",
+              "description": "Keyboard-focus outline shorthand (reads --base-focused-outline; default 2px solid --dz-focus-color) for buttons, the card, summary line, indicator chip and progress actions"
+            },
+            {
+              "name": "--dz-focus-outline-offset",
+              "description": "Gap between a control and its focus outline (default 2px, drawn outside)"
+            },
+            {
               "name": "--dz-background",
               "description": "background"
             },
@@ -5394,7 +5429,7 @@
             },
             {
               "name": "--dz-badge-remove-box-shadow-focus",
-              "description": "badge remove box shadow focus"
+              "description": "Badge remove button focus ring (default 2px --dz-focus-color)"
             },
             {
               "name": "--dz-badge-remove-color",
@@ -6466,7 +6501,7 @@
             },
             {
               "name": "--dz-sheet-close-focus-color",
-              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (→ --base-primary-color)"
+              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (unset: --km-sheet-close-focus-color, then --dz-focus-color)"
             },
             {
               "name": "--dz-transition-fast",
@@ -7037,6 +7072,18 @@
               "description": "accent color light hover"
             },
             {
+              "name": "--dz-focus-color",
+              "description": "Keyboard-focus color: --base-focused-outline-color, else the contract's formula on --dz-accent-color (moved just far enough for 3:1). Every focus mark draws with it"
+            },
+            {
+              "name": "--dz-focus-outline",
+              "description": "Keyboard-focus outline shorthand (reads --base-focused-outline; default 2px solid --dz-focus-color) for buttons, the card, summary line, indicator chip and progress actions"
+            },
+            {
+              "name": "--dz-focus-outline-offset",
+              "description": "Gap between a control and its focus outline (default 2px, drawn outside)"
+            },
+            {
               "name": "--dz-background",
               "description": "background"
             },
@@ -7106,7 +7153,7 @@
             },
             {
               "name": "--dz-badge-remove-box-shadow-focus",
-              "description": "badge remove box shadow focus"
+              "description": "Badge remove button focus ring (default 2px --dz-focus-color)"
             },
             {
               "name": "--dz-badge-remove-color",
@@ -8178,7 +8225,7 @@
             },
             {
               "name": "--dz-sheet-close-focus-color",
-              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (→ --base-primary-color)"
+              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (unset: --km-sheet-close-focus-color, then --dz-focus-color)"
             },
             {
               "name": "--dz-transition-fast",
@@ -10266,6 +10313,18 @@
               "description": "accent color light hover"
             },
             {
+              "name": "--dz-focus-color",
+              "description": "Keyboard-focus color: --base-focused-outline-color, else the contract's formula on --dz-accent-color (moved just far enough for 3:1). Every focus mark draws with it"
+            },
+            {
+              "name": "--dz-focus-outline",
+              "description": "Keyboard-focus outline shorthand (reads --base-focused-outline; default 2px solid --dz-focus-color) for buttons, the card, summary line, indicator chip and progress actions"
+            },
+            {
+              "name": "--dz-focus-outline-offset",
+              "description": "Gap between a control and its focus outline (default 2px, drawn outside)"
+            },
+            {
               "name": "--dz-background",
               "description": "background"
             },
@@ -10335,7 +10394,7 @@
             },
             {
               "name": "--dz-badge-remove-box-shadow-focus",
-              "description": "badge remove box shadow focus"
+              "description": "Badge remove button focus ring (default 2px --dz-focus-color)"
             },
             {
               "name": "--dz-badge-remove-color",
@@ -11407,7 +11466,7 @@
             },
             {
               "name": "--dz-sheet-close-focus-color",
-              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (→ --base-primary-color)"
+              "description": "Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (unset: --km-sheet-close-focus-color, then --dz-focus-color)"
             },
             {
               "name": "--dz-transition-fast",

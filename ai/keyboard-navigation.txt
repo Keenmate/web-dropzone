@@ -103,11 +103,16 @@ overlay-target overlay.
 
 FOCUS STYLING
 -------------
-Focus rings are `outline: 2px solid var(--dz-accent-color); outline-offset: 2px`
-on: buttons (:focus-visible), the card (:focus-within), the summary line and
-the indicator chip. There is no dedicated focus variable - the ring follows
---dz-accent-color. To restyle it, inject CSS with getCustomStylesCallback
-(reaches <web-dropzone>'s own shadow root only; see custom-rendering.txt).
+Focus rings are `outline: var(--dz-focus-outline); outline-offset:
+var(--dz-focus-outline-offset)` (default 2px solid --dz-focus-color, 2px gap)
+on: buttons (:focus-visible), the card (:focus-within), the summary line, the
+indicator chip and the <web-dropzone-progress> actions; the badge remove ✕
+draws a 2px --dz-focus-color box-shadow ring (--dz-badge-remove-box-shadow-focus)
+and the sheet close follows --dz-sheet-close-focus-color (unset: --dz-focus-color).
+--dz-focus-color = --base-focused-outline-color (base-css-variables 2.3.0: the
+primary held to 3:1 on every surface), else the same formula on
+--dz-accent-color - never the raw accent. Set --dz-focus-color (or
+--dz-focus-outline) on the element to restyle every ring.
 
 PROGRAMMATIC FOCUS
 ------------------

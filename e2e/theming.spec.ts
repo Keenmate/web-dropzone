@@ -142,3 +142,37 @@ test.describe('motion + disabled dimming follow the contract', () => {
         expect(await card.locator('.dz__dropzone-content').first().evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
     });
 });
+
+test.describe('focus marks (base-css-variables 2.3.0 focus color)', () => {
+    // A navy accent on a dark page: the raw accent is ~1.3:1 on the card — the focus ring must use
+    // --dz-focus-color (the accent lifted just far enough for 3:1), never the raw accent.
+    test('a navy accent in dark mode: the card focus ring is lifted to 3:1, 2px wide', async ({ page }) => {
+        const host = page.locator('#scaled-default');
+        await host.evaluate((el: HTMLElement) => {
+            el.style.colorScheme = 'dark';
+            el.style.setProperty('--dz-accent-color', '#1e3a8a');
+        });
+        const card = dz(page, 'scaled-default').locator('.dz__dropzone--card').first();
+        await card.locator('input[type="file"]').focus();
+        await expect(card).toHaveCSS('outline-width', '2px');
+        const ratio = await card.evaluate((el: HTMLElement) => {
+            const toRgb = (c: string) => {
+                const cv = document.createElement('canvas');
+                cv.width = cv.height = 1;
+                const ctx = cv.getContext('2d')!;
+                ctx.fillStyle = c;
+                ctx.fillRect(0, 0, 1, 1);
+                return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)).map((v) => v / 255);
+            };
+            const lum = (rgb: number[]) => {
+                const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const s = getComputedStyle(el);
+            const mark = lum(toRgb(s.outlineColor));
+            const bg = lum(toRgb(s.getPropertyValue('--dz-main-bg')));
+            return (Math.max(mark, bg) + 0.05) / (Math.min(mark, bg) + 0.05);
+        });
+        expect(ratio, `card focus ring ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+    });
+});

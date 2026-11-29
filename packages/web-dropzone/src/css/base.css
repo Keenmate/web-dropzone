@@ -75,8 +75,8 @@ web-dropzone-progress:not(:defined) {
 }
 
 :where(.dz__host button):focus-visible {
-  outline: 2px solid var(--dz-accent-color);
-  outline-offset: 2px;
+  outline: var(--dz-focus-outline);
+  outline-offset: var(--dz-focus-outline-offset);
 }
 
 /* ==============================================================================

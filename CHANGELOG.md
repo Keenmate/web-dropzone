@@ -11,6 +11,17 @@ No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
 
+### Changed — focus marks readable with any primary (base-css-variables 2.3.0) (2026-11-29)
+- New `--dz-focus-color` (= `--base-focused-outline-color`, else the contract's formula on `--dz-accent-color`: the
+  accent moved toward white / black just far enough for 3:1, so a navy primary's dark-mode ring goes from ~1.3:1 to
+  ~5.8:1) + `--dz-focus-outline` / `--dz-focus-outline-offset`. Every keyboard-focus mark draws with it instead of the
+  raw accent: buttons, the card (`:focus-within`), the summary line, the indicator chip, the badge ✕ ring
+  (`--dz-badge-remove-box-shadow-focus`, was 50% accent) and the sheet close (`--dz-sheet-close-focus-color` unset →
+  `--km-sheet-close-focus-color` → `--dz-focus-color`).
+- `<web-dropzone-progress>`'s Pause / Resume / Cancel / Retry all buttons get the same `:focus-visible` mark (were the
+  browser default).
+- `@keenmate/base-css-variables` devDependency `^2.3.0`.
+
 ### Fixed — removing a file from the open compact popover closed it (2026-11-28)
 - A row ✕ in the open compact popover (built-in or a custom `data-dz-action="remove"`) removed the file but closed the
   popover on its next placement: the summary line — the popover's anchor — was rebuilt on every file change, so core

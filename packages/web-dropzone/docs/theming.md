@@ -275,7 +275,10 @@ as `@keenmate/web-dropzone/manifest`).
 
 | Variable | Usage |
 |---|---|
-| `--base-primary-color` | Primary brand / focus color. Card border on drag-over, focus outline, progress fill. |
+| `--base-primary-color` | Primary brand color. Card border on drag-over, progress fill (focus marks use --base-focused-outline-color). |
+| `--base-focused-outline-color` | Keyboard-focus color, the primary held to 3:1 on every surface (drives --dz-focus-color: buttons, card, summary line, indicator chip, badge ✕, progress actions, sheet close). |
+| `--base-focused-outline` | Keyboard-focus outline shorthand (drives --dz-focus-outline). |
+| `--base-outline-width` | Focus-ring thickness (2px) — the fallback outline and the badge ✕ ring width. |
 | `--base-primary-color-hover` | Hover state for accent surfaces. |
 | `--base-primary-color-active` | Pressed state for accent surfaces. |
 | `--base-primary-bg-subtle` | Light tint of accent — selected-row backgrounds, range highlights. |
@@ -358,6 +361,9 @@ as `@keenmate/web-dropzone/manifest`).
 | `--dz-accent-color-hover` | accent color hover |
 | `--dz-accent-color-light` | accent color light |
 | `--dz-accent-color-light-hover` | accent color light hover |
+| `--dz-focus-color` | Keyboard-focus color: --base-focused-outline-color, else the contract's formula on --dz-accent-color (moved just far enough for 3:1). Every focus mark draws with it |
+| `--dz-focus-outline` | Keyboard-focus outline shorthand (reads --base-focused-outline; default 2px solid --dz-focus-color) for buttons, the card, summary line, indicator chip and progress actions |
+| `--dz-focus-outline-offset` | Gap between a control and its focus outline (default 2px, drawn outside) |
 
 #### surface tokens
 
@@ -392,7 +398,7 @@ as `@keenmate/web-dropzone/manifest`).
 | `--dz-badge-remove-bg` | badge remove bg |
 | `--dz-badge-remove-bg-hover` | badge remove bg hover |
 | `--dz-badge-remove-border` | badge remove border |
-| `--dz-badge-remove-box-shadow-focus` | badge remove box shadow focus |
+| `--dz-badge-remove-box-shadow-focus` | Badge remove button focus ring (default 2px --dz-focus-color) |
 | `--dz-badge-remove-color` | badge remove color |
 | `--dz-badge-remove-color-hover` | badge remove color hover |
 | `--dz-badge-remove-icon-size` | badge remove icon size |
@@ -716,7 +722,7 @@ close button (`close-*`).
 | `--dz-sheet-close-border` | Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-border: Close chip border (default none; with a radius and a bg it reads as a bordered button) |
 | `--dz-sheet-close-border-radius` | Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-border-radius: Close chip radius (default 50%) |
 | `--dz-sheet-close-edge-nudge` | Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-edge-nudge: How far the close button slides past the header padding toward the edge (→ --base-space-sm, default 8px) |
-| `--dz-sheet-close-focus-color` | Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (→ --base-primary-color) |
+| `--dz-sheet-close-focus-color` | Sheet chrome (indicator drawer header / close, phone popover close) — unset by default, maps onto core --_km-sheet-close-focus-color: Close button keyboard focus ring (unset: --km-sheet-close-focus-color, then --dz-focus-color) |
 
 #### rolling tokens
 

@@ -45,11 +45,11 @@
    button/minimal selectors the button already shows its own `:focus-visible`
    outline, so wrapping it in a second ring would be a double-outline leak. */
 .dz__dropzone--card:focus-within {
-  outline: 2px solid var(--dz-accent-color);
-  outline-offset: 2px;
+  outline: var(--dz-focus-outline);
+  outline-offset: var(--dz-focus-outline-offset);
 }
 
 .dz__summary-line:focus-visible {
-  outline: 2px solid var(--dz-accent-color);
-  outline-offset: 2px;
+  outline: var(--dz-focus-outline);
+  outline-offset: var(--dz-focus-outline-offset);
 }

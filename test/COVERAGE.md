@@ -240,6 +240,7 @@ Every spec runs in three Playwright projects — chromium, firefox and webkit
 | Disabled host carries `dz__dropzone--disabled` modifier       | ✓      | `theming.spec.ts` | `theming.html` |
 | Disabled host still accepts programmatic addFiles             | ✓      | `theming.spec.ts` | `theming.html` |
 | RTL (`dir="rtl"`) on parent inherits to the host              | ✓      | `theming.spec.ts` | `theming.html` |
+| Focus ring = `--dz-focus-color` (navy accent, dark: ≥ 3:1, 2px) | ✓      | `theming.spec.ts` | `theming.html` |
 | Theme context: no page signal → inherits page, no `data-context-theme` | ✓ | `theme-context.spec.ts` | `theme-context.html` |
 | Theme context: `<html data-theme / data-bs-theme / .dark>` → dark (host + satellites) | ✓ | `theme-context.spec.ts` | `theme-context.html` |
 | Theme context: light page signal beats OS dark; per-instance `data-theme` wins; live switch | ✓ | `theme-context.spec.ts` | `theme-context.html` |

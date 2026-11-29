@@ -70,8 +70,8 @@
     box-shadow: 0 calc(0.5 * var(--dz-rem, 10px)) calc(2 * var(--dz-rem, 10px)) var(--dz-shadow-color);
 }
 .dz__indicator-chip:focus-visible {
-    outline: 2px solid var(--dz-accent-color);
-    outline-offset: 2px;
+    outline: var(--dz-focus-outline);
+    outline-offset: var(--dz-focus-outline-offset);
 }
 
 /* Inline mode: drop the fixed positioning and shadow — the chip should
