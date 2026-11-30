@@ -13,9 +13,10 @@ import '../../src/index'; // registers <web-dropzone> (core registerComponent)
  * core's) must not regress it.
  *
  * happy-dom does not wire real form association (`ElementInternals.form` is
- * undefined / unavailable), so the happy path is modelled by core's
- * `stubElementInternals()`. The REAL browser wiring — `event.target.form` resolving an
- * actual `<form>` — is covered in `e2e/form-delegation.spec.ts` (Chromium).
+ * undefined / unavailable), and a fake that returns a form would only prove the
+ * fake (rulebook C-TE-14) — so `el.form` resolving an actual `<form>` (and
+ * `event.target.form`) is tested in a real browser: `e2e/form-delegation.spec.ts`.
+ * Here core's `stubElementInternals()` only RECORDS the attach.
  *
  * NOTE: dropzone reads `this.internals` during connect (its `reconcileFormValue`
  * stamps the FormData via `setFormValue`), so a connected element attaches
@@ -35,20 +36,9 @@ describe('<web-dropzone> form association', () => {
         expect(el.form).toBeNull();
     });
 
-    it('resolves the associated <form> through ElementInternals (event.target.form)', () => {
-        const el: any = document.createElement('web-dropzone');
-        const form = document.createElement('form');
-        // happy-dom leaves ElementInternals.form undefined; the stub models it.
-        stubElementInternals(el, { form });
-        expect(el.form).toBe(form);
-        // event.target.form — the exact shape LiveView's phx-change reads — resolves too.
-        const evt = { target: el } as unknown as { target: { form: HTMLFormElement | null } };
-        expect(evt.target.form).toBe(form);
-    });
-
     it('attaches ElementInternals at most once (core owns the single, lazy attach)', async () => {
         const el: any = document.createElement('web-dropzone');
-        const internals = stubElementInternals(el, { form: document.createElement('form') });
+        const internals = stubElementInternals(el);
         // Connecting builds the store, whose reconcileFormValue reads `this.internals`
         // once — the single attach. Reading `el.form` afterwards must not re-attach.
         await mount(el);
