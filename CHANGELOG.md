@@ -11,6 +11,18 @@ No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
 
+### Fixed — a `<label>` reaches the selector; the validity bubble has an anchor again (2026-11-30)
+- A `<label for>` / wrapping `<label>` click focuses the selector and opens the file picker, like a native
+  `<input type="file">`. On a card, the hidden file input takes the focus. The label text (or the host's `aria-label`)
+  becomes the control's accessible name; an unlabelled one keeps its own name, and the card input's prompt
+  `aria-labelledby` comes back. A disabled host ignores the label (core 1.0.0-rc29, SPEC §6.6 "Labels"). A compact
+  dropzone with files anchors on its summary line, so there a label click opens the files popover.
+- `getValidityAnchor()` returned `undefined` in bulk mode (the default): the selector renders inside the managed
+  `<web-dropzone-picker>`'s shadow root, which the lookup never searched. Where it did match (structural mode), it
+  returned the `.dz__dropzone` wrapper rather than the button, because it went by document order. It now searches the
+  managed satellites too and picks the button, then the summary line, then the card. The validity bubble sits on the
+  selector.
+
 ### Changed — focus marks readable with any primary (base-css-variables 2.3.0) (2026-11-29)
 - New `--dz-focus-color` (= `--base-focused-outline-color`, else the contract's formula on `--dz-accent-color`: the
   accent moved toward white / black just far enough for 3:1, so a navy primary's dark-mode ring goes from ~1.3:1 to

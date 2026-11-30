@@ -40,6 +40,31 @@
         <div class="event-log" id="delegation-log"></div>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">labels — a &lt;label&gt; reaches the selector (targeted by <code>e2e/form-label.spec.ts</code>)</div>
+        <form id="label-form">
+            <label for="lbl-card" id="lbl-card-label">Card attachments</label>
+            <web-dropzone id="lbl-card" name="card" accept="*/*" display-mode="detailed"></web-dropzone>
+
+            <label id="lbl-button-label">Button attachments
+                <web-dropzone id="lbl-button" name="button" selector-appearance="button" list-appearance="list"></web-dropzone>
+            </label>
+
+            <label for="lbl-native">Native attachments</label>
+            <web-dropzone id="lbl-native" name="native" selector-appearance="native" list-appearance="list"></web-dropzone>
+
+            <web-dropzone id="lbl-aria" name="aria" aria-label="Aria attachments" selector-appearance="minimal" list-appearance="list"></web-dropzone>
+
+            <web-dropzone id="lbl-none" name="none" selector-appearance="minimal" list-appearance="list"></web-dropzone>
+
+            <label for="lbl-compact">Compact attachments</label>
+            <web-dropzone id="lbl-compact" name="compact" display-mode="compact" accept="*/*"></web-dropzone>
+
+            <label for="lbl-disabled">Disabled attachments</label>
+            <web-dropzone id="lbl-disabled" name="disabled" disabled selector-appearance="button" list-appearance="list"></web-dropzone>
+        </form>
+    </div>
+
     <script type="module">
         import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 

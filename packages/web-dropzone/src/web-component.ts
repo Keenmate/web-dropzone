@@ -811,12 +811,24 @@ export class DropzoneElement extends BlissElement<DropzoneEventMap, DropzoneCont
     /**
      * The validation bubble points at the visible selector: the button
      * (button / minimal / native appearance), the compact summary line, else
-     * the drop card. Headless (nothing rendered) → the host.
+     * the drop card. Headless (nothing rendered) → the host. Bulk mode renders
+     * through the managed satellites (`<web-dropzone-picker managed>`, …), each
+     * with its own shadow root — searched in order after the container itself
+     * (structural mode renders straight into it). Picked by priority, not
+     * document order: the `.dz__dropzone` wrapper comes before its button.
      */
     protected override getValidityAnchor(): HTMLElement | undefined {
-        return this.#container.querySelector<HTMLElement>(
-            '.dz__button, .dz__minimal, .dz__native-button, .dz__summary-line, .dz__dropzone',
-        ) ?? undefined;
+        const roots: ParentNode[] = [this.#container];
+        for (const satellite of this.#container.querySelectorAll('[managed]')) {
+            if (satellite.shadowRoot) roots.push(satellite.shadowRoot);
+        }
+        for (const selector of ['.dz__button, .dz__minimal, .dz__native-button', '.dz__summary-line', '.dz__dropzone']) {
+            for (const root of roots) {
+                const found = root.querySelector<HTMLElement>(selector);
+                if (found) return found;
+            }
+        }
+        return undefined;
     }
 
     // ── public API ────────────────────────────────────────────────────────────

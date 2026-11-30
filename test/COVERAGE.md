@@ -227,6 +227,7 @@ Every spec runs in three Playwright projects — chromium, firefox and webkit
 | `el.form` resolves the owning `<form>` (even unnamed)         | ✓      | `form-delegation.spec.ts` | `form.html` |
 | Delegated `change` listener resolves `event.target.form`      | ✓      | `form-delegation.spec.ts` | `form.html` |
 | Dropzone outside any `<form>` → `el.form === null`            | ✓      | `form-delegation.spec.ts` | `form.html` |
+| `<label for>` / wrapping label → selector focus + file picker (card: its input); accessible name = label / host `aria-label`; unlabelled keeps its own; disabled ignores | ✓ | `form-label.spec.ts` | `form.html` |
 | `value-format` removed (no input, no accessor)                | ✓      | `inputs.test.ts` (unit) |            |
 
 ## 10. Theming
