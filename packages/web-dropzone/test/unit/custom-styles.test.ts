@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-dropzone> + the satellites
 
 /**
@@ -8,15 +9,9 @@ import '../../src/index'; // registers <web-dropzone> + the satellites
  * doesn't.
  */
 
-let els: HTMLElement[] = [];
-
 afterEach(() => {
-    els.forEach((el) => el.remove());
-    els = [];
-    for (const tag of ['web-dropzone', 'web-dropzone-picker', 'web-dropzone-indicator', 'web-dropzone-list']) {
-        const page = (window as any).components?.[tag];
-        if (page) { page.customStyles = null; }
-    }
+    cleanup();
+    resetPageState(); // incl. window.components[<tag>].customStyles
 });
 
 /** `<class>: <css>` for every custom-styles slot in a root, in DOM order. */
@@ -25,21 +20,14 @@ const styles = (root: ShadowRoot): string[] =>
         .filter((s) => s.textContent)
         .map((s) => `${s.className}: ${s.textContent}`);
 
-const mount = async <T extends HTMLElement>(el: T): Promise<T> => {
-    document.body.appendChild(el);
-    els.push(el);
-    await (el as any).whenReady();
-    return el;
-};
-
 describe('satellite custom CSS (getOwner)', () => {
     it('a store-mounted satellite takes the store layers between its own', async () => {
         (window as any).components['web-dropzone'].customStyles = '.store-page {}';
         (window as any).components['web-dropzone-picker'].customStyles = '.picker-page {}';
-        const dz: any = document.createElement('web-dropzone');
-        dz.setAttribute('display-mode', 'list'); // bulk: the store mounts its satellites
-        dz.customStyles = '.store-inst {}';
-        await mount(dz);
+        const dz: any = await mount('web-dropzone', {
+            attrs: { 'display-mode': 'list' }, // bulk: the store mounts its satellites
+            props: { customStyles: '.store-inst {}' },
+        });
         const picker: any = dz.shadowRoot.querySelector('web-dropzone-picker');
         expect(picker).toBeTruthy();
         picker.customStyles = '.picker-inst {}';
@@ -57,38 +45,25 @@ describe('satellite custom CSS (getOwner)', () => {
     });
 
     it('a for=-bound satellite gets no store layers', async () => {
-        const dz: any = document.createElement('web-dropzone');
-        dz.id = 'dz-cs-store';
-        dz.customStyles = '.store-inst {}';
-        await mount(dz);
-        const picker: any = document.createElement('web-dropzone-picker');
-        picker.setAttribute('for', 'dz-cs-store');
-        picker.customStyles = '.picker-inst {}';
-        await mount(picker);
+        await mount('web-dropzone', { attrs: { id: 'dz-cs-store' }, props: { customStyles: '.store-inst {}' } });
+        const picker: any = await mount('web-dropzone-picker', { attrs: { for: 'dz-cs-store' }, props: { customStyles: '.picker-inst {}' } });
         expect(styles(picker.shadowRoot)).toEqual(['dz-custom-styles: .picker-inst {}']);
     });
 
     it('bindToStore() without an owner gets no store layers', async () => {
-        const dz: any = document.createElement('web-dropzone');
-        dz.customStyles = '.store-inst {}';
-        await mount(dz);
+        const dz = await mount('web-dropzone', { props: { customStyles: '.store-inst {}' } });
         const picker: any = document.createElement('web-dropzone-picker');
         picker.bindToStore(dz);
-        picker.customStyles = '.picker-inst {}';
-        await mount(picker);
+        await mount(picker, { props: { customStyles: '.picker-inst {}' } });
         expect(styles(picker.shadowRoot)).toEqual(['dz-custom-styles: .picker-inst {}']);
     });
 
     it("the indicator's drawer list takes the indicator's layers (not the store's)", async () => {
-        const dz: any = document.createElement('web-dropzone');
-        dz.id = 'dz-cs-ind';
-        dz.customStyles = '.store-inst {}';
-        await mount(dz);
-        const indicator: any = document.createElement('web-dropzone-indicator');
-        indicator.setAttribute('for', 'dz-cs-ind');
-        indicator.setAttribute('drawer', 'auto');
-        indicator.customStyles = '.ind-inst {}';
-        await mount(indicator);
+        await mount('web-dropzone', { attrs: { id: 'dz-cs-ind' }, props: { customStyles: '.store-inst {}' } });
+        const indicator: any = await mount('web-dropzone-indicator', {
+            attrs: { for: 'dz-cs-ind', drawer: 'auto' },
+            props: { customStyles: '.ind-inst {}' },
+        });
         const list: any = indicator.shadowRoot.querySelector('web-dropzone-list');
         expect(list).toBeTruthy();
         await list.whenReady();

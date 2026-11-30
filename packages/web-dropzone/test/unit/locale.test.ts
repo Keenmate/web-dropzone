@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, listen, resetPageState } from '@keenmate/web-components-core/testing';
 import { DEFAULT_CONFIG, DropzoneEngine, formatFileSize, formatPercent } from '@keenmate/web-dropzone-core';
 import { progressLabel } from '../../src/row-templates';
 import '../../src/index'; // registers <web-dropzone>
@@ -8,7 +9,10 @@ import '../../src/index'; // registers <web-dropzone>
  * share one default (`DEFAULT_CONFIG.locale`, unset). The rendered element +
  * satellites in a real browser: `e2e/labels.spec.ts` ("locale input").
  */
-afterEach(() => { (window as any).components.locale = null; });
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('locale', () => {
     it('formatFileSize: the given locale, else the page-wide one', () => {
@@ -52,9 +56,9 @@ describe('locale', () => {
         });
         expect(engine.label('labels.fileCount', { ctx: { count: 1234 } })).toBe('Files: 1,234');
         expect(engine.label('ariaLabels.removeFile', { ctx: { name: 'a.txt', size: 1, type: '' } })).toBe('Remove a.txt');
-        const errors: string[] = [];
-        element.addEventListener('file-reject', (e: any) => { for (const r of e.detail.rejectedFiles) errors.push(r.validation.error); });
+        const rejects = listen(element, 'file-reject');
         await engine.addFiles([new File(['a'], 'a.txt'), new File(['b'], 'b.txt')]);
+        const errors = rejects.details.flatMap((d: any) => d.rejectedFiles.map((r: any) => r.validation.error));
         expect(errors).toEqual(['max=1']);
         expect(seen.find(s => s.key === 'web-dropzone.errors.maxFileCount')?.ctx).toEqual({ count: 1 });
     });
@@ -62,9 +66,9 @@ describe('locale', () => {
     it('a standalone engine: size validation messages use the locale option', async () => {
         const element = document.createElement('div');
         const engine = new DropzoneEngine(element, { locale: 'de', maxFileSize: 1536 });
-        const errors: string[] = [];
-        element.addEventListener('file-reject', (e: any) => { for (const r of e.detail.rejectedFiles) errors.push(r.validation.error); });
+        const rejects = listen(element, 'file-reject');
         await engine.addFiles([new File([new Uint8Array(4000)], 'big.bin')]);
+        const errors = rejects.details.flatMap((d: any) => d.rejectedFiles.map((r: any) => r.validation.error));
         expect(errors).toHaveLength(1);
         expect(errors[0]).toContain('1,5 KB');
     });

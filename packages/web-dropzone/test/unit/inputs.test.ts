@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, mount, resetPageState } from '@keenmate/web-components-core/testing';
 import '../../src/index'; // registers <web-dropzone> (core registerComponent)
 
 /**
@@ -16,8 +17,8 @@ import '../../src/index'; // registers <web-dropzone> (core registerComponent)
 let el: any;
 
 afterEach(() => {
-    el?.remove();
-    el = undefined;
+    cleanup();
+    resetPageState();
 });
 
 describe('<web-dropzone> input table (BlissElement)', () => {
@@ -96,8 +97,7 @@ describe('<web-dropzone> input table (BlissElement)', () => {
         // whenSettled() only resolves once a flush runs, and flushes are HELD
         // while detached — so connect first (this builds the store), then the
         // coalesced update flush resolves the settle promise.
-        el = document.createElement('web-dropzone');
-        document.body.appendChild(el);
+        el = await mount('web-dropzone');
         el.labels = { 'labels.prompt': 'Drop here' };
         expect(el.labels).toEqual({ 'labels.prompt': 'Drop here' }); // merged config updates synchronously
         await expect(el.whenSettled()).resolves.toBeUndefined();

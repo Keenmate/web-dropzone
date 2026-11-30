@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, listen, resetPageState } from '@keenmate/web-components-core/testing';
 import { DropzoneEngine, createLabelFn } from '@keenmate/web-dropzone-core';
 
 /**
@@ -7,7 +8,10 @@ import { DropzoneEngine, createLabelFn } from '@keenmate/web-dropzone-core';
  * A standalone engine (no `<web-dropzone>`) asks its config's hook too; the
  * element + satellites in a real browser: `e2e/labels.spec.ts`.
  */
-afterEach(() => { (window as any).components.locale = null; });
+afterEach(() => {
+    cleanup();
+    resetPageState();
+});
 
 describe('translateCallback (instance)', () => {
     it('a standalone engine asks config.translateCallback before the page-wide one; null passes on', () => {
@@ -36,12 +40,12 @@ describe('translateCallback (instance)', () => {
             accept: '.png',
             translateCallback: ({ key, params }: any) => (key === 'web-dropzone.errors.maxFileSize' ? `OWN too big (${params?.size})` : null),
         });
-        const errors: string[] = [];
-        element.addEventListener('file-reject', (e: any) => { for (const r of e.detail.rejectedFiles) errors.push(r.validation.error); });
+        const rejects = listen(element, 'file-reject');
         await engine.addFiles([
             new File(['x'.repeat(50)], 'big.png', { type: 'image/png' }),
             new File(['x'], 'doc.txt', { type: 'text/plain' }),
         ]);
+        const errors = rejects.details.flatMap((d: any) => d.rejectedFiles.map((r: any) => r.validation.error));
         expect(errors).toEqual([expect.stringMatching(/^OWN too big \(.+\)$/), 'PAGE type']);
     });
 });

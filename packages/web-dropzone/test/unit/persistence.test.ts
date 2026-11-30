@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, resetPageState } from '@keenmate/web-components-core/testing';
 import { DropzoneEngine, type DropzoneEngineOptions, type DropzoneState } from '@keenmate/web-dropzone-core';
 
 /**
@@ -14,7 +15,10 @@ class ProbeEngine extends DropzoneEngine {
 const make = (config: DropzoneEngineOptions, host?: any) =>
     new ProbeEngine(document.createElement('div'), config, host);
 
-beforeEach(() => localStorage.clear());
+afterEach(() => {
+    cleanup();
+    resetPageState(); // km-state:* (core createStateStore)
+});
 
 describe('DropzoneEngine persisted UI state', () => {
     it('default store: localStorage km-state:<tag>:<storage-key>, merged whole state', async () => {
