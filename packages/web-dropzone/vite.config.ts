@@ -21,7 +21,9 @@ export default defineConfig({
       entry: resolve(__dirname, 'src/index.ts'),
       name: 'WebDropzone',
       formats: ['es', 'umd'],
-      fileName: (format) => `dropzone.${format === 'es' ? 'js' : 'umd.js'}`
+      fileName: (format) => `dropzone.${format === 'es' ? 'js' : 'umd.js'}`,
+      // Vite 6+ names the CSS after the package (web-dropzone.css); consumers import dist/style.css.
+      cssFileName: 'style'
     },
     rollupOptions: {
       // Core is bundled into the renderer for now — easier for end-users.

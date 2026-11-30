@@ -81,8 +81,8 @@
     "@keenmate/base-css-variables": "^2.3.0",
     "custom-element-jet-brains-integration": "^1.8.0",
     "custom-element-vs-code-integration": "^1.5.0",
-    "happy-dom": "^15.11.7",
-    "vite": "^5.4.21",
-    "vitest": "^2.1.9"
+    "happy-dom": "^21.0.4",
+    "vite": "^7.3.8",
+    "vitest": "^5.1.2"
   }
 }
