@@ -156,13 +156,17 @@ test.describe('focus marks (base-css-variables 2.3.0 focus color)', () => {
         await card.locator('input[type="file"]').focus();
         await expect(card).toHaveCSS('outline-width', '2px');
         const ratio = await card.evaluate((el: HTMLElement) => {
+            // Resolve a colour on a probe next to the card (light-dark() and var() resolve there), as sRGB
+            // channels 0..1 — not through a canvas: Firefox's canvas misreads `color(srgb …)` / `light-dark()`.
             const toRgb = (c: string) => {
-                const cv = document.createElement('canvas');
-                cv.width = cv.height = 1;
-                const ctx = cv.getContext('2d')!;
-                ctx.fillStyle = c;
-                ctx.fillRect(0, 0, 1, 1);
-                return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)).map((v) => v / 255);
+                const probe = document.createElement('i');
+                probe.style.color = `color(from ${c} srgb r g b)`;
+                el.append(probe);
+                const value = getComputedStyle(probe).color;
+                probe.remove();
+                const m = value.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/);
+                if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+                return value.match(/[\d.]+/g)!.slice(0, 3).map((v) => Number(v) / 255);
             };
             const lum = (rgb: number[]) => {
                 const [r, g, b] = rgb.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -170,7 +174,7 @@ test.describe('focus marks (base-css-variables 2.3.0 focus color)', () => {
             };
             const s = getComputedStyle(el);
             const mark = lum(toRgb(s.outlineColor));
-            const bg = lum(toRgb(s.getPropertyValue('--dz-main-bg')));
+            const bg = lum(toRgb('var(--dz-main-bg)'));
             return (Math.max(mark, bg) + 0.05) / (Math.min(mark, bg) + 0.05);
         });
         expect(ratio, `card focus ring ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
