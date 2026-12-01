@@ -218,7 +218,6 @@ export class WebDropzone extends DropzoneEngine {
     private boundHandleDrop: (e: DragEvent) => void;
     private boundHandleClick: (e: MouseEvent) => void;
     private boundHandleInputChange: (e: Event) => void;
-    private boundHandleWindowBlur: () => void;
 
     /**
      * Whether `onEngineEvent` reacts. On between `attachEventListeners` and
@@ -236,7 +235,6 @@ export class WebDropzone extends DropzoneEngine {
         this.boundHandleDrop = this.handleDrop.bind(this);
         this.boundHandleClick = this.handleClick.bind(this);
         this.boundHandleInputChange = this.handleInputChange.bind(this);
-        this.boundHandleWindowBlur = this.removeOverlay.bind(this);
 
         initLogger.debug('WebDropzone initialized', { config: this.config });
 
@@ -2736,7 +2734,6 @@ export class WebDropzone extends DropzoneEngine {
             types: ['Files'],
             onDropActiveChange: (isDragging) => (isDragging ? this.showOverlay() : this.removeOverlay()),
         });
-        window.addEventListener('blur', this.boundHandleWindowBlur);
 
         initLogger.debug('Overlay target setup', { target: this.overlayTarget });
     }
@@ -2859,6 +2856,5 @@ export class WebDropzone extends DropzoneEngine {
         this.removeOverlay();
         this.stopOverlayDragWatch?.();
         this.stopOverlayDragWatch = null;
-        window.removeEventListener('blur', this.boundHandleWindowBlur);
     }
 }

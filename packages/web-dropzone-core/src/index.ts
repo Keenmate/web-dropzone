@@ -17,6 +17,7 @@ export type { DropzoneController } from './controller';
 // ---- Interaction model: callback contexts, event details, event map -----
 export type {
     DropzoneContext,
+    DropzoneCallbackContext,
     DropzoneRenderContext,
     ValidateContext,
     BeforeFilesAddContext,

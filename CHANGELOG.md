@@ -22,6 +22,24 @@ callback and store-access API below is breaking.
 - `<web-dropzone-progress>` root CSS part `root` → `container` (rulebook D-NC-27).
 - `<web-dropzone-picker>` attribute `inside` → `files-inside` (property `isFilesInside` unchanged; D-NC-15).
 
+### Added — non-render callbacks get `ctx.labels` (2026-12-01)
+- `validateCallback`, `beforeFilesAddCallback`, `beforeFilesRemoveCallback`, `beforeFilesCancelCallback` and
+  `uploadFileCallback` get `ctx.labels` (`text()` / `html()`, the same lookup render callbacks get) — e.g. a
+  translated `validateCallback` error. New type `DropzoneCallbackContext` (`DropzoneRenderContext` extends it).
+  Event details are unchanged.
+
+### Changed — the inline indicator drop-down is a core panel session (2026-12-01)
+- `<web-dropzone-indicator position="inline">`'s drop-down opens through core `startPanelSession` (rulebook C-CA-29)
+  instead of an un-anchored `createPopover`, like the non-modal edge drawer. Same behaviour: non-modal (also under
+  `drawer-mode="modal"`), Escape / an outside click / the phone Back gesture close it, focus moves to Close and returns
+  to the chip. Opening another component's dropdown no longer closes it by itself (panels form their own overlay group);
+  the click that opens one still does.
+
+### Fixed — a window blur no longer hides the drag overlay mid-drag (2026-12-01)
+- The `overlay-target` drag overlay listened to the window's `blur` on top of core's page-drag watcher, so a blur during
+  a live drag removed the overlay while core still counted the drag — it didn't come back for that drag. Removed: core
+  ends the drag (drop, dragend, leaving the window, Escape, the dragover heartbeat).
+
 ### Fixed — the indicator drawer ✕ follows the store's icons (2026-12-01)
 - The drawer's close button was drawn with the indicator as icon host, which has no `icons` / `renderIconCallback`;
   it now draws with the bound store's (`store.icons.close`, `window.components.icons['web-dropzone.close']`) and

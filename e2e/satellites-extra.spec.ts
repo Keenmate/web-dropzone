@@ -275,6 +275,63 @@ test.describe('<web-dropzone-indicator> drawer — core overlay tree', () => {
     });
 });
 
+test.describe('<web-dropzone-indicator position="inline"> drop-down — core panel session (C-CA-29)', () => {
+    const ind = (page: Page) => dz(page, 'ind-inline');
+    const chip = (page: Page) => ind(page).locator('.dz__indicator-chip');
+    const isOpen = (page: Page, open: boolean) => expect(ind(page)).toHaveAttribute('data-drawer-open', String(open));
+
+    test('non-modal even with drawer-mode="modal": no inert page, focus in, Escape back to the chip', async ({ page }) => {
+        const drawer = ind(page).locator('.dz__indicator-drawer');
+        await chip(page).click();
+        await isOpen(page, true);
+        await expect(drawer).toBeVisible();
+        await expect(drawer).toHaveClass(/\bdz__indicator-drawer--open\b/);
+        await expect(drawer).not.toHaveClass(/\bkm-drawer\b/);
+        await expect(drawer).toHaveAttribute('role', 'dialog');
+        await expect(drawer).not.toHaveAttribute('aria-modal', 'true');
+        expect(await page.evaluate(() => document.querySelectorAll('[inert]').length)).toBe(0);
+        await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
+        await expect(ind(page).locator('.dz__indicator-drawer-close')).toBeFocused();
+        // Under the chip, in the page flow (CSS-placed, not a fixed edge drawer).
+        const [c, d] = await Promise.all([chip(page).boundingBox(), drawer.boundingBox()]);
+        expect(d!.y).toBeGreaterThanOrEqual(c!.y + c!.height - 1);
+        await page.keyboard.press('Escape');
+        await isOpen(page, false);
+        await expect(drawer).toBeHidden();
+        await expect(drawer).not.toHaveClass(/\bdz__indicator-drawer--open\b/);
+        await expect(chip(page)).toBeFocused();
+    });
+
+    test('a click inside keeps it open, a click outside closes it; the chip toggles it', async ({ page }) => {
+        await chip(page).click();
+        await isOpen(page, true);
+        await ind(page).locator('.dz__indicator-drawer-title').click();
+        await isOpen(page, true);
+        await page.locator('h1').click();
+        await isOpen(page, false);
+        await chip(page).click();
+        await isOpen(page, true);
+        await chip(page).click();
+        await isOpen(page, false);
+    });
+
+    test('a position change while open closes it; a detach ends the session', async ({ page }) => {
+        await chip(page).click();
+        await isOpen(page, true);
+        await ind(page).evaluate((el) => el.setAttribute('position', 'left'));
+        await isOpen(page, false);
+        await ind(page).evaluate((el) => el.setAttribute('position', 'inline'));
+        await chip(page).click();
+        await isOpen(page, true);
+        await ind(page).evaluate((el) => { const p = el.parentNode!; el.remove(); p.append(el); });
+        await isOpen(page, false);
+        // Escape after the move doesn't throw / reopen; the chip opens it again.
+        await page.keyboard.press('Escape');
+        await chip(page).click();
+        await isOpen(page, true);
+    });
+});
+
 test.describe('<web-dropzone-indicator> attributes', () => {
     test('position / drawer reflect to data-* on the host', async ({ page }) => {
         await expect(dz(page, 'ind-left')).toHaveAttribute('data-position', 'left');
@@ -413,8 +470,8 @@ test.describe('shared loader', () => {
 
         await resolveUpload(page, 'a.txt');
         await expect(ind(page).locator('.own-loader')).toHaveCount(0);
-        // Both indicators bound to #sat drew (and released) one loader each.
-        await expect.poll(() => page.evaluate(() => (window as any).fixture.cleanups)).toBe(2);
+        // The three indicators bound to #sat (left, off, inline) drew (and released) one loader each.
+        await expect.poll(() => page.evaluate(() => (window as any).fixture.cleanups)).toBe(3);
     });
 });
 

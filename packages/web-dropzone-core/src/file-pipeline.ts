@@ -93,7 +93,7 @@ export function isFileTypeAccepted(file: File, accept: string): boolean {
  * reject. A custom `validateCallback` runs last and can override accept
  * but can't override reject (the standard checks short-circuit first).
  * `contextBase` (the engine's context prototype) supplies the ctx's
- * inherited `controller` / `element`. `label` is the element's bound label
+ * inherited `controller` / `element` / `labels`. `label` is the element's bound label
  * lookup (the engine's `label`: instance labels → page dictionary → the
  * element's `translateCallback` → the page one → English); omitted, the
  * messages resolve from `config.labels` + the page dictionary only.
@@ -131,7 +131,7 @@ export function validateFile(
     }
 
     if (config.validateCallback) {
-        // One ctx; `controller` / `element` are inherited from `contextBase`
+        // One ctx; `controller` / `element` / `labels` are inherited from `contextBase`
         // (the engine's context prototype) so they stay non-enumerable.
         const ctx = Object.assign(Object.create(contextBase ?? Object.prototype) as object, { file, existingFiles }) as ValidateContext;
         const customResult = config.validateCallback(ctx);

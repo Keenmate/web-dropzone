@@ -31,6 +31,7 @@ import type {
     DropzoneActionItem,
     DropzoneContext,
     DropzoneEngineEventName,
+    DropzoneCallbackContext,
     DropzoneRenderContext,
     EngineEventDetail,
     FileUploadContext
@@ -235,8 +236,10 @@ export class DropzoneEngine {
      * allocation per ctx).
      */
     readonly contextBase: DropzoneContext;
+    /** {@link contextBase} plus `labels` (read live) for a hot-path callback ctx (`validateCallback`). */
+    readonly callbackContextBase: DropzoneCallbackContext;
     /**
-     * {@link contextBase} plus the render values (`labels`, `isReadonly`,
+     * {@link callbackContextBase} plus the render values (`isReadonly`,
      * `isDisabled` — read live) for a hot-path RENDER ctx (`getFileIconCallback`).
      */
     readonly renderContextBase: DropzoneRenderContext;
@@ -269,8 +272,10 @@ export class DropzoneEngine {
             controller: { get: () => engine.controller },
             element: { get: () => engine.contextElement }
         }) as DropzoneContext;
-        this.renderContextBase = Object.create(this.contextBase, {
-            labels: { get: () => engine.label.view },
+        this.callbackContextBase = Object.create(this.contextBase, {
+            labels: { get: () => engine.label.view }
+        }) as DropzoneCallbackContext;
+        this.renderContextBase = Object.create(this.callbackContextBase, {
             isReadonly: { get: () => !!engine.config.isReadonly },
             isDisabled: { get: () => !!engine.config.isDisabled }
         }) as DropzoneRenderContext;
@@ -294,12 +299,20 @@ export class DropzoneEngine {
     }
 
     /**
-     * A RENDER callback's ctx: {@link ctx} plus `labels` (the label lookup as a
-     * core `LabelsView`), `isReadonly` and `isDisabled` (the effective state).
+     * A (non-render) CALLBACK's ctx: {@link ctx} plus `labels` (the label lookup
+     * as a core `LabelsView`) — `before*Callback`s, `uploadFileCallback`. Event
+     * details stay {@link ctx}.
+     */
+    callbackCtx<T extends object>(fields: T): T & DropzoneCallbackContext {
+        return this.ctx(Object.assign(fields, { labels: this.label.view }));
+    }
+
+    /**
+     * A RENDER callback's ctx: {@link callbackCtx} plus `isReadonly` and
+     * `isDisabled` (the effective state).
      */
     renderCtx<T extends object>(fields: T): T & DropzoneRenderContext {
-        return this.ctx(Object.assign(fields, {
-            labels: this.label.view,
+        return this.callbackCtx(Object.assign(fields, {
             isReadonly: !!this.config.isReadonly,
             isDisabled: !!this.config.isDisabled
         }));
@@ -462,7 +475,7 @@ export class DropzoneEngine {
         if (opts?.shouldConfirm && this.config.beforeFilesRemoveCallback) {
             const gate = await runBeforeCallback(
                 this.config.beforeFilesRemoveCallback,
-                this.ctx({ files: targets, allFiles: this.getFiles() }),
+                this.callbackCtx({ files: targets, allFiles: this.getFiles() }),
                 'beforeFilesRemoveCallback'
             );
             if (gate.isRejected) return;
@@ -1094,7 +1107,7 @@ export class DropzoneEngine {
         if (!gate) return true;
         const result = await runBeforeCallback(
             gate,
-            this.ctx({ files, allFiles: this.getFiles() }),
+            this.callbackCtx({ files, allFiles: this.getFiles() }),
             'beforeFilesCancelCallback'
         );
         return !result.isRejected;
@@ -1293,7 +1306,7 @@ export class DropzoneEngine {
         // stashed by the handler via setMetadata, and setMetadata mutates
         // file.metadata in place so subsequent attempts (after pause /
         // retry) can recover it via ctx.metadata.
-        const ctx: FileUploadContext = this.ctx({
+        const ctx: FileUploadContext = this.callbackCtx({
             file: file.file,
             signal: ctrl.signal,
             setProgress: (p: number) => {
@@ -1441,7 +1454,7 @@ export class DropzoneEngine {
         if (acceptedFiles.length > 0 && this.config.beforeFilesAddCallback) {
             const gate = await runBeforeCallback<object, unknown>(
                 this.config.beforeFilesAddCallback,
-                this.ctx({ files: [...acceptedFiles], existingFiles: this.getFiles() }),
+                this.callbackCtx({ files: [...acceptedFiles], existingFiles: this.getFiles() }),
                 'beforeFilesAddCallback'
             );
             if (gate.isRejected) {
@@ -1508,7 +1521,7 @@ export class DropzoneEngine {
                 continue;
             }
 
-            const validation = validateFilePure(file, this.config, this.getFiles(), this.contextBase, this.label);
+            const validation = validateFilePure(file, this.config, this.getFiles(), this.callbackContextBase, this.label);
             if (!validation.isValid) {
                 rejectedFiles.push({ file, validation });
                 continue;

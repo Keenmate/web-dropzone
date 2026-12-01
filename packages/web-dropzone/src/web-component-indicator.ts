@@ -52,7 +52,6 @@ import {
 import { renderDzIcon, ICON_NAME_ATTR } from './row-templates';
 import { adoptStyles, ICON_CSS, animateOut, renderIcon, createMicrotaskScheduler, createSheetHeader, keepScrollAcrossMove, renderLoader, renderSlot, SHEET_CHROME_CSS, startModalSession, startPanelSession, toEnum, toFunction, type InputDef, type ModalSession, type PanelSession, type PanelDismissReason } from '@keenmate/web-components-core';
 import { isPhoneSheet } from './phone-sheet';
-import { createPopover, type PopoverHandle } from '@keenmate/web-components-core/positioning';
 import { renderSurfaceSlot, buildStatusSurfaceArgs } from './status-surface';
 import type {
     StatusSurfaceArgs,
@@ -142,18 +141,13 @@ export class DropzoneIndicatorElement extends SatelliteElement {
     private drawerCloseIconHtml = '';
     private drawerOpen = false;
     /**
-     * Core `createPopover()` handle of the INLINE drop-down drawer (`position="inline"`
-     * on a desktop / tablet; null otherwise): kept mounted and un-anchored (the drawer
-     * CSS places it under the chip), it only joins the page's overlay tree — Escape /
-     * an outside click close it, topmost overlay first.
-     */
-    private drawerHandle: PopoverHandle | null = null;
-    /**
-     * Core session of an EDGE drawer (`.km-drawer` from the chip's edge) or a phone
-     * sheet while open. `drawer-mode="non-modal"` edge drawer: a panel session (the
-     * page stays usable; Escape / an outside click / Back close it). `modal` and the
-     * phone sheet: a modal session (the page behind inert, Tab kept inside, Escape /
-     * the backdrop / Back close it). Focus returns to the chip.
+     * Core session of the open drawer (rulebook C-CA-29, core SPEC §12.19). The INLINE
+     * drop-down (`position="inline"` on a desktop / tablet; the drawer CSS places it under
+     * the chip) and a `drawer-mode="non-modal"` EDGE drawer (`.km-drawer` from the chip's
+     * edge): a panel session — the page stays usable; Escape / an outside click / Back
+     * close it, topmost overlay first. `modal` edge drawer and the phone sheet: a modal
+     * session (the page behind inert, Tab kept inside, Escape / the backdrop / Back close
+     * it). Focus returns to the chip.
      */
     private drawerSession: ModalSession | PanelSession | null = null;
     /** The closing animation of an edge drawer (cancelled when it reopens). */
@@ -208,9 +202,8 @@ export class DropzoneIndicatorElement extends SatelliteElement {
     protected override inputsChanged(partial: Record<string, unknown>): void {
         if ('position' in partial) {
             this.reconcilePosition();
-            // Inline = a popover in the overlay tree; an edge = a modal drawer.
-            this.destroyDrawerHandle();
-            if (this.resolvePosition() === 'inline') this.createInlineDrawerHandle();
+            // An open drawer closes: inline (drop-down) and edge drawers present differently.
+            this.closeDrawerNow();
         }
         if ('drawer' in partial) {
             this.reconcileDrawerMode();
@@ -262,7 +255,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
 
         // Tear down previous chip + drawer. We always rebuild on a drawer
         // flip because the chip's element kind (button vs div) differs.
-        this.destroyDrawerHandle();
+        this.closeDrawerNow();
         if (this.chipEl.parentNode) this.chipEl.parentNode.removeChild(this.chipEl);
         if (this.drawerEl?.parentNode) this.drawerEl.parentNode.removeChild(this.drawerEl);
         this.drawerEl = null;
@@ -301,32 +294,11 @@ export class DropzoneIndicatorElement extends SatelliteElement {
             // Named by its visible header title (`headers.indicator`) — set in populateDrawer.
             this.populateDrawer();
             this.shadow.appendChild(this.drawerEl);
-            if (this.resolvePosition() === 'inline') this.createInlineDrawerHandle();
         }
     }
 
-    /** The inline drop-down drawer joins the overlay tree through a kept-mounted core popover. */
-    private createInlineDrawerHandle(): void {
-        if (!this.drawerEl) return;
-        this.drawerHandle = createPopover({
-            reference: this.chipEl,
-            panel: this.drawerEl,
-            shouldKeepMounted: true,
-            isAnchored: false,
-            visibleClass: 'dz__indicator-drawer--open',
-            inheritThemeFrom: false, // inside the shadow root: inherits the host's theme
-            // Only while attached; Escape gives focus back to the chip (the reference).
-            shouldCloseOnEscape: () => this.isConnected,
-            shouldCloseOnOutsideClick: () => this.isConnected,
-            onClose: () => this.reconcileDrawerClosed(),
-        });
-    }
-
-    /** Leave the overlay tree / end the modal session (drawer flip, position change, disconnect, destroy). */
-    private destroyDrawerHandle(): void {
-        const handle = this.drawerHandle;
-        this.drawerHandle = null;
-        handle?.destroy();
+    /** Close at once, no animation: end the session (drawer flip, position change, disconnect, destroy). */
+    private closeDrawerNow(): void {
         this.endDrawerSession(false);
         this.drawerExit?.cancel();
         this.drawerExit = null;
@@ -638,21 +610,12 @@ export class DropzoneIndicatorElement extends SatelliteElement {
         if (!this.drawerEl) return;
         if (this.drawerOpen === open) return;
         if (!open) {
-            if (this.drawerSession) return this.closeModalDrawer();
-            this.drawerHandle?.close(); // → onClose → reconcileDrawerClosed()
+            this.closeDrawer();
             return;
         }
-        const isSheet = isPhoneSheet();
-        if (this.resolvePosition() === 'inline' && !isSheet) {
-            if (!this.drawerHandle) return;
-            this.markDrawerOpen();
-            this.drawerHandle.open();
-        } else {
-            this.openModalDrawer(isSheet);
-        }
-        // Focus moves into the dialog (its Close button); it comes back to the
-        // chip on Escape and on Close.
-        this.drawerCloseBtn?.focus({ preventScroll: true });
+        // Focus moves into the dialog (its Close button, the session's `initialFocus`);
+        // it comes back to the chip on Escape and on Close.
+        this.openDrawer(isPhoneSheet());
     }
 
     private markDrawerOpen(): void {
@@ -662,27 +625,31 @@ export class DropzoneIndicatorElement extends SatelliteElement {
     }
 
     /**
-     * An edge drawer (core `.km-drawer` from the chip's edge, with a backdrop) or,
-     * on a phone, a full-screen sheet — a core panel session (`drawer-mode="non-modal"`
-     * edge drawer) or a modal session (`modal`, every phone sheet).
+     * The inline drop-down (`dz__indicator-drawer--open`, placed under the chip by the
+     * drawer CSS), an edge drawer (core `.km-drawer` from the chip's edge) or, on a phone,
+     * a full-screen sheet — a core panel session (the inline drop-down, a
+     * `drawer-mode="non-modal"` edge drawer) or a modal session (`modal`, every phone sheet).
      */
-    private openModalDrawer(isSheet: boolean): void {
+    private openDrawer(isSheet: boolean): void {
         const drawer = this.drawerEl!;
         this.drawerExit?.cancel();
         this.drawerExit = null;
         this.resetDrawerPresentation();
+        const isInline = !isSheet && this.resolvePosition() === 'inline';
         if (isSheet) {
             drawer.classList.add('km-sheet', 'dz__indicator-drawer--sheet');
+        } else if (isInline) {
+            drawer.classList.add('dz__indicator-drawer--open');
         } else {
             drawer.classList.add('km-drawer', `km-drawer--${this.drawerSide()}`);
         }
         this.markDrawerOpen();
-        // drawer-mode="non-modal" (default): the page stays usable — core panel
-        // session (Escape / outside click / Back). A phone sheet covers the page,
-        // so it stays modal in both modes.
-        if (!isSheet && this.config.drawerMode !== 'modal') {
+        // The inline drop-down and drawer-mode="non-modal" (default): the page stays
+        // usable — core panel session (Escape / outside click / Back). A phone sheet
+        // covers the page, so it stays modal in both modes.
+        if (isInline || (!isSheet && this.config.drawerMode !== 'modal')) {
             this.drawerSession = startPanelSession(drawer, {
-                dismissCallback: (reason) => this.closeModalDrawer(reason),
+                dismissCallback: (reason) => this.closeDrawer(reason),
                 trigger: this.chipEl,
                 returnFocusTo: this.chipEl,
                 initialFocus: this.drawerCloseBtn ?? undefined,
@@ -693,7 +660,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
         }
         this.drawerSession = startModalSession(drawer, {
             backdrop: !isSheet,
-            dismissCallback: () => this.closeModalDrawer(),
+            dismissCallback: () => this.closeDrawer(),
             trigger: this.chipEl,
             returnFocusTo: this.chipEl,
             initialFocus: this.drawerCloseBtn ?? undefined,
@@ -702,7 +669,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
         });
     }
 
-    private closeModalDrawer(reason?: PanelDismissReason): void {
+    private closeDrawer(reason?: PanelDismissReason): void {
         const drawer = this.drawerEl;
         // The chip shows again first, so the session can give focus back to it
         // (not after a click outside a non-modal drawer: the page took focus).
@@ -735,7 +702,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
         if (!drawer) return;
         drawer.removeAttribute('data-closing');
         drawer.classList.remove('km-drawer', 'km-drawer--start', 'km-drawer--end', 'km-drawer--top', 'km-drawer--bottom',
-            'km-drawer--closing', 'km-sheet', 'dz__indicator-drawer--sheet');
+            'km-drawer--closing', 'km-sheet', 'dz__indicator-drawer--sheet', 'dz__indicator-drawer--open');
     }
 
     /**
@@ -758,11 +725,11 @@ export class DropzoneIndicatorElement extends SatelliteElement {
 
     /** Detached: close the drawer and leave the overlay tree (the next connect rebuilds it). */
     protected override deactivated(): void {
-        this.destroyDrawerHandle();
+        this.closeDrawerNow();
     }
 
     protected override destroyCallback(): void {
-        this.destroyDrawerHandle();
+        this.closeDrawerNow();
         super.destroyCallback();
     }
 }

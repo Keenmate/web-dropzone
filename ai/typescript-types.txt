@@ -156,8 +156,10 @@ CONTEXT & CALLBACK CONTEXTS
 type DropzoneContext = ComponentContext<DropzoneController, HTMLElement>;
 // => { readonly controller: DropzoneController; readonly element: HTMLElement }
 //    (non-enumerable at runtime)
-interface DropzoneRenderContext extends DropzoneContext {   // every RENDER callback's ctx
+interface DropzoneCallbackContext extends DropzoneContext { // every CALLBACK's ctx (not event details)
   labels: DropzoneLabelsView;   // core LabelsView: text(key, params) / html(key, params)
+}
+interface DropzoneRenderContext extends DropzoneCallbackContext {   // every RENDER callback's ctx
   isReadonly: boolean;          // the store's on a satellite
   isDisabled: boolean;          // effective (disabled or a disabled <fieldset>)
 }
@@ -180,7 +182,8 @@ ListWrapperRenderContext { rowsHtml: string; files: FileState[] }
 PromptRenderContext      = DropzoneRenderContext
 SummaryRenderContext     { files: FileState[] }
 CustomStylesContext      = DropzoneContext
-(all extend DropzoneContext; FileIcon / FileItem / ListWrapper / Prompt / Summary
+(all extend DropzoneContext; Validate / BeforeFiles{Add,Remove,Cancel} / FileUpload extend
+ DropzoneCallbackContext (+ labels); FileIcon / FileItem / ListWrapper / Prompt / Summary
  Render contexts and StatusSurfaceArgs extend DropzoneRenderContext)
 
 EVENT DETAILS

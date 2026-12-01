@@ -34,6 +34,11 @@
         <web-dropzone-indicator id="ind" for="ind-store" position="inline"></web-dropzone-indicator>
     </div>
 
+    <div class="fixture">
+        <div class="fixture-label">#cb — non-render callbacks (validate / before* / upload) get ctx.labels too</div>
+        <web-dropzone id="cb" render-mode="headless" accept="*/*" auto-upload="false" labels='{"errors.fileType": "Nope"}'></web-dropzone>
+    </div>
+
     <script type="module">
         import { ensureFixtureHooks, markFixtureReady } from '@keenmate/web-components-devkit/fixtures';
 

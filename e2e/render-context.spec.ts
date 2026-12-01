@@ -121,3 +121,41 @@ test('indicator: the store\'s readonly / disabled and the satellite\'s own label
     await set(page, 'ind-store', { isDisabled: true });
     await expect(info).toHaveText('Own|R:true|D:true');
 });
+
+test('non-render callbacks get ctx.labels (validate / beforeFilesAdd / beforeFilesRemove / beforeFilesCancel / uploadFile); event details do not', async ({ page }) => {
+    await page.evaluate(() => {
+        const el = document.getElementById('cb') as any;
+        const seen: Record<string, string> = ((window as any).fixture.seen = {});
+        const note = (name: string, ctx: any) => { seen[name] = ctx.labels?.text('errors.fileType') ?? 'none'; };
+        el.validateCallback = (ctx: any) => {
+            note('validate', ctx);
+            return ctx.file.name === 'bad.txt' ? { isValid: false, error: ctx.labels.text('errors.fileType') } : { isValid: true };
+        };
+        el.beforeFilesAddCallback = (ctx: any) => note('beforeFilesAdd', ctx);
+        el.beforeFilesRemoveCallback = (ctx: any) => note('beforeFilesRemove', ctx);
+        el.beforeFilesCancelCallback = (ctx: any) => note('beforeFilesCancel', ctx);
+        el.uploadFileCallback = (ctx: any) => {
+            note('uploadFile', ctx);
+            return new Promise((_, reject) => ctx.signal.addEventListener('abort', () => reject(new Error('aborted'))));
+        };
+        el.addEventListener('file-reject', (e: any) => { seen.rejectHasLabels = String('labels' in e.detail); });
+    });
+    await addNamed(page, 'cb', ['bad.txt', 'a.txt']);
+    const seen = () => page.evaluate(() => (window as any).fixture.seen);
+    await expect.poll(async () => (await seen()).beforeFilesAdd).toBe('Nope');
+    expect((await seen()).validate).toBe('Nope');
+    expect((await seen()).rejectHasLabels).toBe('false');
+    await page.evaluate(async () => {
+        const el = document.getElementById('cb') as any;
+        void el.uploadAll();
+    });
+    await expect.poll(async () => (await seen()).uploadFile).toBe('Nope');
+    await page.evaluate(async () => {
+        const el = document.getElementById('cb') as any;
+        const id = el.controller.getFiles()[0].id;
+        await el.controller.cancelFile(id);
+        await el.controller.removeFiles([id], { shouldConfirm: true });
+    });
+    await expect.poll(async () => (await seen()).beforeFilesCancel).toBe('Nope');
+    await expect.poll(async () => (await seen()).beforeFilesRemove).toBe('Nope');
+});

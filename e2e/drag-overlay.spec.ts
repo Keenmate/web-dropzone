@@ -114,6 +114,22 @@ test.describe('overlay lifecycle', () => {
         await expect(overlay(page)).toHaveCount(0);
     });
 
+    test("a window blur doesn't end a live drag: the overlay follows core's page-drag watcher", async ({ page }) => {
+        // W29: core observePageDrag ends the drag (drop / dragend / leaving the window / Escape / the
+        // heartbeat) — a component `blur` listener on top would hide the overlay while core still
+        // counts the drag live, so it would never come back for that drag.
+        await page.clock.install();
+        await startPulse(page);
+        await dragFiles(page.locator('body'), 'dragenter');
+        await expect(overlay(page)).toHaveCount(1);
+        await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+        await page.clock.runFor(500); // still pulsing — the drag is live
+        await expect(overlay(page)).toHaveCount(1);
+        await stopPulse(page);
+        await page.clock.runFor(500); // the heartbeat ends it
+        await expect(overlay(page)).toHaveCount(0);
+    });
+
     test('the overlay closes on its own once dragover pulses stop (drag cancelled outside the page)', async ({ page }) => {
         await page.clock.install(); // the pulse interval and the heartbeat run on the fake clock
         await startPulse(page);

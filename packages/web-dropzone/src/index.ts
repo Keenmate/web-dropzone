@@ -80,6 +80,7 @@ export type {
     // Interaction model — controller, callback contexts, event details
     DropzoneController,
     DropzoneContext,
+    DropzoneCallbackContext,
     DropzoneRenderContext,
     ValidateContext,
     BeforeFilesAddContext,

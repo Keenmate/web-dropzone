@@ -353,6 +353,10 @@ uploads and an open popover are kept; an element row `renderFileItemCallback` re
 An unrelated input doesn't re-run an element row. (`renderLoadingCallback` keeps core's `LoaderRenderContext`;
 `getCustomStylesCallback` stays context only.)
 
+The other callbacks' `ctx` (`DropzoneCallbackContext`) carries `labels` too — `validateCallback` (its `error` is
+user-facing text), `beforeFilesAddCallback`, `beforeFilesRemoveCallback`, `beforeFilesCancelCallback` and
+`uploadFileCallback`: `error: ctx.labels.text('errors.fileType')`. Event details don't.
+
 ```js
 dz.renderPromptCallback = ({ labels, isReadonly, isDisabled }) =>
     isDisabled || isReadonly ? `<p>${labels.html('labels.prompt')} (locked)</p>` : null;
@@ -1005,8 +1009,8 @@ Host attributes `data-position`, `data-drawer`, `data-drawer-open`; shadow parts
 `drawer-mode="non-modal"` (default) leaves the page usable (core `startPanelSession`): <kbd>Esc</kbd>, a click
 outside the indicator or the phone Back gesture close it. `drawer-mode="modal"` (core `startModalSession`) adds a
 backdrop, makes the page behind inert and keeps <kbd>Tab</kbd> inside; <kbd>Esc</kbd>, a backdrop click or Back
-close it. `position="inline"` is a drop-down under the chip in core's
-overlay tree (<kbd>Esc</kbd> and an outside click close it, topmost overlay first). On a phone (core's
+close it. `position="inline"` is a non-modal drop-down under the chip (core `startPanelSession`, both
+`drawer-mode` values: <kbd>Esc</kbd>, an outside click or Back close it, topmost overlay first). On a phone (core's
 device classification) every position is a full-screen sheet. Focus moves into it on open and back to
 the chip on close. The drawer embeds a `<web-dropzone-list>` (style it with
 `window.components['web-dropzone-list'].customStyles`). The callbacks follow the status-surface

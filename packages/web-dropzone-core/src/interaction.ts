@@ -27,7 +27,19 @@ export type { DropzoneController } from './controller';
 export type DropzoneContext = ComponentContext<DropzoneController, HTMLElement>;
 
 /**
- * The values every RENDER callback's `ctx` carries on top of {@link DropzoneContext} — the same fields every
+ * Every callback's `ctx` (render or not) carries the dropzone's UI strings on top of {@link DropzoneContext}
+ * (rulebook: "a callback context exposes labels") — `validateCallback` (its `error` is user-facing text),
+ * `before{FilesAdd,FilesRemove,FilesCancel}Callback`, `uploadFileCallback`. Event details don't.
+ */
+export interface DropzoneCallbackContext extends DropzoneContext {
+    /** The dropzone's UI strings (core `createLabelsView`): `ctx.labels.text(key, params)` / `ctx.labels.html(key, params)` —
+     *  instance `labels` → own / page-wide `translateCallback` → page-wide labels → English, `{ctx.*}` numbers locale-formatted.
+     *  On a satellite: its own `labels` first, then the bound store's. */
+    labels: DropzoneLabelsView;
+}
+
+/**
+ * The values every RENDER callback's `ctx` carries on top of {@link DropzoneCallbackContext} — the same fields every
  * Keenmate component's render ctx has: `renderFileItemCallback`, `renderListWrapperCallback`,
  * `renderPromptCallback`, `renderSummaryCallback`, `renderRolling{Body,FileInfo,Progress}Callback`, the
  * indicator's `render{Body,FileInfo,Progress}Callback` ({@link StatusSurfaceArgs}) and `getFileIconCallback`.
@@ -35,11 +47,7 @@ export type DropzoneContext = ComponentContext<DropzoneController, HTMLElement>;
  * effective disabled state) re-runs the rendered callbacks in place — the files, running uploads and an open
  * popover are kept. (`renderLoadingCallback` keeps core's `LoaderRenderContext`; `getCustomStylesCallback` is CSS.)
  */
-export interface DropzoneRenderContext extends DropzoneContext {
-    /** The dropzone's UI strings (core `createLabelsView`): `ctx.labels.text(key, params)` / `ctx.labels.html(key, params)` —
-     *  instance `labels` → own / page-wide `translateCallback` → page-wide labels → English, `{ctx.*}` numbers locale-formatted.
-     *  On a satellite: its own `labels` first, then the bound store's. */
-    labels: DropzoneLabelsView;
+export interface DropzoneRenderContext extends DropzoneCallbackContext {
     /** Read-only (`isReadonly`, the store's on a satellite): the user can't add / remove files. */
     isReadonly: boolean;
     /** The effective disabled state (`isDisabled`, or a disabled `<fieldset>`; the store's on a satellite). */
@@ -51,7 +59,7 @@ export interface DropzoneRenderContext extends DropzoneContext {
 // ============================================================================
 
 /** `validateCallback(ctx)` — per-file validation, runs after the built-in checks. Sync. */
-export interface ValidateContext extends DropzoneContext {
+export interface ValidateContext extends DropzoneCallbackContext {
     /** The incoming native file. */
     file: File;
     /** The files already in the dropzone. */
@@ -64,7 +72,7 @@ export interface ValidateContext extends DropzoneContext {
  * `code: 'rejected'`), a `File[]` to add those instead (validated again,
  * the hook is not re-run), or nothing to continue. May be async.
  */
-export interface BeforeFilesAddContext extends DropzoneContext {
+export interface BeforeFilesAddContext extends DropzoneCallbackContext {
     /** The files that passed validation and are about to be added. */
     files: File[];
     /** The files already in the dropzone. */
@@ -76,7 +84,7 @@ export interface BeforeFilesAddContext extends DropzoneContext {
  * popover "Clear all") or a programmatic one with `{ shouldConfirm: true }`.
  * Return `false` to cancel. May be async.
  */
-export interface BeforeFilesRemoveContext extends DropzoneContext {
+export interface BeforeFilesRemoveContext extends DropzoneCallbackContext {
     /** The files about to leave (one for a row ✕, all for Clear all). */
     files: FileState[];
     /** Every file currently in the dropzone. */
@@ -90,7 +98,7 @@ export interface BeforeFilesRemoveContext extends DropzoneContext {
  * uploads keep running). May be async. Internal cancels — removing a running
  * file, the element being removed from the page — don't ask.
  */
-export interface BeforeFilesCancelContext extends DropzoneContext {
+export interface BeforeFilesCancelContext extends DropzoneCallbackContext {
     /** The files about to be cancelled. */
     files: FileState[];
     /** Every file currently in the dropzone. */
@@ -113,7 +121,7 @@ export interface FileIconContext extends DropzoneRenderContext {
  * `setMetadata({ uploadUrl })`; after a pause / retry the next call sees it in
  * `metadata`, and `startBytes` reflects the last reported progress.
  */
-export interface FileUploadContext extends DropzoneContext {
+export interface FileUploadContext extends DropzoneCallbackContext {
     /** The native file to upload. */
     file: File;
     /** Fires on pause / cancel / remove — abort the request and reject. */
