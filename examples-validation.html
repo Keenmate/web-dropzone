@@ -108,7 +108,7 @@
         <!-- CUSTOM VALIDATE CALLBACK -->
         <div class="card">
             <h2>VA04 · Custom Validator</h2>
-            <p>Set <code>validateCallback</code> on the element to add custom validation. Return <code>{ valid: false, error: '...' }</code> to reject; the failure surfaces alongside built-in validation errors via the <code>file-reject</code> event.</p>
+            <p>Set <code>validateCallback</code> on the element to add custom validation. Return <code>{ isValid: false, error: '...' }</code> to reject; the failure surfaces alongside built-in validation errors via the <code>file-reject</code> event.</p>
 
             <div class="form-group">
                 <label>Reject filenames containing spaces</label>
@@ -123,9 +123,9 @@
 
                         el.validateCallback = ({ file, existingFiles }) => {
                             if (file.name.includes(' ')) {
-                                return { valid: false, error: 'Filename must not contain spaces', code: 'custom' }
+                                return { isValid: false, error: 'Filename must not contain spaces', code: 'custom' }
                             }
-                            return { valid: true }
+                            return { isValid: true }
                         }
                     </script>
                 </kmwc-demo>
@@ -136,7 +136,7 @@
         <!-- ASYNC CONFIRMATION GATES -->
         <div class="card">
             <h2>VA05 · Async Confirmation Gates</h2>
-            <p><code>beforeFilesAddCallback</code> and <code>beforeFilesRemoveCallback</code> let you pop a dialog before files actually enter or leave the dropzone. They run AFTER the sync validators pass (size, type, count, <code>validateCallback</code>) and are skipped for programmatic <code>removeFile(id)</code> / <code>clear()</code> calls unless you pass <code>{ confirm: true }</code>. Each gate takes one <code>ctx</code> (<code>{ files, existingFiles }</code> / <code>{ files, allFiles }</code>, plus <code>controller</code> / <code>element</code>). Returning <code>false</code> cancels — on the add gate the files land in <code>file-reject</code> with <code>code: 'rejected'</code>; returning a <code>File[]</code> from the add gate adds those files instead.</p>
+            <p><code>beforeFilesAddCallback</code> and <code>beforeFilesRemoveCallback</code> let you pop a dialog before files actually enter or leave the dropzone. They run AFTER the sync validators pass (size, type, count, <code>validateCallback</code>) and are skipped for programmatic <code>removeFile(id)</code> / <code>clear()</code> calls unless you pass <code>{ shouldConfirm: true }</code>. Each gate takes one <code>ctx</code> (<code>{ files, existingFiles }</code> / <code>{ files, allFiles }</code>, plus <code>controller</code> / <code>element</code>). Returning <code>false</code> cancels — on the add gate the files land in <code>file-reject</code> with <code>code: 'rejected'</code>; returning a <code>File[]</code> from the add gate adds those files instead.</p>
 
             <div class="form-group">
                 <label>Confirm-on-add + confirm-on-remove</label>
@@ -284,9 +284,9 @@
         const combinedEl = document.getElementById('combined')
         combinedEl.validateCallback = ({ file }) => {
             if (/logo/i.test(file.name)) {
-                return { valid: false, error: 'Filenames containing "logo" are not allowed', code: 'custom' }
+                return { isValid: false, error: 'Filenames containing "logo" are not allowed', code: 'custom' }
             }
-            return { valid: true }
+            return { isValid: true }
         }
 
     </script>

@@ -73,7 +73,7 @@ export interface BeforeFilesAddContext extends DropzoneContext {
 
 /**
  * `beforeFilesRemoveCallback(ctx)` — before a user-initiated removal (row ✕,
- * popover "Clear all") or a programmatic one with `{ confirm: true }`.
+ * popover "Clear all") or a programmatic one with `{ shouldConfirm: true }`.
  * Return `false` to cancel. May be async.
  */
 export interface BeforeFilesRemoveContext extends DropzoneContext {

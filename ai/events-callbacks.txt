@@ -149,7 +149,7 @@ dz.beforeFilesAddCallback = async ({ files, existingFiles }) => {
 };
 
 beforeFilesRemoveCallback - user removals (row Remove, popover "Clear all");
-programmatic removeFile / removeFiles / clear only with { confirm: true }
+programmatic removeFile / removeFiles / clear only with { shouldConfirm: true }
 (asked ONCE per batch). `files` = leaving, `allFiles` = current list.
 
 dz.beforeFilesRemoveCallback = ({ files }) =>

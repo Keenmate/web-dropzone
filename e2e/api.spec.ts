@@ -88,7 +88,7 @@ test.describe('removeFile / clear', () => {
             const gateCalls: string[][] = [];
             el.beforeFilesRemoveCallback = (ctx: any) => { gateCalls.push(ctx.files.map((f: any) => f.name)); };
             const ids = el.files.filter((f: any) => f.name !== 'b.txt').map((f: any) => f.id);
-            await el.removeFiles([...ids, 'no-such-id'], { confirm: true });
+            await el.removeFiles([...ids, 'no-such-id'], { shouldConfirm: true });
             el.beforeFilesRemoveCallback = null;
             return { gateCalls, remaining: el.files.map((f: any) => f.name) };
         });
@@ -103,7 +103,7 @@ test.describe('removeFile / clear', () => {
         await addNamed(page, 'api', ['a.txt', 'b.txt']);
         const remaining = await dz(page, 'api').evaluate(async (el: any) => {
             el.beforeFilesRemoveCallback = () => false;
-            await el.controller.removeFiles(el.files.map((f: any) => f.id), { confirm: true });
+            await el.controller.removeFiles(el.files.map((f: any) => f.id), { shouldConfirm: true });
             el.beforeFilesRemoveCallback = null;
             return el.files.map((f: any) => f.name);
         });

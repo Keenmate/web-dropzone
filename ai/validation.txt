@@ -78,13 +78,13 @@ validateCallback
 Synchronous, runs per file after the built-in size / type checks:
 
 dz.validateCallback = ({ file, existingFiles }) => {
-  if (file.name.length > 100) return { valid: false, error: 'File name too long' };
+  if (file.name.length > 100) return { isValid: false, error: 'File name too long' };
   if (existingFiles.some(f => f.type === 'application/pdf') && file.type === 'application/pdf')
-    return { valid: false, error: 'Only one PDF', code: 'count' };
-  return { valid: true };
+    return { isValid: false, error: 'Only one PDF', code: 'count' };
+  return { isValid: true };
 };
 
-Return ValidationResult { valid, error?, code? }. A missing code on a failure
+Return ValidationResult { isValid, error?, code? }. A missing code on a failure
 becomes 'custom'. It cannot override a built-in rejection (those short-circuit
 first). Must return synchronously - use beforeFilesAddCallback for async checks.
 
@@ -112,7 +112,7 @@ file-reject
 dz.addEventListener('file-reject', (e) => {
   for (const { file, validation } of e.detail.rejectedFiles) {
     // file: native File
-    // validation: { valid: false, error: string, code }
+    // validation: { isValid: false, error: string, code }
     showToast(`${file.name}: ${validation.error}`);
   }
 });

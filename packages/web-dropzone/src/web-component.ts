@@ -227,7 +227,7 @@ const INPUTS: readonly InputDef[] = [
     // ── Callbacks (property-only) — each takes ONE ctx carrying `controller` + `element` ──
     { configKey: 'validateCallback',              converter: cb(),      on: 'update', type: '(ctx: ValidateContext) => ValidationResult', description: 'Custom per-file validation, after the built-in size / type checks. `ctx`: `{ file, existingFiles }`. Sync.' },
     { configKey: 'beforeFilesAddCallback',        converter: cb(),      on: 'update', type: '(ctx: BeforeFilesAddContext) => false | File[] | void | Promise<false | File[] | void>', description: 'Gate before a validated batch is added. `ctx`: `{ files, existingFiles }`. `false` cancels (files reported in `file-reject` with code `rejected`); a `File[]` replaces the batch (validated again); may be async.' },
-    { configKey: 'beforeFilesRemoveCallback',     converter: cb(),      on: 'update', type: '(ctx: BeforeFilesRemoveContext) => false | void | Promise<false | void>', description: 'Gate before a user-initiated removal (row ✕, Clear all) or `removeFile` / `clear` with `{ confirm: true }`. `ctx`: `{ files, allFiles }`. `false` cancels; may be async.' },
+    { configKey: 'beforeFilesRemoveCallback',     converter: cb(),      on: 'update', type: '(ctx: BeforeFilesRemoveContext) => false | void | Promise<false | void>', description: 'Gate before a user-initiated removal (row ✕, Clear all) or `removeFile` / `clear` with `{ shouldConfirm: true }`. `ctx`: `{ files, allFiles }`. `false` cancels; may be async.' },
     { configKey: 'beforeFilesCancelCallback',      converter: cb(),      on: 'update', type: '(ctx: BeforeFilesCancelContext) => false | void | Promise<false | void>', description: 'Gate before a cancel: `cancelFile(id)` / the row Cancel button (`files: [file]`) and `cancelAll()` / "Cancel all" (once, every file). `ctx`: `{ files, allFiles }`. `false` vetoes; may be async. Internal cancels (removing a running file, element removal) skip it.' },
     { configKey: 'beforeActionCallback',          converter: cb(),      on: 'update', type: '(detail: DropzoneActionEventDetail) => false | void | Promise<false | void>', description: 'Runs before any dropzone button activates — row ✕ / Cancel / Pause / Resume / Retry, the progress strip’s bulk buttons, the popover’s Clear all / Add more; on a bound satellite’s buttons too (core `/actions`). `false` cancels the item `onClick`, the built-in and the `action` event; another return value is ignored. May be async. The built-in still asks its own gate (`beforeFilesRemoveCallback`, `beforeFilesCancelCallback`).' },
     { configKey: 'uploadFileCallback',            converter: cb(),      on: 'update', type: '(ctx: FileUploadContext) => Promise<void | FileUploadResult>', description: 'Component-driven upload handler; added files run through the worker pool. `ctx`: `{ file, signal, setProgress, startBytes, startPercent, metadata, setMetadata, uploadMetadata }`.' },
@@ -261,7 +261,7 @@ const EVENTS: readonly EventDef[] = [
     { name: 'file-remove', description: 'A file left the list — LOCAL, client-side (row ✕, `removeFile(s)`, Clear all, a single-file replace, a mode-flip rebuild); one event per file. A running upload is cancelled first. Compare `file-delete`. `detail`: `{ file }`. Twin: `onFileRemove(detail)`.' },
     { name: 'files-change', description: 'Coalesced "queue updated" tick, at most once per animation frame. `detail`: `{ changedIds, files }`. Twin: `onFilesChange(detail)`.' },
     { name: 'change', description: 'The selection changed (add / remove / clear). `detail`: `{ files }`. Twin: `onChange(detail)`.' },
-    { name: 'file-reject', description: 'Files failed validation, or `beforeFilesAddCallback` vetoed the add (code `rejected`). `detail`: `{ rejectedFiles: [{ file, validation: { valid, error, code } }] }`. Twin: `onFileReject(detail)`.' },
+    { name: 'file-reject', description: 'Files failed validation, or `beforeFilesAddCallback` vetoed the add (code `rejected`). `detail`: `{ rejectedFiles: [{ file, validation: { isValid, error, code } }] }`. Twin: `onFileReject(detail)`.' },
     { name: 'file-retry', description: 'A failed / cancelled file was re-queued (status already `pending`). `detail`: `{ file }`. Twin: `onFileRetry(detail)`.' },
     { name: 'file-upload', description: '`uploadFileCallback` resolved for a file. `detail`: `{ file }`. Twin: `onFileUpload(detail)`.' },
     { name: 'file-delete', description: 'SERVER state: a removed file had server-side state (upload completed, or metadata stashed via `setMetadata`) — fires right after its `file-remove`; wire your server DELETE here. `detail`: `{ file }`. Twin: `onFileDelete(detail)`.' },
@@ -855,20 +855,20 @@ export class DropzoneElement extends BlissElement<DropzoneEventMap, DropzoneCont
         return this.#dropzone?.addFiles(files) ?? Promise.resolve();
     }
 
-    /** Remove a file by ID. Skips the removal gate unless `opts.confirm` is set. */
-    removeFile(id: string, opts?: { confirm?: boolean }): Promise<void> {
+    /** Remove a file by ID. Skips the removal gate unless `opts.shouldConfirm` is set. */
+    removeFile(id: string, opts?: { shouldConfirm?: boolean }): Promise<void> {
         this.flush();
         return this.#dropzone?.removeFile(id, opts) ?? Promise.resolve();
     }
 
     /** Remove files by ID (the pair of `addFiles`). Same gate semantics as `removeFile`; the gate runs once for the batch. */
-    removeFiles(ids: readonly string[], opts?: { confirm?: boolean }): Promise<void> {
+    removeFiles(ids: readonly string[], opts?: { shouldConfirm?: boolean }): Promise<void> {
         this.flush();
         return this.#dropzone?.removeFiles(ids, opts) ?? Promise.resolve();
     }
 
     /** Clear all files. Same gate semantics as `removeFile`. */
-    clear(opts?: { confirm?: boolean }): Promise<void> {
+    clear(opts?: { shouldConfirm?: boolean }): Promise<void> {
         this.flush();
         return this.#dropzone?.clear(opts) ?? Promise.resolve();
     }

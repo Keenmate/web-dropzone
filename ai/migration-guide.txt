@@ -178,7 +178,7 @@ New: readonly / el.isReadonly.
 
 STEP 9: NEW API
 ---------------
-removeFiles(ids, { confirm? }), cancelAll(), el.controller, beforeFilesCancelCallback,
+removeFiles(ids, { shouldConfirm? }), cancelAll(), el.controller, beforeFilesCancelCallback,
 file-cancel, labels, cancel-timeout, cancel-timeout-behavior, cancel-icon,
 remove-icon, keep-alive-when-removed, readonly, fileIcons + getFileIconCallback,
 FILE_TYPE_ICONS / UI_ICONS, <web-dropzone-picker>.openFileDialog().

@@ -104,7 +104,7 @@ file-row-update -> custom-rendering.txt
 fileIcons / getFileIconCallback -> custom-rendering.txt
 icons (icon names, window.components.icons) -> custom-rendering.txt
 files-change -> events-callbacks.txt, advanced-patterns.txt
-files-inside -> display-modes.txt, satellites.txt (inside / nested)
+files-inside -> display-modes.txt, satellites.txt (files-inside / nested)
 file-reject / validation codes -> validation.txt
 FileState -> basic-setup.txt, typescript-types.txt
 form / ElementInternals / name -> form-integration.txt

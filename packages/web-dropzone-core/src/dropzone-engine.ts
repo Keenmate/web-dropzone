@@ -442,24 +442,24 @@ export class DropzoneEngine {
     /**
      * Remove one file by ID — `removeFiles([id], opts)`.
      */
-    removeFile(id: string, opts?: { confirm?: boolean }): Promise<void> {
+    removeFile(id: string, opts?: { shouldConfirm?: boolean }): Promise<void> {
         return this.removeFiles([id], opts);
     }
 
     /**
-     * Remove files by ID (the pair of `addFiles`). Pass `{ confirm: true }` to
+     * Remove files by ID (the pair of `addFiles`). Pass `{ shouldConfirm: true }` to
      * run the `beforeFilesRemoveCallback` gate ONCE with every file being
      * removed — `false` cancels the whole batch silently. Default (no opts)
      * skips the gate, matching the "programmatic calls are intentional"
      * stance. Unknown ids are ignored. Fires `file-remove` (+ `file-delete`
      * when the file has server-side state) per file, then one `change`.
      */
-    async removeFiles(ids: readonly string[], opts?: { confirm?: boolean }): Promise<void> {
+    async removeFiles(ids: readonly string[], opts?: { shouldConfirm?: boolean }): Promise<void> {
         const wanted = new Set(ids);
         const targets = this.files.filter(f => wanted.has(f.id));
         if (targets.length === 0) return;
 
-        if (opts?.confirm && this.config.beforeFilesRemoveCallback) {
+        if (opts?.shouldConfirm && this.config.beforeFilesRemoveCallback) {
             const gate = await runBeforeCallback(
                 this.config.beforeFilesRemoveCallback,
                 this.ctx({ files: targets, allFiles: this.getFiles() }),
@@ -481,8 +481,8 @@ export class DropzoneEngine {
         const removed = targets.filter(f => present.has(f.id));
         this.dropFiles(ids);
 
-        // `{ confirm: true }` = a user removal (row ✕, Clear all) — say it.
-        if (opts?.confirm) this.announceParts(removed.map(f => this.announceLabel('ariaLabels.announceRemoved', { ctx: fileLabelContext(f) })));
+        // `{ shouldConfirm: true }` = a user removal (row ✕, Clear all) — say it.
+        if (opts?.shouldConfirm) this.announceParts(removed.map(f => this.announceLabel('ariaLabels.announceRemoved', { ctx: fileLabelContext(f) })));
     }
 
     /**
@@ -563,7 +563,7 @@ export class DropzoneEngine {
     /**
      * Remove every file — `removeFiles(<all ids>, opts)`. Same gate semantics.
      */
-    clear(opts?: { confirm?: boolean }): Promise<void> {
+    clear(opts?: { shouldConfirm?: boolean }): Promise<void> {
         return this.removeFiles(this.files.map(f => f.id), opts);
     }
 
@@ -635,7 +635,7 @@ export class DropzoneEngine {
     /** The built-in behaviour of each action (`add-more` has none in a headless store). */
     protected runBuiltInAction(action: DropzoneAction | 'custom', id: string | undefined): void | Promise<void> {
         switch (action) {
-            case 'remove': return id !== undefined ? this.removeFile(id, { confirm: true }) : undefined;
+            case 'remove': return id !== undefined ? this.removeFile(id, { shouldConfirm: true }) : undefined;
             case 'cancel': return id !== undefined ? this.cancelFile(id) : undefined; // asks beforeFilesCancelCallback
             case 'pause': if (id !== undefined) this.pauseFile(id); return;
             case 'resume': return id !== undefined ? this.resumeFile(id) : undefined;
@@ -644,7 +644,7 @@ export class DropzoneEngine {
             case 'resume-all': return this.resumeAll();
             case 'cancel-all': return this.cancelAll();
             case 'retry-all': this.retryAll(); return;
-            case 'clear': return this.clear({ confirm: true });
+            case 'clear': return this.clear({ shouldConfirm: true });
             default: return;
         }
     }
@@ -1449,7 +1449,7 @@ export class DropzoneEngine {
                     rejectedFiles.push({
                         file,
                         validation: {
-                            valid: false,
+                            isValid: false,
                             error: this.label('errors.rejected'),
                             code: 'rejected'
                         }
@@ -1500,7 +1500,7 @@ export class DropzoneEngine {
                 rejectedFiles.push({
                     file,
                     validation: {
-                        valid: false,
+                        isValid: false,
                         error: this.label('errors.maxFileCount', { ctx: { count: maxCount } satisfies CountLimitLabelContext }),
                         code: 'count'
                     }
@@ -1509,7 +1509,7 @@ export class DropzoneEngine {
             }
 
             const validation = validateFilePure(file, this.config, this.getFiles(), this.contextBase, this.label);
-            if (!validation.valid) {
+            if (!validation.isValid) {
                 rejectedFiles.push({ file, validation });
                 continue;
             }
@@ -1520,7 +1520,7 @@ export class DropzoneEngine {
                     rejectedFiles.push({
                         file,
                         validation: {
-                            valid: false,
+                            isValid: false,
                             error: this.label('errors.duplicate', { ctx: fileLabelContext(file) }),
                             code: 'duplicate'
                         }
@@ -1536,7 +1536,7 @@ export class DropzoneEngine {
                 rejectedFiles.push({
                     file,
                     validation: {
-                        valid: false,
+                        isValid: false,
                         error: this.label('errors.maxTotalSize', { ctx: { size: formatFileSize(maxTotal, this.config.locale), bytes: maxTotal } satisfies SizeLimitLabelContext }),
                         code: 'size'
                     }
@@ -1566,7 +1566,7 @@ export class DropzoneEngine {
             for (const file of extra) {
                 rejectedFiles.push({
                     file: file.file,
-                    validation: { valid: false, error: this.label('errors.maxFileCount', { ctx: { count: 1 } satisfies CountLimitLabelContext }), code: 'count' }
+                    validation: { isValid: false, error: this.label('errors.maxFileCount', { ctx: { count: 1 } satisfies CountLimitLabelContext }), code: 'count' }
                 });
             }
             acceptedFiles = [first];

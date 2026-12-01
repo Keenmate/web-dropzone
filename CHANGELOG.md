@@ -14,6 +14,19 @@ No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
 
+### Changed — BREAKING (renames, no aliases) — option / result / part / attribute names per the naming rules (2026-12-01)
+- `removeFile` / `removeFiles` / `clear` (element, `el.controller`, `DropzoneEngine`): option `{ confirm }` →
+  `{ shouldConfirm }` (boolean options carry `is` / `should`).
+- `ValidationResult.valid` → `isValid`: the `validateCallback` return shape and the `file-reject` detail
+  `validation: { isValid, error, code }`.
+- `<web-dropzone-progress>` root CSS part `root` → `container` (rulebook D-NC-27).
+- `<web-dropzone-picker>` attribute `inside` → `files-inside` (property `isFilesInside` unchanged; D-NC-15).
+
+### Fixed — the indicator drawer ✕ follows the store's icons (2026-12-01)
+- The drawer's close button was drawn with the indicator as icon host, which has no `icons` / `renderIconCallback`;
+  it now draws with the bound store's (`store.icons.close`, `window.components.icons['web-dropzone.close']`) and
+  repaints when they change.
+
 ### Fixed — a `<label>` reaches the selector; the validity bubble has an anchor again (2026-11-30)
 - A `<label for>` / wrapping `<label>` click focuses the selector and opens the file picker, like a native
   `<input type="file">`. On a card, the hidden file input takes the focus. The label text (or the host's `aria-label`)

@@ -95,7 +95,7 @@ Attributes (plus the shared inputs above):
                        controls stay focusable (aria-disabled="true", not
                        disabled) and never open the file dialog. A read-only
                        store makes it read-only too. Calls from code still work.
-  inside="true"        (isFilesInside) files-inside layout: renders a <slot>
+  files-inside         (isFilesInside) files-inside layout: renders a <slot>
                        inside the card; put a <web-dropzone-list nested="true">
                        as its child
   highlight-on-page-drag  (shouldHighlightOnPageDrag) drop-active while files are
@@ -121,7 +121,7 @@ Attributes (plus the shared inputs; labels e.g. {"messages.noData":"Nothing yet"
   grid-layout      uniform (default) | natural
   grid-status      badge (default) | overlay
   nested="true"    (isNested) files-inside class family (child of a picker
-                   with inside="true")
+                   with files-inside)
 
 Reads from the store config: item-controls, max-visible-file-count,
 sink-completed, show-thumbnails, allow-uploaded-file-removal, labels,
@@ -152,7 +152,7 @@ percent + bulk buttons:
   Retry all    any file failed (error or cancelled)
 Auto-hides when there is no activity (data-empty="true").
 Host attribute data-status = uploading | paused | error | complete.
-Shadow part: ::part(root) (the strip). Bar: role="progressbar" with aria-valuenow.
+Shadow part: ::part(container) (the strip). Bar: role="progressbar" with aria-valuenow.
 
 Caveat: the Pause/Resume/Cancel all buttons check only the STORE-level
 uploadFileCallback; with Mode B (handlers set only on pickers) they are not shown.

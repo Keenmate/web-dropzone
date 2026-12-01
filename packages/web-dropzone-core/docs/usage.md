@@ -42,7 +42,7 @@ them. Which element hooks / settings the engine takes is tabled in the README's
 | Method | What |
 |---|---|
 | `addFiles(files, opts?)` | Validate and add a `FileList` / `File[]` (`beforeFilesAddCallback` applies); refused files fire `file-reject` |
-| `removeFile(id, opts?)` / `removeFiles(ids, opts?)` / `clear(opts?)` | Remove (a running upload is cancelled first); `{ confirm: true }` asks `beforeFilesRemoveCallback` |
+| `removeFile(id, opts?)` / `removeFiles(ids, opts?)` / `clear(opts?)` | Remove (a running upload is cancelled first); `{ shouldConfirm: true }` asks `beforeFilesRemoveCallback` |
 | `getFiles()` / `getFileById(id)` / `getOptions()` / `getOverallProgress()` | Reads (`getFiles()` returns a copy) |
 | `hasActiveUploads` (getter) | `true` while any file is pending / uploading / paused / cancelling |
 | `uploadAll()` / `uploadFile(id)` | Drain the queue / upload one file now (with `uploadFileCallback`) |
@@ -77,7 +77,7 @@ Standalone, the engine dispatches on `hostElement` — bubbling, **not composed*
 | `file-add` / `file-remove` | `{ file }` — one per file |
 | `change` | `{ files }` — the selection changed |
 | `files-change` | `{ changedIds, files }` — coalesced, at most once per animation frame (the one to render from) |
-| `file-reject` | `{ rejectedFiles: [{ file, validation: { valid, error, code } }] }` |
+| `file-reject` | `{ rejectedFiles: [{ file, validation: { isValid, error, code } }] }` |
 | `file-progress` | `{ id, progress, status, file }` |
 | `file-status-change` | `{ id, oldStatus, newStatus, file }` |
 | `file-update` | `{ file }` — another field changed (preview generated, upload result merged) |

@@ -29,9 +29,9 @@ class DropzoneElement extends BlissElement<DropzoneEventMap, DropzoneController>
   //   onFileProgress, onFileStatusChange, onFileUpdate, onOverlayEnter,
   //   onOverlayLeave, onReady   -> ((detail) => void) | null
   addFiles(files: FileList | File[]): Promise<void>
-  removeFile(id: string, opts?: { confirm?: boolean }): Promise<void>
-  removeFiles(ids: readonly string[], opts?: { confirm?: boolean }): Promise<void>
-  clear(opts?: { confirm?: boolean }): Promise<void>
+  removeFile(id: string, opts?: { shouldConfirm?: boolean }): Promise<void>
+  removeFiles(ids: readonly string[], opts?: { shouldConfirm?: boolean }): Promise<void>
+  clear(opts?: { shouldConfirm?: boolean }): Promise<void>
   getFileById(id: string): FileState | null
   readonly hasActiveUploads: boolean          // pending / uploading / paused / cancelling
   updateFileProgress(id: string, progress: number): void
@@ -78,9 +78,9 @@ interface DropzoneController {
   readonly isReady: boolean;
   readonly hasActiveUploads: boolean;         // pending / uploading / paused / cancelling
   addFiles(files: FileList | File[], opts?: AddFilesOptions): Promise<void>;
-  removeFile(id: string, opts?: { confirm?: boolean }): Promise<void>;
-  removeFiles(ids: readonly string[], opts?: { confirm?: boolean }): Promise<void>;
-  clear(opts?: { confirm?: boolean }): Promise<void>;
+  removeFile(id: string, opts?: { shouldConfirm?: boolean }): Promise<void>;
+  removeFiles(ids: readonly string[], opts?: { shouldConfirm?: boolean }): Promise<void>;
+  clear(opts?: { shouldConfirm?: boolean }): Promise<void>;
   getFiles(): FileState[];                    // a copy
   getFileById(id: string): FileState | null;
   getOptions(): Readonly<DropzoneEngineOptions>;
@@ -121,7 +121,7 @@ type ProgressMode = 'optimistic' | 'pessimistic';
 type CancelTimeoutBehavior = 'error' | 'remove';
 type FileCancelResult = 'cancelled' | 'timeout-error' | 'timeout-remove';
 
-interface ValidationResult { valid: boolean; error?: string;
+interface ValidationResult { isValid: boolean; error?: string;
   code?: 'size' | 'type' | 'count' | 'duplicate' | 'custom' | 'rejected'; }
 interface RejectedFile { file: File; validation: ValidationResult; }
 type DedupeMode = 'name' | 'name-size' | 'none';

@@ -50,7 +50,7 @@ import {
     fileStatusLabel
 } from '@keenmate/web-dropzone-core';
 import { renderDzIcon, ICON_NAME_ATTR } from './row-templates';
-import { adoptStyles, ICON_CSS, animateOut, createMicrotaskScheduler, createSheetHeader, keepScrollAcrossMove, renderLoader, renderSlot, SHEET_CHROME_CSS, startModalSession, startPanelSession, toEnum, toFunction, type InputDef, type ModalSession, type PanelSession, type PanelDismissReason } from '@keenmate/web-components-core';
+import { adoptStyles, ICON_CSS, animateOut, renderIcon, createMicrotaskScheduler, createSheetHeader, keepScrollAcrossMove, renderLoader, renderSlot, SHEET_CHROME_CSS, startModalSession, startPanelSession, toEnum, toFunction, type InputDef, type ModalSession, type PanelSession, type PanelDismissReason } from '@keenmate/web-components-core';
 import { isPhoneSheet } from './phone-sheet';
 import { createPopover, type PopoverHandle } from '@keenmate/web-components-core/positioning';
 import { renderSurfaceSlot, buildStatusSurfaceArgs } from './status-surface';
@@ -138,6 +138,8 @@ export class DropzoneIndicatorElement extends SatelliteElement {
      */
     private drawerEl: HTMLElement | null = null;
     private drawerCloseBtn: HTMLButtonElement | null = null;
+    /** Last ✕ markup written by `refreshDrawerCloseIcon()` (skip unchanged rewrites). */
+    private drawerCloseIconHtml = '';
     private drawerOpen = false;
     /**
      * Core `createPopover()` handle of the INLINE drop-down drawer (`position="inline"`
@@ -367,7 +369,7 @@ export class DropzoneIndicatorElement extends SatelliteElement {
                 this.setDrawerOpen(false);
                 this.chipEl.focus({ preventScroll: true });
             },
-            host: this, // the ✕ is the icon `close` (core renderIcon: `el.icons.close` / page icons)
+            host: this, // the ✕ is the icon `close` — repainted with the STORE's icons in `refreshDrawerCloseIcon()`
         });
         header.classList.add('dz__indicator-drawer-header');
         title?.classList.add('dz__indicator-drawer-title');
@@ -383,6 +385,8 @@ export class DropzoneIndicatorElement extends SatelliteElement {
         body.className = 'dz__indicator-drawer-body';
         this.drawerEl.replaceChildren(header, body);
         this.drawerCloseBtn = close;
+        this.drawerCloseIconHtml = '';
+        this.refreshDrawerCloseIcon();
         // Try to mount immediately — no-op if storeEl isn't resolved yet
         // (populateDrawer runs during connectedCallback, before
         // whenStoreReady fires). The whenStoreReady callback re-invokes us.
@@ -490,9 +494,31 @@ export class DropzoneIndicatorElement extends SatelliteElement {
         };
         setAttr(this.chipEl, 'aria-label', this.label('ariaLabels.indicatorStatus'));
         setAttr(this.drawerCloseBtn, 'aria-label', this.label('ariaLabels.close'));
+        this.refreshDrawerCloseIcon();
         const title = this.drawerEl?.querySelector('.dz__indicator-drawer-title');
         const titleText = this.label('headers.indicator');
         if (title && title.textContent !== titleText) title.textContent = titleText;
+    }
+
+    /**
+     * The drawer ✕ is the icon `close`, drawn with the BOUND STORE's options (its `icons` map,
+     * `renderIconCallback`, tag for `window.components.icons['web-dropzone.close']`) like every
+     * other satellite icon — the indicator has no icon rows of its own. Rewritten only on change.
+     */
+    private refreshDrawerCloseIcon(): void {
+        const btn = this.drawerCloseBtn;
+        if (!btn || !this.storeEl) return;
+        const cfg = this.store?.getOptions();
+        const html = renderIcon('close', {
+            host: cfg?.hostElement ?? this.storeEl,
+            prefix: 'km-sheet',
+            ...(cfg?.renderIconCallback != null ? { renderIconCallback: cfg.renderIconCallback } : {}),
+            ...(cfg?.icons !== undefined ? { icons: cfg.icons } : {}),
+        });
+        if (html === this.drawerCloseIconHtml) return;
+        this.drawerCloseIconHtml = html;
+        btn.innerHTML = html;
+        btn.firstElementChild?.setAttribute('aria-hidden', 'true');
     }
 
     private refreshFileInfoSlot(args: StatusSurfaceArgs): void {

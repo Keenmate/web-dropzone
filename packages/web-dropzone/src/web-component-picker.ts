@@ -56,7 +56,7 @@ const INPUTS: readonly InputDef[] = [
     { configKey: 'icon', attribute: 'icon', converter: toText({ isNullable: true }), shouldReflect: true, on: 'update', description: 'Prompt icon — markup (starts with `<`, inserted raw — NOT sanitized), a built-in icon name (`check`, `close`, … masked from `--base-icon-<name>`), a name `renderIconCallback` maps, an icon-font class list (`fa-solid fa-upload` → `<i class="dz__icon …">`), or text (an emoji). Unset = the bound store\'s `icon`, else the `prompt` icon (the store `icons` map / the page-wide `window.components.icons` may replace it).' },
     { configKey: 'isDisabled', attribute: 'disabled', converter: toBool('presence'), shouldReflect: true, on: 'update', type: 'boolean', description: 'Disable this picker (like a native control: no clicks / drops, not focusable, greyed). A disabled store disables it too.' },
     { configKey: 'isReadonly', attribute: 'readonly', converter: toBool('presence'), shouldReflect: true, on: 'update', type: 'boolean', description: 'Read-only (like a native control): this picker adds no files, but stays visible and focusable. A read-only store makes it read-only too.' },
-    { configKey: 'isFilesInside', attribute: 'inside', converter: toBool('default-false'), on: 'update', type: 'boolean', description: 'Files-inside layout: the card slots its light-DOM children (a `<web-dropzone-list nested>`) below the prompt. Set by the store when it mounts the picker itself.' },
+    { configKey: 'isFilesInside', attribute: 'files-inside', converter: toBool('default-false'), on: 'update', type: 'boolean', description: 'Files-inside layout: the card slots its light-DOM children (a `<web-dropzone-list nested>`) below the prompt. Set by the store when it mounts the picker itself.' },
     { configKey: 'shouldHighlightOnPageDrag', attribute: 'highlight-on-page-drag', converter: toBool('tristate'), on: 'update', type: 'boolean | null', description: 'Mark the picker drop-active while files are dragged anywhere over the page (`drop-active` attribute + `:state(drop-active)`). Unset = the bound store\'s `highlight-on-page-drag`.' },
     { configKey: 'uploadFileCallback', converter: toFunction(), on: 'none', type: 'FileUploadHandler | null', description: 'Mode B: upload handler stamped onto every file this picker adds (wins over the store\'s `uploadFileCallback` for those files).' },
     { configKey: 'uploadMetadata', converter: toValue(), on: 'none', type: 'Record<string, unknown> | null', description: 'Mode B: metadata stamped onto every file this picker adds (`ctx.uploadMetadata` in the upload handler).' },
@@ -280,7 +280,7 @@ export class DropzonePickerElement extends SatelliteElement {
             const browseBtn = cardSize === 'big'
                 ? `<button type="button" class="dz__card-action">${escapeHtml(label)}</button>`
                 : '';
-            // `inside="true"` enables the files-inside layout — the file
+            // `files-inside` enables the files-inside layout — the file
             // list satellite slots into the card via the `<slot>` below,
             // and `dz__dropzone--has-files` flips on so the picker's
             // existing CSS (margin between prompt and list) kicks in.

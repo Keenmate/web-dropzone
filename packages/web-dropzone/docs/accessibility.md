@@ -86,7 +86,7 @@ so assistive technology announces the field as required (plus `:state(required)`
   | A file removed by the user (row ✕, Clear all) | `ariaLabels.announceRemoved` "{ctx.name} removed" |
 
   Upload progress is not announced (the progress bar has its own `aria-valuenow`); a programmatic
-  `removeFile()` / `clear()` (without `{ confirm: true }`) and a single-file replace are not either.
+  `removeFile()` / `clear()` (without `{ shouldConfirm: true }`) and a single-file replace are not either.
   Numbers go in raw: core formats them for the locale, and a page-wide `translateCallback` gets the
   number. Set a label to `''` to silence that announcement.
 

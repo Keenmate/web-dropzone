@@ -80,7 +80,7 @@ Every spec runs in three Playwright projects — chromium, firefox and webkit
 | `beforeFilesAddCallback` async gate (accept)                | ✓      | `gates.spec.ts`      | `gates.html`       |
 | `beforeFilesAddCallback` async gate (cancel, code='cancelled') | ✓   | `gates.spec.ts`      | `gates.html`       |
 | `beforeFilesAddCallback` receives ctx `{ files, existingFiles }` | ✓      | `gates.spec.ts`      | `gates.html`       |
-| `beforeFilesRemoveCallback` accepts removal via `{ confirm: true }` | ✓ | `gates.spec.ts`     | `gates.html`       |
+| `beforeFilesRemoveCallback` accepts removal via `{ shouldConfirm: true }` | ✓ | `gates.spec.ts`     | `gates.html`       |
 | `beforeFilesRemoveCallback` rejects removal — file stays     | ✓      | `gates.spec.ts`      | `gates.html`       |
 | Programmatic `removeFile()` skips the gate by default          | ✓      | `gates.spec.ts`      | `gates.html`       |
 
@@ -176,7 +176,7 @@ Every spec runs in three Playwright projects — chromium, firefox and webkit
 | Multiple pickers contribute to one store (Mode A: shared)     | ✓      | `architecture.spec.ts` | `architecture.html` |
 | Multiple independent stores on one page                       | ✓      | `architecture.spec.ts` | `architecture.html` |
 | Picker `labels.prompt` / `labels.hint` / `buttons.selectFiles` / `selector-appearance` / `disabled` (per picker) | ✓ | `satellites-extra.spec.ts` | `satellites-extra.html` |
-| Picker `inside="true"` + nested list (files-inside layout)    | ✓      | `satellites-extra.spec.ts` | `satellites-extra.html` |
+| Picker `files-inside` + nested list (files-inside layout)    | ✓      | `satellites-extra.spec.ts` | `satellites-extra.html` |
 | List own `messages.noData`, `list-appearance` (+ live change)     | ✓      | `satellites-extra.spec.ts` | `satellites-extra.html` |
 | Indicator `position` / `drawer` (auto toggles, off = status chip) / `headers.indicator` | ✓ | `satellites-extra.spec.ts` | `satellites-extra.html` |
 | Indicator drawer in the overlay tree: `aria-expanded`, focus in / back, Escape, outside click, topmost first | ✓ | `satellites-extra.spec.ts` | `satellites-extra.html` |

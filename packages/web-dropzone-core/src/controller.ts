@@ -23,12 +23,12 @@ export interface DropzoneController {
     // ---- add / remove -------------------------------------------------------
     /** Add files programmatically (validation + `beforeFilesAddCallback` apply). */
     addFiles(files: FileList | File[], opts?: AddFilesOptions): Promise<void>;
-    /** Remove a file by id. Skips `beforeFilesRemoveCallback` unless `opts.confirm`. */
-    removeFile(id: string, opts?: { confirm?: boolean }): Promise<void>;
-    /** Remove files by id (the pair of `addFiles`); with `opts.confirm` the gate runs once for the batch. */
-    removeFiles(ids: readonly string[], opts?: { confirm?: boolean }): Promise<void>;
+    /** Remove a file by id. Skips `beforeFilesRemoveCallback` unless `opts.shouldConfirm`. */
+    removeFile(id: string, opts?: { shouldConfirm?: boolean }): Promise<void>;
+    /** Remove files by id (the pair of `addFiles`); with `opts.shouldConfirm` the gate runs once for the batch. */
+    removeFiles(ids: readonly string[], opts?: { shouldConfirm?: boolean }): Promise<void>;
     /** Remove every file (aborts uploads). Same gate semantics as `removeFile`. */
-    clear(opts?: { confirm?: boolean }): Promise<void>;
+    clear(opts?: { shouldConfirm?: boolean }): Promise<void>;
 
     // ---- reads --------------------------------------------------------------
     /** A copy of the file list (mutating it does not change the dropzone). */

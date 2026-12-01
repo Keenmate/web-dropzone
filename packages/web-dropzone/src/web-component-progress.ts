@@ -59,10 +59,10 @@ export class DropzoneProgressElement extends SatelliteElement {
 
         this.container = document.createElement('div');
         this.container.className = 'dz__overall-progress';
-        // `part="root"` so consumers can reach the strip wrapper from
+        // `part="container"` so consumers can reach the strip wrapper from
         // outside the shadow root — useful for tweaking margins / hiding
         // behavior without re-implementing the whole bar.
-        this.container.setAttribute('part', 'root');
+        this.container.setAttribute('part', 'container');
         this.shadow.appendChild(this.container);
     }
 

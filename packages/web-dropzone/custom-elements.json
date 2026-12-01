@@ -4775,7 +4775,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "attribute": "inside",
+              "attribute": "files-inside",
               "description": "Files-inside layout: the card slots its light-DOM children (a `<web-dropzone-list nested>`) below the prompt. Set by the store when it mounts the picker itself."
             },
             {
@@ -5258,7 +5258,7 @@
               "description": "Read-only (like a native control): this picker adds no files, but stays visible and focusable. A read-only store makes it read-only too."
             },
             {
-              "name": "inside",
+              "name": "files-inside",
               "fieldName": "isFilesInside",
               "type": {
                 "text": "boolean"
@@ -8481,11 +8481,11 @@
                   "name": "opts",
                   "optional": true,
                   "type": {
-                    "text": "{ confirm?: boolean }"
+                    "text": "{ shouldConfirm?: boolean }"
                   }
                 }
               ],
-              "description": "Remove a file by ID. Skips the removal gate unless `opts.confirm` is set."
+              "description": "Remove a file by ID. Skips the removal gate unless `opts.shouldConfirm` is set."
             },
             {
               "kind": "method",
@@ -8506,7 +8506,7 @@
                   "name": "opts",
                   "optional": true,
                   "type": {
-                    "text": "{ confirm?: boolean }"
+                    "text": "{ shouldConfirm?: boolean }"
                   }
                 }
               ],
@@ -8525,7 +8525,7 @@
                   "name": "opts",
                   "optional": true,
                   "type": {
-                    "text": "{ confirm?: boolean }"
+                    "text": "{ shouldConfirm?: boolean }"
                   }
                 }
               ],
@@ -9270,7 +9270,7 @@
               "type": {
                 "text": "(ctx: BeforeFilesRemoveContext) => false | void | Promise<false | void>"
               },
-              "description": "Gate before a user-initiated removal (row ✕, Clear all) or `removeFile` / `clear` with `{ confirm: true }`. `ctx`: `{ files, allFiles }`. `false` cancels; may be async."
+              "description": "Gate before a user-initiated removal (row ✕, Clear all) or `removeFile` / `clear` with `{ shouldConfirm: true }`. `ctx`: `{ files, allFiles }`. `false` cancels; may be async."
             },
             {
               "kind": "field",
@@ -10234,7 +10234,7 @@
             },
             {
               "name": "file-reject",
-              "description": "Files failed validation, or `beforeFilesAddCallback` vetoed the add (code `rejected`). `detail`: `{ rejectedFiles: [{ file, validation: { valid, error, code } }] }`. Twin: `onFileReject(detail)`."
+              "description": "Files failed validation, or `beforeFilesAddCallback` vetoed the add (code `rejected`). `detail`: `{ rejectedFiles: [{ file, validation: { isValid, error, code } }] }`. Twin: `onFileReject(detail)`."
             },
             {
               "name": "file-retry",

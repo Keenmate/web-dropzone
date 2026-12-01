@@ -352,7 +352,7 @@ export class WebDropzone extends DropzoneEngine {
      *    (Floating UI + resize + persistence) stays in-class and opens on
      *    that event via the bridge in `mountSatellites`.
      *  - `files-inside` is satellite — the picker satellite gets
-     *    `inside="true"`, includes a `<slot>` inside its card, and the
+     *    `files-inside`, includes a `<slot>` inside its card, and the
      *    list satellite is mounted as the picker's light-DOM child with
      *    `nested="true"` so it uses the `.dz__files-inside--*` class
      *    family.
@@ -411,7 +411,7 @@ export class WebDropzone extends DropzoneEngine {
                 picker.setAttribute('card-size', cardSize);
             }
             if (insideMode) {
-                picker.setAttribute('inside', 'true');
+                picker.setAttribute('files-inside', '');
             }
             picker.bindToStore?.(host, host); // the store owns it: its custom CSS applies too
             container.appendChild(picker);

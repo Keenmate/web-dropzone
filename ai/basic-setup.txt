@@ -123,9 +123,9 @@ status via updateFileProgress / setFileStatus. See upload-pipeline.txt.
 METHODS (ELEMENT)
 -----------------
 addFiles(files)                    Promise<void>
-removeFile(id, { confirm? })       Promise<void>
-removeFiles(ids, { confirm? })     Promise<void>
-clear({ confirm? })                Promise<void>
+removeFile(id, { shouldConfirm? })       Promise<void>
+removeFiles(ids, { shouldConfirm? })     Promise<void>
+clear({ shouldConfirm? })                Promise<void>
 hasActiveUploads (getter)          boolean: pending / uploading / paused / cancelling
 getFileById(id)                    FileState | null
 updateFileProgress(id, percent)    void   (app-driven uploads)

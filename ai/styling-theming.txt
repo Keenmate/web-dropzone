@@ -173,7 +173,7 @@ SHADOW PARTS & HOST ATTRIBUTES
 ------------------------------
 <web-dropzone-indicator>  ::part(chip), ::part(drawer)
                           [data-position], [data-drawer], [data-drawer-open]
-<web-dropzone-progress>   ::part(root); [data-status="uploading|paused|error|complete"],
+<web-dropzone-progress>   ::part(container); [data-status="uploading|paused|error|complete"],
                           [data-empty="true"] when idle
 <web-dropzone>            [ready] + :state(ready) after the first build (FOUC guard;
                           the four satellites get the same from core)

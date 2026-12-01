@@ -460,7 +460,7 @@ export interface FileUploadResult {
  */
 export interface ValidationResult {
     /** Whether the file passed validation */
-    valid: boolean;
+    isValid: boolean;
     /** Error message if validation failed */
     error?: string;
     /** Error code for programmatic handling */
@@ -796,7 +796,7 @@ export interface DropzoneEngineOptions {
      *  `files` is the batch about to leave (row ✕ → `[file]`; Clear all →
      *  every file). Return `false` to cancel (no state change, no events);
      *  anything else proceeds. Programmatic `removeFile(id)` / `clear()`
-     *  skip this gate unless called with `{ confirm: true }`. A throw cancels. */
+     *  skip this gate unless called with `{ shouldConfirm: true }`. A throw cancels. */
     beforeFilesRemoveCallback?:
         ((ctx: BeforeFilesRemoveContext) => false | void | Promise<false | void>) | null;
     /** Gate fired before a cancel — `beforeFilesCancelCallback({ files,

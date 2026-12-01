@@ -155,7 +155,7 @@ Properties with no attribute (objects, callbacks, read-only state). Callbacks ar
 | `hasActiveUploads` | `boolean` | `true` while any file is pending / uploading / paused / cancelling — work that leaving the page (or removing the element) would lose. Graceful exit: `await el.cancelAll(); el.destroy()`. (read-only) |
 | `validateCallback` | `(ctx: ValidateContext) => ValidationResult` | Custom per-file validation, after the built-in size / type checks. `ctx`: `{ file, existingFiles }`. Sync. |
 | `beforeFilesAddCallback` | `(ctx: BeforeFilesAddContext) => false \| File[] \| void \| Promise<false \| File[] \| void>` | Gate before a validated batch is added. `ctx`: `{ files, existingFiles }`. `false` cancels (files reported in `file-reject` with code `rejected`); a `File[]` replaces the batch (validated again); may be async. |
-| `beforeFilesRemoveCallback` | `(ctx: BeforeFilesRemoveContext) => false \| void \| Promise<false \| void>` | Gate before a user-initiated removal (row ✕, Clear all) or `removeFile` / `clear` with `{ confirm: true }`. `ctx`: `{ files, allFiles }`. `false` cancels; may be async. |
+| `beforeFilesRemoveCallback` | `(ctx: BeforeFilesRemoveContext) => false \| void \| Promise<false \| void>` | Gate before a user-initiated removal (row ✕, Clear all) or `removeFile` / `clear` with `{ shouldConfirm: true }`. `ctx`: `{ files, allFiles }`. `false` cancels; may be async. |
 | `beforeFilesCancelCallback` | `(ctx: BeforeFilesCancelContext) => false \| void \| Promise<false \| void>` | Gate before a cancel: `cancelFile(id)` / the row Cancel button (`files: [file]`) and `cancelAll()` / "Cancel all" (once, every file). `ctx`: `{ files, allFiles }`. `false` vetoes; may be async. Internal cancels (removing a running file, element removal) skip it. |
 | `beforeActionCallback` | `(detail: DropzoneActionEventDetail) => false \| void \| Promise<false \| void>` | Runs before any dropzone button activates — row ✕ / Cancel / Pause / Resume / Retry, the progress strip's bulk buttons, the popover's Clear all / Add more; on a bound satellite's buttons too (core `/actions`). `false` cancels the item `onClick`, the built-in and the `action` event; another return value is ignored. May be async. The built-in still asks its own gate (`beforeFilesRemoveCallback`, `beforeFilesCancelCallback`). |
 | `uploadFileCallback` | `(ctx: FileUploadContext) => Promise<void \| FileUploadResult>` | Component-driven upload handler; added files run through the worker pool. `ctx`: `{ file, signal, setProgress, startBytes, startPercent, metadata, setMetadata, uploadMetadata }`. |
@@ -259,7 +259,7 @@ Every event bubbles and is **not composed**, fires on `<web-dropzone>`, and has 
 | `file-remove` | `onFileRemove` | `{ file }` | A file left the list — **local** (row ✕, `removeFile(s)`, Clear all, a single-file replace, a mode flip); one per file |
 | `change` | `onChange` | `{ files }` | The selection changed (add / remove / clear) |
 | `files-change` | `onFilesChange` | `{ changedIds, files }` | Coalesced queue tick, at most once per animation frame |
-| `file-reject` | `onFileReject` | `{ rejectedFiles: [{ file, validation: { valid, error, code } }] }` | Files failed validation, or `beforeFilesAddCallback` vetoed the add (`code: 'rejected'`) |
+| `file-reject` | `onFileReject` | `{ rejectedFiles: [{ file, validation: { isValid, error, code } }] }` | Files failed validation, or `beforeFilesAddCallback` vetoed the add (`code: 'rejected'`) |
 | `file-progress` | `onFileProgress` | `{ id, progress, status, file }` | A file's progress changed |
 | `file-status-change` | `onFileStatusChange` | `{ id, oldStatus, newStatus, file }` | A file's status transitioned |
 | `file-update` | `onFileUpdate` | `{ file }` | Another field changed (preview generated, upload result merged) |
@@ -318,7 +318,7 @@ Every callback takes **one** `ctx` object that also carries `controller` / `elem
 |----------|-------|---------|
 | `validateCallback` | `{ file, existingFiles }` | `ValidationResult` (sync) |
 | `beforeFilesAddCallback` | `{ files, existingFiles }` | `false` vetoes (→ `file-reject`, code `rejected`); a `File[]` replaces the batch (validated again) |
-| `beforeFilesRemoveCallback` | `{ files, allFiles }` | `false` vetoes (row ✕, Clear all, `removeFile(s)` / `clear` with `{ confirm: true }`) |
+| `beforeFilesRemoveCallback` | `{ files, allFiles }` | `false` vetoes (row ✕, Clear all, `removeFile(s)` / `clear` with `{ shouldConfirm: true }`) |
 | `beforeFilesCancelCallback` | `{ files, allFiles }` | `false` vetoes (`cancelFile`, row ⊘; `cancelAll` / Cancel all ask once) |
 | `beforeActionCallback` | the `action` event detail (`{ action, item, source, file?, files, … }`) | `false` cancels the button (no `onClick`, no built-in, no `action` event); runs before the per-purpose gates above |
 | `uploadFileCallback` | `{ file, signal, setProgress, startBytes, startPercent, metadata, setMetadata, uploadMetadata }` | `Promise<void \| { metadata, downloadUrl, previewUrl, name }>` |
@@ -524,7 +524,7 @@ The same methods (plus `getFiles()`, `getOptions()`, `getOverallProgress()`, `is
 | Method | Description |
 |--------|-------------|
 | `addFiles(files: FileList \| File[])` | Add files programmatically |
-| `removeFile(id, opts?)` / `removeFiles(ids, opts?)` | Remove files (a running upload is cancelled first); `{ confirm: true }` asks `beforeFilesRemoveCallback` (once per batch) |
+| `removeFile(id, opts?)` / `removeFiles(ids, opts?)` | Remove files (a running upload is cancelled first); `{ shouldConfirm: true }` asks `beforeFilesRemoveCallback` (once per batch) |
 | `clear(opts?)` | Remove all files |
 | `cancelFile(id)` / `cancelAll()` | Cancel uploads (see [Cancelling uploads](#cancelling-uploads)); resolve when finished |
 | `pauseFile(id)` / `resumeFile(id)` / `pauseAll()` / `resumeAll()` | Pause / resume (progress kept) |
@@ -945,7 +945,7 @@ The shared inputs, plus:
 | `icon` | `icon` | raw HTML | the store's | Prompt icon — see the [XSS notice](#html-injection-xss-notice) |
 | `disabled` | `isDisabled` | boolean (presence) | `false` | Disable this picker like a native control: no clicks / drops, not focusable. Presence semantics — `disabled="false"` **is** disabled. A disabled store disables it too |
 | `readonly` | `isReadonly` | boolean (presence) | `false` | Read-only: adds no files, but the control stays focusable (`aria-disabled="true"`) and never opens the file dialog. A read-only store makes it read-only too |
-| `inside` | `isFilesInside` | boolean | `false` | Files-inside layout: the card slots its children — put a `<web-dropzone-list nested>` inside |
+| `files-inside` | `isFilesInside` | boolean | `false` | Files-inside layout: the card slots its children — put a `<web-dropzone-list nested>` inside |
 | `highlight-on-page-drag` | `shouldHighlightOnPageDrag` | `true` / `false` (tristate) | the store's | Drop-active while files are dragged over the page (`drop-active` + `:state(drop-active)`, `picker.isDropActive`) |
 | — | `uploadFileCallback` | `FileUploadHandler \| null` |  | Mode B: upload handler stamped onto every file this picker adds (wins over the store's for those files) |
 | — | `uploadMetadata` | `Record<string, unknown> \| null` |  | Mode B: metadata stamped onto every file this picker adds (`ctx.uploadMetadata`) |
@@ -982,7 +982,7 @@ Only the shared inputs. An aggregate bar + counts ("3 of 5 · 1.2 MB / 4.0 MB ·
 percent + bulk buttons: **Pause all** / **Resume all** / **Cancel all** (when the store has an
 `uploadFileCallback` and something is uploading / paused / queued) and **Retry all** (any file failed).
 Hides itself when there is no activity (`data-empty="true"`); host attribute `data-status` =
-`uploading` / `paused` / `error` / `complete`; shadow part `::part(root)`.
+`uploading` / `paused` / `error` / `complete`; shadow part `::part(container)`.
 
 ### `<web-dropzone-indicator>`
 

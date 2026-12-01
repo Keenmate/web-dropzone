@@ -19,7 +19,7 @@ What a renderer built on the store should cover — the contract the official `<
 - **Announcements.** The store announces by itself through core `announce()` (the page's one polite
   live region): files added (one message per drop / pick), rejections (`{ctx.name}` + the localised
   `validation.error`), a finished upload batch, a user removal (`removeFile` / `clear` with
-  `{ confirm: true }`) — the `ariaLabels.announce*` labels; `''` silences one. Still render rejected files
+  `{ shouldConfirm: true }`) — the `ariaLabels.announce*` labels; `''` silences one. Still render rejected files
   (`file-reject`) visibly.
 - **Disabled vs read-only.** If your control can be disabled, follow native semantics: disabled = not
   focusable and nothing submitted; read-only = focusable, no changes (`aria-disabled="true"`).

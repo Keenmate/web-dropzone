@@ -54,6 +54,8 @@ test.describe('<web-dropzone-progress>', () => {
         // locate its top-level structural class.
         const surface = page.locator('#prog').locator('.dz__overall-progress');
         await expect(surface).toBeVisible();
+        // The strip wrapper is the root CSS part `container` (D-NC-27).
+        await expect(surface).toHaveAttribute('part', 'container');
     });
 });
 
@@ -83,7 +85,7 @@ test.describe('<web-dropzone-picker> attributes', () => {
         await expect(dz(page, 'pick-btn').locator('.dz__button')).toBeEnabled();
     });
 
-    test('inside="true" + a nested list: the card switches to the files-inside layout and shows the rows', async ({ page }) => {
+    test('files-inside + a nested list: the card switches to the files-inside layout and shows the rows', async ({ page }) => {
         await expect(dz(page, 'pick-inside').locator('.dz__dropzone--card')).toHaveClass(/dz__dropzone--files-inside/);
         await addNamed(page, 'sat', ['in.txt']);
         await expect(dz(page, 'list-nested').locator('.dz__files-inside')).toHaveCount(1);
@@ -209,6 +211,16 @@ test.describe('<web-dropzone-indicator> drawer — core overlay tree', () => {
         await expect(ind.locator('.dz__indicator-drawer-title')).toHaveClass(/\bkm-sheet-title\b/);
         await expect(closeBtn(page)).toHaveClass(/\bkm-sheet-close\b/);
         await expect.poll(async () => (await closeBtn(page).boundingBox())?.height).toBe(44);
+    });
+
+    test("the drawer ✕ draws with the STORE's icons (its `icons` map), live", async ({ page }) => {
+        await dz(page, 'sat').evaluate((el: any) => { el.icons = { close: '<b class="store-close">S</b>' }; });
+        await chip(page).click();
+        await isOpen(page, true);
+        await expect(closeBtn(page).locator('.store-close')).toHaveCount(1);
+        await expect(closeBtn(page).locator('.store-close')).toHaveAttribute('aria-hidden', 'true');
+        await dz(page, 'sat').evaluate((el: any) => { el.icons = { close: '<b class="store-close-2">T</b>' }; });
+        await expect(closeBtn(page).locator('.store-close-2')).toHaveCount(1);
     });
 
     test('Escape closes it and focus returns to the chip', async ({ page }) => {

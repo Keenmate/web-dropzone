@@ -89,7 +89,7 @@ export function isFileTypeAccepted(file: File, accept: string): boolean {
 /**
  * Per-file validation gate. Stateless — count and total-size caps are
  * stateful and stay in `processFiles` where the running totals live.
- * Returns `{ valid: true }` on accept, `{ valid: false, error, code }` on
+ * Returns `{ isValid: true }` on accept, `{ isValid: false, error, code }` on
  * reject. A custom `validateCallback` runs last and can override accept
  * but can't override reject (the standard checks short-circuit first).
  * `contextBase` (the engine's context prototype) supplies the ctx's
@@ -108,7 +108,7 @@ export function validateFile(
     const text: LabelFn = label ?? ((key, params) => resolveLabel(config.labels, key, params));
     if (config.maxFileSize && config.maxFileSize > 0 && file.size > config.maxFileSize) {
         return {
-            valid: false,
+            isValid: false,
             error: text('errors.maxFileSize', { ctx: { size: formatFileSize(config.maxFileSize, config.locale), bytes: config.maxFileSize } satisfies SizeLimitLabelContext }),
             code: 'size'
         };
@@ -116,7 +116,7 @@ export function validateFile(
 
     if (config.minFileSize && config.minFileSize > 0 && file.size < config.minFileSize) {
         return {
-            valid: false,
+            isValid: false,
             error: text('errors.minFileSize', { ctx: { size: formatFileSize(config.minFileSize, config.locale), bytes: config.minFileSize } satisfies SizeLimitLabelContext }),
             code: 'size'
         };
@@ -124,7 +124,7 @@ export function validateFile(
 
     if (config.accept && !isFileTypeAccepted(file, config.accept)) {
         return {
-            valid: false,
+            isValid: false,
             error: text('errors.fileType'),
             code: 'type'
         };
@@ -135,12 +135,12 @@ export function validateFile(
         // (the engine's context prototype) so they stay non-enumerable.
         const ctx = Object.assign(Object.create(contextBase ?? Object.prototype) as object, { file, existingFiles }) as ValidateContext;
         const customResult = config.validateCallback(ctx);
-        if (!customResult.valid) {
+        if (!customResult.isValid) {
             return { ...customResult, code: customResult.code || 'custom' };
         }
     }
 
-    return { valid: true };
+    return { isValid: true };
 }
 
 /**

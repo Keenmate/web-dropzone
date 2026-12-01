@@ -193,7 +193,7 @@ window.components['web-dropzone-picker'].customStyles = `.dz__dropzone-text { fo
 |---|---|---|
 | `<web-dropzone-indicator>` | `chip` | The status chip (strip the pill: `::part(chip) { border: 0; background: none; padding: 0 }`) |
 | `<web-dropzone-indicator>` | `drawer` | The slide-out drawer |
-| `<web-dropzone-progress>` | `root` | The overall-progress strip wrapper |
+| `<web-dropzone-progress>` | `container` | The overall-progress strip wrapper |
 
 Inside the shadow root every class is flat BEM under the `dz__` prefix (`.dz__dropzone`,
 `.dz__dropzone--card`, `.dz__file-item`, `.dz__preview-item`, `.dz__popover`, `.dz__summary-line`,

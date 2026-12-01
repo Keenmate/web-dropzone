@@ -22,7 +22,7 @@ function Uploads() {
     {files.map(f => (
       <div key={f.id}>{f.name} {Math.round(f.progress)}% {f.status}
         <button onClick={() => ref.current.cancelFile(f.id)}>Cancel</button>
-        <button onClick={() => ref.current.removeFile(f.id, { confirm: true })}>Remove</button>
+        <button onClick={() => ref.current.removeFile(f.id, { shouldConfirm: true })}>Remove</button>
       </div>))}
   </>);
 }

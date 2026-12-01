@@ -132,7 +132,7 @@
             };
             cb.validateCallback = (ctx) => {
                 check('validate', ctx, cb);
-                return ctx.file.name.startsWith('bad') ? { valid: false, error: 'bad name' } : { valid: true };
+                return ctx.file.name.startsWith('bad') ? { isValid: false, error: 'bad name' } : { isValid: true };
             };
             cb.getFileIconCallback = (ctx) => {
                 if (!window.fixture.iconChecked) { window.fixture.iconChecked = true; check('getFileIcon', ctx, cb); }

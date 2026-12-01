@@ -13,7 +13,7 @@ import { test, expect, dz, addNamed, loadFixture } from './fixtures';
  *
  *   - `beforeFilesRemoveCallback({ files, allFiles })` → false | void
  *     Runs on user-initiated removes (or programmatic removeFile
- *     with `{ confirm: true }`). Resolving false aborts — no
+ *     with `{ shouldConfirm: true }`). Resolving false aborts — no
  *     `file-remove` event, no state change.
  */
 
@@ -51,11 +51,11 @@ test.describe('beforeFilesAddCallback', () => {
 });
 
 test.describe('beforeFilesRemoveCallback', () => {
-    test('resolve(true) — file leaves the store via removeFile({ confirm: true })', async ({ page }) => {
+    test('resolve(true) — file leaves the store via removeFile({ shouldConfirm: true })', async ({ page }) => {
         await addNamed(page, 'rm-accept', ['gone.txt']);
         await dz(page, 'rm-accept').evaluate((el: any) => {
             const id = el.files[0].id;
-            return el.removeFile(id, { confirm: true });
+            return el.removeFile(id, { shouldConfirm: true });
         });
         const count = await dz(page, 'rm-accept').evaluate((el: any) => el.files.length);
         expect(count).toBe(0);
@@ -65,7 +65,7 @@ test.describe('beforeFilesRemoveCallback', () => {
         await addNamed(page, 'rm-reject', ['sticky.txt']);
         await dz(page, 'rm-reject').evaluate((el: any) => {
             const id = el.files[0].id;
-            return el.removeFile(id, { confirm: true });
+            return el.removeFile(id, { shouldConfirm: true });
         });
         const count = await dz(page, 'rm-reject').evaluate((el: any) => el.files.length);
         expect(count).toBe(1);
@@ -75,7 +75,7 @@ test.describe('beforeFilesRemoveCallback', () => {
         await addNamed(page, 'rm-reject', ['bypass.txt']);
         await dz(page, 'rm-reject').evaluate((el: any) => {
             const id = el.files[0].id;
-            // No { confirm: true } — gate is skipped, removal proceeds even though
+            // No { shouldConfirm: true } — gate is skipped, removal proceeds even though
             // beforeFilesRemoveCallback returns false.
             return el.removeFile(id);
         });
