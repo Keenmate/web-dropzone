@@ -22,14 +22,11 @@ async function deepFocus(page: Page): Promise<string | null> {
 
 /** Click `label` and report whether a file chooser opened. */
 async function clickLabel(page: Page, selector: string): Promise<boolean> {
-    let hasChooser = false;
-    const onChooser = (): void => { hasChooser = true; };
-    page.on('filechooser', onChooser);
+    // A chooser opens synchronously from the click's activation; none within a second = none.
+    const chooser = page.waitForEvent('filechooser', { timeout: 1000 }).then(() => true, () => false);
     // The label's own text (top-left corner) — never the control inside a wrapping label.
     await page.locator(selector).click({ position: { x: 3, y: 3 } });
-    await page.waitForTimeout(300);
-    page.off('filechooser', onChooser);
-    return hasChooser;
+    return chooser;
 }
 
 test.beforeEach(async ({ page }) => {
