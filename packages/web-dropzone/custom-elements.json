@@ -577,6 +577,14 @@
         },
         {
           "kind": "js",
+          "name": "DropzoneCallbackContext",
+          "declaration": {
+            "name": "DropzoneCallbackContext",
+            "package": "@keenmate/web-dropzone-core"
+          }
+        },
+        {
+          "kind": "js",
           "name": "DropzoneRenderContext",
           "declaration": {
             "name": "DropzoneRenderContext",
