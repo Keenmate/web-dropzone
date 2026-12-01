@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-rc03] - 2026-11-22
 
+### Internal — core `^1.0.0-rc29` (2026-12-01)
+- `@keenmate/web-components-core` → `^1.0.0-rc29`, the release with the label support used by the "labels" fix below. No other change.
+
 No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.
