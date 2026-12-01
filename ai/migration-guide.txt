@@ -266,6 +266,68 @@ Requires @keenmate/web-components-core ^1.0.0-rc20.
   window.components[tag].customStyles / .getCustomStylesCallback (page layer)
   on every tag - see styling-theming.txt.
 
+STEP 13: LATER rc03 CHANGES (core rc26 .. rc29, naming rules)
+--------------------------------------------------------------
+Mirrors the upgrade checklist of release-notes/1.0.0-rc03.md.
+- el.setAttributes({...}) -> el.setProperties({...}) (core rc26 rename, same
+  behaviour: camelCase keys, one flush, returns the rejections). No alias.
+- Naming rules (no aliases; the old names are silently ignored):
+  | Old                                          | New                               |
+  |----------------------------------------------|-----------------------------------|
+  | removeFile(id, { confirm: true }) /          | { shouldConfirm: true }           |
+  |   removeFiles(ids, { confirm }) / clear({ confirm }) (element, controller, engine) |
+  | validateCallback returns { valid, ... };     | { isValid, error?, code? };       |
+  |   file-reject detail validation.valid        |   validation.isValid              |
+  | web-dropzone-progress::part(root)            | ::part(container)                 |
+  | <web-dropzone-picker inside="true">          | <web-dropzone-picker files-inside> |
+- Label templates read the text's context: {count} -> {ctx.count}, {name} ->
+  {ctx.name}, {size} -> {ctx.size}, {status} -> {ctx.statusName} (also {left},
+  {completed}, {total}, {uploadedSize}, {totalSize}, {reason}, {done},
+  {failed} -> {ctx.<same>}). The ...One keys are gone (one key per count); a
+  translateCallback reads params.ctx.count, not params.count.
+- Icons by name: an icon value that is a plain word (icon="upload") is no
+  longer inserted as HTML - use markup, a core built-in name or a
+  renderIconCallback. A renderIconCallback (element or page-wide) is also
+  asked for the dropzone's own names (statusPending, fileText, rowRetry,
+  close, ...) - return null for a name that isn't yours. New `icons` input +
+  window.components.icons['web-dropzone.<name>']. The phone sheets' close
+  button is the icon `close`.
+- getFileIcon(file) returns the category's icon NAME (fileText) when no
+  override applies, not markup - draw it with core renderIcon().
+- renderFileItemCallback returning null / undefined draws the built-in row;
+  return false for "no row" (core renderSlot).
+- min-file-count no longer makes an EMPTY dropzone invalid: add `required`
+  where min-file-count="1" meant "required"; the min rule reports
+  validity.rangeUnderflow (was valueMissing).
+- Persisted state: localStorage key dz-state:<key> ->
+  km-state:web-dropzone:<key>; saved popover sizes are not carried over.
+- CSS: --dz-status-spin-duration -> --dz-loader-duration, dz-status-spin ->
+  dz-loader-spin, .dz__indicator__spinner -> .dz__indicator-loader; page CSS
+  aimed at .dz__overlay moves to --dz-overlay-* or custom-styles (the overlay
+  is a core layer with its own shadow root); src/css/rtl.css is gone (logical
+  properties follow the inherited direction); a page that slowed hovers with
+  --dz-transition-fast sets --dz-transition-normal.
+- Engine / custom renderer (@keenmate/web-dropzone-core): a custom
+  DropzoneEngineHost implements dispatchEngineEvent(name, detail) (was
+  notify); engine subclass hooks emit*Event -> dispatch*Event,
+  applyReorderToRenderer() -> reconcileRowOrder(); satellite subclass
+  emitStoreEvent() -> dispatchStoreEvent().
+- Only if you ran an unreleased rc03 build: the page-drag state `armed` is
+  `drop-active` (attribute, :state(drop-active), el.isArmed ->
+  el.isDropActive, --dz-dropzone-bg-armed -> --dz-dropzone-bg-drop-active).
+- Additive, no migration:
+  * validateCallback, beforeFilesAdd/Remove/CancelCallback and
+    uploadFileCallback get ctx.labels (text() / html(), e.g. a translated
+    validation error; type DropzoneCallbackContext); every render*Callback,
+    getFileIconCallback and renderLoadingCallback ctx carries labels,
+    isReadonly, isDisabled.
+  * <web-dropzone-indicator position="inline">'s drop-down is a non-modal
+    core panel session (startPanelSession), like the edge drawer: Escape /
+    outside click / Back close it; another component's dropdown opening no
+    longer closes it by itself.
+  * Focus marks draw with --dz-focus-color (+ --dz-focus-outline /
+    --dz-focus-outline-offset), readable with any primary.
+
 QUICK SEARCH-AND-REPLACE LIST
 -----------------------------
 'file-added'->'file-add'   'file-removed'->'file-remove'
@@ -276,6 +338,9 @@ QUICK SEARCH-AND-REPLACE LIST
 beforeFilesAddedCallback->beforeFilesAddCallback
 beforeFilesRemovedCallback->beforeFilesRemoveCallback
 customStylesCallback->getCustomStylesCallback   reorder-completed->sink-completed
+setAttributes(->setProperties(   { confirm:->{ shouldConfirm:   .valid->.isValid
+::part(root)->::part(container) (progress)   picker inside->files-inside
+{count}->{ctx.count}  {name}->{ctx.name}  {size}->{ctx.size}  {status}->{ctx.statusName}
 data-action="remove"->data-dz-action="remove"
 .dz__<block>__<element> -> .dz__<block>-<element>   .dz-loader -> .dz__loader
 Then convert every callback to the single-ctx form by hand.

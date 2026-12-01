@@ -10,6 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Internal — core `^1.0.0-rc29` (2026-12-01)
 - `@keenmate/web-components-core` → `^1.0.0-rc29`, the release with the label support used by the "labels" fix below. No other change.
 
+### Internal — tooling, dependencies and the package contents (2026-11-29 – 2026-11-30)
+- `@keenmate/web-components-devkit` `^1.0.0-rc18` (published e2e kit: waits, spec-side recorders, reserved fixture keys),
+  then `^1.0.0-rc19` (tool versions checked by `doctor`, rulebook C-TE-15; `kmwc sync` updates the CLAUDE.md block).
+- Test and build tools on the devkit's settled ranges: vitest `^5.1`, happy-dom `^21.0.4`, `@playwright/test` `^1.65`,
+  vite `^7.3.8` (the packages were on vite 5), `engines.node` `"^22.22.2 || >=24.15"`. The library CSS keeps its name
+  `dist/style.css` (`cssFileName: 'style'`; Vite 6+ would name it after the package).
+- Both packages take `@keenmate/web-components-core` from npm (`^1.0.0-rc28`, then `^1.0.0-rc29` above) — the
+  development `file:` link to the core checkout is gone.
+- `@keenmate/web-dropzone` ships only the current version's release notes (`release-notes/1.0.0-rc03.md`), not the
+  whole folder (rulebook D-RN-2 / C-RN-8); earlier notes stay in the repository.
+
 No stable 1.0.0 is published, so the break ships as the next release
 candidate — but `^1.0.0-rc02` consumers will pull it: the event,
 callback and store-access API below is breaking.

@@ -142,7 +142,7 @@ shadow root (`custom-styles` / `getCustomStylesCallback`, page-wide per tag) is 
 | `defer` | `shouldDefer` | `boolean` | `false` | Hold the first build (core, SPEC §6.3): while set when the element first connects, nothing is built and every input, callback and listener assigned meanwhile accumulates; `release()` (or removing the attribute) then builds once. Latched after the first build. |
 | `theme-source` | `themeSource` | `string` |  | Where this element reads its theme from instead of the page (core, SPEC §12.10): a CSS selector (nearest matching ancestor, else the first match), `'closest'` (the nearest ancestor carrying a theme signal), or (property only) an `Element`. Unset = the page. |
 | `motion` | `motion` | `'auto' \| 'none' \| 'snappy' \| 'smooth'` | `'auto'` | Motion level (core, SPEC §12.16): `auto` (default — inherit: the nearest `data-motion` ancestor (a section), else the page level `window.components.motion` / `<html data-motion>`; closest wins), `none` (no transitions, instant scrolling), `snappy` (short) or `smooth` (longer). Sets the shared `--base-duration-*` / `--base-scroll-behavior` tokens on the element through `data-motion`; the OS reduced-motion setting always wins. |
-| `responsive` | `responsive` | `ResponsiveMap \| null` |  | Instance responsive rules (core, SPEC §6.7): partial configs on two axes — `device` (keyed by device class `mobile` / `tablet` / `desktop`; a mouse device is `desktop` at any width) and `breakpoint` (keyed by the window-width bucket); the breakpoint entry applies first, the device entry over it (device wins). An object or a JSON attribute, e.g. `{"device":{"tablet":{"presentation":"modal"}},"breakpoint":{"mobile":{…}}}`. Beats page rules (`window.components.responsive*`) and values set on the element; never reflects. An entry of `null` ignores the page rules while it matches. |
+| `responsive` | `responsive` | `ResponsiveMap \| null` |  | Instance responsive rules (core, SPEC §6.7): partial configs on three axes — `breakpoint` (keyed by the window-width bucket), `container` (keyed by the element's OWN width: `narrow` / `medium` / `wide`, or a px key `'<N'` / `'>=N'`) and `device` (keyed by device class `mobile` / `tablet` / `desktop`; a mouse device is `desktop` at any width); applied in that order, a later axis wins on the same key. An object or a JSON attribute, e.g. `{"device":{"tablet":{"selectorAppearance":"button"}},"container":{"narrow":{…}}}`. See [Responsive rules](#responsive-rules). Beats page rules (`window.components.responsive*`) and values set on the element; never reflects. An entry of `null` ignores the page rules while it matches. |
 
 ## JS-only properties
 
@@ -175,7 +175,7 @@ Properties with no attribute (objects, callbacks, read-only state). Callbacks ar
 | `getCustomStylesCallback` | `(ctx: CustomStylesContext) => string \| null \| undefined` | Returns extra CSS for the shadow root (raw CSS — NOT sanitized); wins over `customStyles`. Re-run on every build and when `customStyles` / this callback change. `ctx`: context only (`controller`, `element`). |
 | `loadStateCallback` | `LoadStateCallback<DropzoneState>` | Persisted UI state source (core SPEC §12.17): `(ctx) => DropzoneState \| null \| Promise<…>`, `ctx`: `{ key }` + context. Set both callbacks; either one alone switches `localStorage` off. Read when the popover first opens. |
 | `saveStateCallback` | `SaveStateCallback<DropzoneState>` | Persisted UI state sink (core SPEC §12.17): `ctx`: `{ key, state }` + context, `state` = the WHOLE `DropzoneState` (`{ popoverWidth?, popoverHeight? }`). Set both callbacks; either one alone switches `localStorage` off. Called after the user resizes the popover. |
-| `responsiveCallback` | `ResponsiveCallback \| null` | Instance computed responsive rule (core, SPEC §6.7): `(ctx) => partial config \| null \| undefined`, ctx `{ env, deviceClass, breakpoint, element, component, config }` (`config` = base). Runs after `responsive` (wins key by key); re-runs on environment flips, throttled viewport-width changes, rule and config changes. `null` ignores every page rule. |
+| `responsiveCallback` | `ResponsiveCallback \| null` | Instance computed responsive rule (core, SPEC §6.7): `(ctx) => partial config \| null \| undefined`, ctx `{ env, deviceClass, breakpoint, container, width, element, component, config }` (`config` = base; `container` / `width` = the element's own size bucket and px width). Runs after `responsive` (wins key by key); re-runs on environment flips, throttled viewport-width changes, rule and config changes. `null` ignores every page rule. |
 | `isReady` | `boolean` | The first build is live (core, SPEC §6.3) — the `ready` event has fired. (read-only) |
 | `isDestroyed` | `boolean` | `destroy()` ran. (read-only) |
 | `form` | `HTMLFormElement \| null` | The owning form (form-associated components). (read-only) |
@@ -731,16 +731,27 @@ inserted escaped (no label is rendered as HTML), so placeholder values like `{ct
 Tune any input per device class or window width without app-side viewport code — the shared
 mechanism of `@keenmate/web-components-core`
 ([SPEC §6.7](https://github.com/keenmate/web-components-core/blob/prod/docs/SPEC.md)). A **map** has
-two axes, each keyed `mobile` / `tablet` / `desktop`:
+three axes:
 
-- **`device`** — what the device *is* (touch capability first, then the short side): a phone is
-  `mobile`, a touch tablet `tablet`; a mouse / trackpad machine is `desktop` at any width.
-- **`breakpoint`** — the window width (the 768 / 1024 px lines): a narrowed desktop window is
-  `mobile` below 768 px.
+- **`breakpoint`** — the window width, keyed `mobile` / `tablet` / `desktop` (the 768 / 1024 px lines,
+  page-adjustable through `window.components.breakpoints`): a narrowed desktop window is `mobile` below 768 px.
+- **`container`** — the element's OWN width, keyed `narrow` (< 480 px) / `medium` (< 768 px) / `wide`. The
+  same dropzone can be wide in the main content and narrow in a sidebar; it switches live when its box
+  crosses a line (the window doesn't have to change). The lines are the CSS variables
+  `--base-container-narrow` / `--base-container-medium`, read at the element, so they inherit (set them on
+  `:root`, a sidebar, or one element). A line of your own, without moving the shared ones: a key `'<N'`
+  applies while the element is narrower than N px, `'>=N'` from N px up. Every matching key applies — the
+  named bucket first, then the `<` keys from the largest N to the smallest, then the `>=` keys from the
+  smallest to the largest (the tightest wins).
+- **`device`** — what the device *is* (touch capability first, then the short side), keyed `mobile` /
+  `tablet` / `desktop`: a phone is `mobile`, a touch tablet `tablet`; a mouse / trackpad machine is
+  `desktop` at any width.
 
-The breakpoint entry applies first, then the device entry over it (device wins on the same key).
-Own widths or combinations (device AND width, orientation, …) go in a **callback** (`ctx` → partial
-config). Both at three levels:
+Within one map the breakpoint entry applies first, then container, then device — a later axis wins on
+the same key. Any other top-level key warns once and is ignored. Combinations (device AND width,
+orientation, …) go in a **callback** (`ctx` → partial config; `ctx.container` / `ctx.width` carry the
+element's own size). Use `container` for structural changes (the display mode, how many files show);
+restyling stays in CSS `@container`. Both at three levels:
 
 ```js
 // page-wide, every Keenmate component (unknown keys are skipped silently)
@@ -749,6 +760,7 @@ window.components.responsive = { device: { mobile: { /* … */ } } };
 window.components['web-dropzone'].responsive = {
     device:     { mobile: { displayMode: 'compact', maxVisibleFileCount: 3 } },
     breakpoint: { mobile: { maxVisibleFileCount: 5 } },
+    container:  { narrow: { displayMode: 'compact' }, '<320': { maxVisibleFileCount: 2 } },
 };
 window.components['web-dropzone'].responsiveCallback = ({ deviceClass, env }) =>
     deviceClass === 'tablet' && env.orientation === 'portrait' ? { displayMode: 'list' } : undefined;
@@ -760,7 +772,7 @@ el.responsiveCallback = (ctx) => ({ /* … */ });
 Precedence, later wins key by key: page map → page callback → per-tag map → per-tag callback →
 **attributes / properties set on the instance** → instance map → instance callback. So
 `<web-dropzone display-mode="list">` keeps `list` whatever the page rules say. Rules re-run when the
-device class / breakpoint / orientation changes (callbacks also on every width change); overrides never reflect to attributes, and a key a
+device class / breakpoint / container bucket / orientation changes (callbacks also on every width change); overrides never reflect to attributes, and a key a
 rule stops returning goes back to its base value. Per-tag rules may be set before the script loads
 (`window.components = { 'web-dropzone': { responsive: … } }` is adopted). Types:
 `DropzoneResponsiveMap`, `DropzoneResponsiveCallback`.

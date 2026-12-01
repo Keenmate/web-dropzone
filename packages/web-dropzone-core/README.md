@@ -32,7 +32,7 @@ Upgrade guide: the [1.0.0-rc03 release notes](https://github.com/KeenMate/web-dr
 - **`DropzoneController` — one interaction model (BREAKING)** — the public surface is the `DropzoneController` facade (`engine.controller`, also `el.controller` on `<web-dropzone>`; was `DropzoneStoreAPI`), built once and delegating to the current engine so a captured controller survives rebuilds. Every callback takes one `ctx`, and every ctx / event detail carries `controller` and `element` non-enumerable. Events are present tense, dispatched on the host element, bubbling and not composed (`file-add`, `file-reject`, `file-upload`, `file-status-change` with `oldStatus` / `newStatus`); the detail types follow (`FileAddEventDetail`, …, `DropzoneEventMap`). `getFile(id)` is `getFileById(id)`, returning `null` when missing.
 - **Uploads — one cancel rule** — `cancelFile(id)` returns a promise: a running handler gets its `AbortSignal` and up to `cancelTimeout` ms (default 2000) to settle while the file is `cancelling`; it settles in time → `cancelled`, otherwise `cancelTimeoutBehavior` (`error`, retryable, or `remove`). Late results are ignored and the concurrency slot is freed either way. `cancelAll()`, `beforeFilesCancelCallback` and the `file-cancel` event (`{ file, result, uploadedBytes, metadata }`) complete it; `removeFiles(ids)` pairs `addFiles`, `hasActiveUploads` is `true` while any file is pending, uploading, paused or cancelling, and `activateAction(request)` runs the built-in buttons through core `/actions`.
 - **Labels and locale — the renderer's strings** — `DEFAULT_LABELS`, `resolveLabel()` and `createLabelFn()` give a custom renderer the element's per-key-merged strings (flat `<elementType>.<name>` keys, the page-wide `window.components.locale` dictionary, `translateCallback`), replacing the removed `STATUS_LABELS` / `ACTION_LABELS`. A dynamic text passes its context — `label(key, { ctx })`, the exported `*LabelContext` types; templates read `{ctx.count}`, `{ctx.name}`, and `ctx.count` is the number the noun agrees with, for `translateCallback` plurals (BREAKING: no `{count}` aliases, no `…One` keys, `countLabel()` removed). `DropzoneEngineOptions.locale` formats sizes and `{ctx.count}` through core `formatNumber`; `formatFileSize(bytes, locale?)` and the new `formatPercent()` take it directly.
-- **Exports and dependencies** — removed: `createDropzoneSpinner()` (use the CSS loader `.dz__loader`), `dispatchComposedEvent`, `ValueFormat`, `DropzoneMode` (now `DropzoneRenderMode`) and the engine's own storage code (it takes a core state store; `saveStateCallback` / `loadStateCallback` take one `ctx`). `escapeHtml` is core's and escapes quotes. New: `UI_ICONS`, `CANCEL_ICON`, `FileIconOverrides`, `resetLogging`. Built on `@keenmate/web-components-core` 1.0.0-rc25.
+- **Exports and dependencies** — removed: `createDropzoneSpinner()` (use the CSS loader `.dz__loader`), `dispatchComposedEvent`, `ValueFormat`, `DropzoneMode` (now `DropzoneRenderMode`) and the engine's own storage code (it takes a core state store; `saveStateCallback` / `loadStateCallback` take one `ctx`). `escapeHtml` is core's and escapes quotes. New: `UI_ICONS`, `CANCEL_ICON`, `FileIconOverrides`, `resetLogging`. Built on `@keenmate/web-components-core` — its only runtime dependency (the version range is the one in `package.json`).
 
 ## What's New in v1.0.0-rc02
 
@@ -124,8 +124,14 @@ defaults live once, in `DEFAULT_CONFIG` (the element's input rows read them):
 
 ## Browser support
 
-Modern evergreen browsers (Chrome / Edge, Firefox, Safari) — ES2020 modules, `AbortController`,
-`requestAnimationFrame`. No polyfills are shipped.
+The floor of `@keenmate/web-components-core` (and of the rendered `@keenmate/web-dropzone`):
+
+- Chrome / Edge 123+
+- Firefox 128+
+- Safari 18+
+
+The engine itself ships no CSS and needs only ES2020 modules, `AbortController` and
+`requestAnimationFrame`; the floor comes from core. No polyfills are shipped.
 
 ## About
 
