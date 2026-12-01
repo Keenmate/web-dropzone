@@ -32,7 +32,7 @@ describe('<web-dropzone> interaction model', () => {
 
     it('fires ready with the context on connect (core: on the next microtask); the twin gets the same detail first', async () => {
         el = document.createElement('web-dropzone');
-        const spy = listen(el, 'ready', { withTwins: true });
+        const spy = listen(el, 'ready', { shouldRecordOnHandlers: true });
         const mounted = mount(el); // appends synchronously; ready is a microtask later
         expect(spy.log).toEqual([]);
         await mounted;
@@ -48,7 +48,7 @@ describe('<web-dropzone> interaction model', () => {
 
     it('routes add / change through the twins with typed details', async () => {
         el = await mount('web-dropzone');
-        const spy = listen(el, ['file-add', 'change'], { withTwins: true });
+        const spy = listen(el, ['file-add', 'change'], { shouldRecordOnHandlers: true });
         await el.controller.addFiles([new File(['x'], 'a.txt')]);
         const names = spy.log.filter((e) => e.kind === 'twin').map(({ name, detail: d }: any) =>
             name === 'file-add' ? `add:${d.file.name}` : `change:${d.files.length}:${d.controller === el.controller}`);
