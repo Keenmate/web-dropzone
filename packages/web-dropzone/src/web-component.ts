@@ -382,6 +382,11 @@ export class DropzoneElement extends BlissElement<DropzoneEventMap, DropzoneCont
             // handler reading the form sees the new selection.
             if (name === 'change') this.#reconcileFormValue();
             this.emit(name, detail as never);
+            // A managed picker re-renders its selector on `change` (a listener
+            // of the emit above), so the validity anchor stamped before it is
+            // detached now — re-stamp the flags with the fresh one, or a
+            // blocked submit has nothing to focus / point the bubble at.
+            if (name === 'change') this.#reconcileValidity(this.#dropzone?.getFiles().length ?? 0);
         }
     };
 
@@ -809,20 +814,24 @@ export class DropzoneElement extends BlissElement<DropzoneEventMap, DropzoneCont
     }
 
     /**
-     * The validation bubble points at the visible selector: the button
-     * (button / minimal / native appearance), the compact summary line, else
-     * the drop card. Headless (nothing rendered) → the host. Bulk mode renders
-     * through the managed satellites (`<web-dropzone-picker managed>`, …), each
-     * with its own shadow root — searched in order after the container itself
-     * (structural mode renders straight into it). Picked by priority, not
-     * document order: the `.dz__dropzone` wrapper comes before its button.
+     * The validation bubble points at the selector's focusable control: the
+     * button (button / minimal / native appearance), the compact summary line,
+     * else the drop card's file input — the card's keyboard control (its tab
+     * stop, named by the prompt text; the card's `:focus-within` ring). Never
+     * the card `<div>`: the browser can't focus it, so a blocked submit would
+     * log "not focusable" and show no bubble. Headless (nothing rendered) →
+     * the host. Bulk mode renders through the managed satellites
+     * (`<web-dropzone-picker managed>`, …), each with its own shadow root —
+     * searched in order after the container itself (structural mode renders
+     * straight into it). Picked by priority, not document order: the file
+     * input comes before the button in every appearance.
      */
     protected override getValidityAnchor(): HTMLElement | undefined {
         const roots: ParentNode[] = [this.#container];
         for (const satellite of this.#container.querySelectorAll('[managed]')) {
             if (satellite.shadowRoot) roots.push(satellite.shadowRoot);
         }
-        for (const selector of ['.dz__button, .dz__minimal, .dz__native-button', '.dz__summary-line', '.dz__dropzone']) {
+        for (const selector of ['.dz__button, .dz__minimal, .dz__native-button', '.dz__summary-line', '.dz__dropzone--card > .dz__dropzone-input']) {
             for (const root of roots) {
                 const found = root.querySelector<HTMLElement>(selector);
                 if (found) return found;

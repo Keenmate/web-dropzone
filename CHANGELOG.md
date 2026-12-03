@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-rc03] - 2026-11-22
 
+### Internal — core `^1.0.0` (npm) and devkit `^1.0.0-rc21` (2026-12-03)
+- `@keenmate/web-components-core` → `^1.0.0`, the first stable core, tested through a local link during the final audit.
+  devkit `^1.0.0-rc21`: e2e tests that provoke an error now name it (`expectConsoleErrors` / `expectPageErrors`)
+  instead of tolerating it; `kmwc sync` refreshed the generated Makefile and the CLAUDE.md devkit block.
+
 ### Internal — core `^1.0.0-rc29` (2026-12-01)
 - `@keenmate/web-components-core` → `^1.0.0-rc29`, the release with the label support used by the "labels" fix below. No other change.
 
@@ -45,6 +50,14 @@ callback and store-access API below is breaking.
   `drawer-mode="modal"`), Escape / an outside click / the phone Back gesture close it, focus moves to Close and returns
   to the chip. Opening another component's dropdown no longer closes it by itself (panels form their own overlay group);
   the click that opens one still does.
+
+### Fixed — a blocked submit focuses the card and shows the validity bubble (2026-12-03)
+- With the card appearance (`display-mode="detailed"`), a submit blocked by `required` / `min-file-count` /
+  `max-file-count` logged `An invalid form control with name='…' is not focusable.` in Chromium, focused nothing and
+  showed no bubble. The validity anchor was the card `<div>`, which can't take focus; it is now the card's file input
+  (its keyboard control and tab stop). Also, after adding or removing a file the managed picker re-rendered its
+  selector after validity was set, so the anchor was a detached node. Validity is now set again after `change`. The
+  button / minimal / native appearances anchor on their button as before.
 
 ### Fixed — a window blur no longer hides the drag overlay mid-drag (2026-12-01)
 - The `overlay-target` drag overlay listened to the window's `blur` on top of core's page-drag watcher, so a blur during
