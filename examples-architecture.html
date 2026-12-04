@@ -48,7 +48,7 @@
             background: var(--kmwc-console-bg);
             color: var(--kmwc-console-text-color);
             border-radius: 8px;
-            font-family: 'SF Mono', 'Monaco', Consolas, monospace;
+            font-family: var(--kmwc-mono-font-family);
             font-size: 0.85rem;
             line-height: 1.5;
             overflow-x: auto;
@@ -159,7 +159,7 @@
             --dz-border-color: #334155;
             --dz-surface-color: #1e293b;
             --dz-text-color: #e2e8f0;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-family: var(--kmwc-mono-font-family);
             letter-spacing: 0.02em;
         }
 
@@ -660,7 +660,7 @@ spinner.renderBodyCallback = ({ aggregate }) =&gt; {
                     </div>
                     <div>
                         <strong style="display:block;margin-bottom:0.4rem">Hand-rolled list (no satellite)</strong>
-                        <ul id="byo-list" style="list-style:none;padding:0;margin:0;font-family:ui-monospace,monospace;font-size:0.85rem"></ul>
+                        <ul id="byo-list" style="list-style:none;padding:0;margin:0;font-family:var(--kmwc-mono-font-family);font-size:0.85rem"></ul>
                     </div>
                 </div>
                 <script type="module" data-kmwc-show>
