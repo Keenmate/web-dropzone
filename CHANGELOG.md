@@ -7,12 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-rc03] - 2026-11-22
 
+### Removed — BREAKING (WIP, 2026-12-07)
+- **BREAKING: `@keenmate/web-dropzone-core` no longer exports `isLabelsValue`** → use core `isLabels` from
+  `@keenmate/web-components-core/locale`. It also refuses non-plain objects (class instances, `Object.create(proto)`)
+  and accepts `undefined` values (= key not set). No alias.
+
 ### Internal — core `^1.1.0` value lists + `isLabels` (WIP, 2026-12-07)
 - `@keenmate/web-components-core` → `^1.1.0`. `popover-placement` takes core's `PLACEMENTS` list (`/positioning`, same
   values and default) instead of a local copy; the `labels` rows (`<web-dropzone>` + satellites) validate with core
-  `isLabels` (`/locale`) — a plain object whose values are strings (or `undefined` = key not set). `@keenmate/web-dropzone-core`
-  no longer exports `isLabelsValue` (use core `isLabels`). Needs core `^1.1.1` (`isLabels` accepting `undefined`, CEM
-  reading core value lists) — that bump lands when 1.1.1 is on npm.
+  `isLabels` (`/locale`) — a plain object whose values are strings (or `undefined` = key not set). Needs core `^1.1.1`
+  (`isLabels` accepting `undefined`, CEM reading core value lists) — that bump lands when 1.1.1 is on npm.
 
 ### Internal — core `^1.0.0` (npm) and devkit `^1.0.0-rc21` (2026-12-03)
 - `@keenmate/web-components-core` → `^1.0.0`, the first stable core, tested through a local link during the final audit.
