@@ -3,6 +3,7 @@
 <link rel="stylesheet" href="examples-local.css">
 
     <style>
+        /* The page's stand-in targets: a mail form, a report card, a "whole page" banner. */
         .mock-form {
             border: 2px dashed var(--kmwc-border-color-strong);
             border-radius: 12px;
@@ -21,29 +22,20 @@
             .mock-form .form-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
         }
         .mock-form label { font-weight: 500; color: var(--kmwc-text-color-2); }
-        .mock-form input[type="text"],
-        .mock-form input[type="email"],
-        .mock-form textarea {
-            padding: 0.5rem 0.75rem;
-            border: 1px solid var(--kmwc-border-color-strong);
-            border-radius: 6px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            width: 100%;
-        }
-        .mock-form textarea { min-height: 90px; resize: vertical; }
+        .mock-form textarea { min-height: 90px; resize: vertical; width: 100%; }
         .mock-card {
             background: var(--kmwc-main-bg);
             border-radius: 10px;
             padding: 1.5rem;
             border: 1px solid var(--kmwc-border-color);
-            margin-bottom: 1.25rem;
+            margin: 1rem 0 1.25rem;
         }
         .mock-card h3 {
             margin: 0 0 0.75rem 0;
             font-size: 1.05rem;
             color: var(--kmwc-text-color-1);
         }
+        .mock-card p { color: var(--kmwc-text-color-3); font-size: 0.9rem; margin: 0 0 0.75rem 0; }
         .full-page-target {
             background: linear-gradient(135deg, var(--demo-success-bg) 0%, var(--demo-success-strong-bg) 100%);
             border-radius: 12px;
@@ -57,23 +49,6 @@
             font-size: 1.15rem;
         }
         .full-page-target p { color: var(--kmwc-success-color); margin: 0; }
-        .picked-files {
-            margin-top: 1rem;
-            font-size: 0.9rem;
-            color: var(--kmwc-text-color-2);
-        }
-        .reject-toast {
-            margin-top: 0.75rem;
-            padding: 0.5rem 0.75rem;
-            border-radius: 6px;
-            background: var(--demo-danger-bg);
-            border: 1px solid var(--demo-danger-border-color);
-            color: var(--kmwc-danger-color);
-            font-size: 0.85rem;
-            line-height: 1.4;
-        }
-        .reject-toast[hidden] { display: none; }
-        .reject-toast strong { color: var(--kmwc-danger-color); }
     </style>
 
         <!-- WHAT IT IS -->
@@ -89,61 +64,73 @@
                     <li><strong>Full-page upload:</strong> point at <code>document.body</code> and the entire page becomes the drop target.</li>
                 </ul>
             </div>
+
+            <div class="note info">
+                <div class="note-title">One active demo at a time</div>
+                <p>Every demo below listens for drags on the whole page, so only the one marked <strong>Active demo</strong> takes them — the others are <code>disabled</code>. Pick the demo to try with its switch.</p>
+            </div>
         </div>
 
         <!-- COMPACT + OVERLAY ON A FORM -->
         <div class="card" data-demo="form">
             <h2>DO02 · Form-as-target (no visible selector)</h2>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="form" checked>
-                <span>Active demo</span>
-            </label>
-            <p>The dropzone itself is hidden — only the form is visible. Dragging files anywhere will cover the <strong>form below</strong> with a drop overlay.</p>
+            <p>The dropzone itself is hidden — only the form is visible. Dragging files anywhere covers the <strong>form</strong> with a drop overlay; the dropped files show in its Attachments row (a <code>&lt;web-dropzone-list&gt;</code>).</p>
 
-            <web-dropzone
-                id="overlay-compact"
-                style="display:none"
-                overlay-target="overlay-form-target"
-                overlay-icon="📨"
-                max-file-count="5"
-                accept="*/*"
-                labels='{"labels.overlay": "Drop attachments onto the form"}'>
-            </web-dropzone>
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-form" value="form" checked> Active demo</label>
+                </div>
+                <web-dropzone
+                    id="overlay-compact"
+                    style="display:none"
+                    overlay-target="overlay-form-target"
+                    overlay-icon="📨"
+                    max-file-count="5"
+                    accept="*/*"
+                    labels='{"labels.overlay": "Drop attachments onto the form"}'>
+                </web-dropzone>
 
-            <div id="overlay-form-target" class="mock-form">
-                <div class="form-row">
-                    <label>Subject</label>
-                    <input type="text" value="Project update">
+                <div id="overlay-form-target" class="mock-form">
+                    <div class="form-row">
+                        <label for="mail-subject">Subject</label>
+                        <input type="text" id="mail-subject" value="Project update">
+                    </div>
+                    <div class="form-row">
+                        <label for="mail-to">To</label>
+                        <input type="email" id="mail-to" value="team@example.com">
+                    </div>
+                    <div class="form-row">
+                        <label for="mail-message">Message</label>
+                        <textarea id="mail-message">Sharing the latest revision of the spec — feedback welcome.</textarea>
+                    </div>
+                    <div class="form-row">
+                        <label>Attachments</label>
+                        <web-dropzone-list
+                            for="overlay-compact"
+                            list-appearance="badges"
+                            labels='{"messages.noData": "No attachments yet — drop files anywhere on the page."}'>
+                        </web-dropzone-list>
+                    </div>
                 </div>
-                <div class="form-row">
-                    <label>To</label>
-                    <input type="email" value="team@example.com">
-                </div>
-                <div class="form-row">
-                    <label>Message</label>
-                    <textarea>Sharing the latest revision of the spec — feedback welcome.</textarea>
-                </div>
-                <div class="form-row">
-                    <label>Attachments</label>
-                    <web-dropzone-list
-                        for="overlay-compact"
-                        list-appearance="badges"
-                        labels='{"messages.noData": "No attachments yet — drop files anywhere on the page."}'>
-                    </web-dropzone-list>
-                </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- OVERLAY ON A SPECIFIC CARD -->
         <div class="card" data-demo="card">
             <h2>DO03 · Button selector + card as the drop target</h2>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="card">
-                <span>Active demo</span>
-            </label>
-            <p>The visible selector is a <strong>click-only button</strong> (<code>selector-appearance="button"</code>) — it doesn't look like a drop area itself, so there's no visual ambiguity. Drag-drop happens via the overlay that covers the highlighted card below.</p>
+            <p>The visible selector is a <strong>click-only button</strong> (<code>selector-appearance="button"</code>) — it doesn't look like a drop area itself, so there's no visual ambiguity. Drag-drop happens via the overlay that covers the report card. PDF / XLSX / CSV only: a refused file shows in the log below (<code>file-reject</code>).</p>
 
-            <div class="form-group" style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="overlay-card-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-card" value="card"> Active demo</label>
+                </div>
                 <web-dropzone
                     id="overlay-card"
                     selector-appearance="button"
@@ -154,58 +141,62 @@
                     overlay-icon="📊"
                     labels='{"labels.overlay": "Drop reports here"}'>
                 </web-dropzone>
-                <small class="form-text" style="margin:0;">Click to browse, or drag onto the card. PDF / XLSX / CSV only.</small>
-            </div>
 
-            <div id="reports-card" class="mock-card">
-                <h3>📊 Q4 Reports</h3>
-                <p style="color:var(--kmwc-text-color-3);font-size:0.9rem;margin:0 0 0.75rem 0;">The overlay covers this card while you're dragging.</p>
-                <web-dropzone-list
-                    for="overlay-card"
-                    list-appearance="badges"
-                    labels='{"messages.noData": "No reports yet."}'>
-                </web-dropzone-list>
-                <div class="reject-toast" id="overlay-card-reject" hidden></div>
-            </div>
+                <div id="reports-card" class="mock-card">
+                    <h3>📊 Q4 Reports</h3>
+                    <p>The overlay covers this card while you're dragging.</p>
+                    <web-dropzone-list
+                        for="overlay-card"
+                        list-appearance="badges"
+                        labels='{"messages.noData": "No reports yet."}'>
+                    </web-dropzone-list>
+                </div>
+                <div class="log-panel" id="overlay-card-log" data-empty="(no rejections yet)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
+
+                    logRejections(document.getElementById('overlay-card'), document.getElementById('overlay-card-log'));
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- FULL PAGE OVERLAY VIA JS -->
         <div class="card" data-demo="fullpage">
             <h2>DO04 · Full-page overlay (target via JS property)</h2>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="fullpage">
-                <span>Active demo</span>
-            </label>
-            <p>You can also pass an <code>HTMLElement</code> to <code>overlayTarget</code> in JavaScript — useful when the element you want as the target is dynamic or not addressable by id.</p>
+            <p>You can also pass an <code>HTMLElement</code> to <code>overlayTarget</code> in JavaScript — useful when the element you want as the target is dynamic or not addressable by id. Here it's <code>document.body</code>: the whole page is the drop target.</p>
 
-            <div class="form-group">
-                <label>Bulk uploader</label>
-                <kmwc-demo>
-                    <web-dropzone
-                        id="overlay-fullpage"
-                        display-mode="compact"
-                        overlay-icon="⚡"
-                        accept="*/*"
-                        labels='{"labels.overlay": "Drop files anywhere on the page"}'>
-                    </web-dropzone>
-                    <div class="picked-files" id="fullpage-output">(none picked yet)</div>
-                    <script type="module" data-kmwc-show>
-                        const el = document.getElementById('overlay-fullpage')
-                        // Set as a property — accepts an HTMLElement directly (an attribute takes
-                        // an id: overlay-target="my-element"). The setter stashes the element on
-                        // the host even before the underlying store is constructed.
-                        el.overlayTarget = document.body
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-fullpage" value="fullpage"> Active demo</label>
+                </div>
+                <label for="overlay-fullpage">Bulk uploader</label>
+                <web-dropzone
+                    id="overlay-fullpage"
+                    display-mode="compact"
+                    overlay-icon="⚡"
+                    accept="*/*"
+                    labels='{"labels.overlay": "Drop files anywhere on the page"}'>
+                </web-dropzone>
+                <div class="output">
+                    <div class="output-label">Picked files:</div>
+                    <pre id="fullpage-output">(none picked yet)</pre>
+                </div>
+                <script type="module" data-kmwc-show>
+                    const dropzone = document.getElementById('overlay-fullpage');
+                    // Set as a property — accepts an HTMLElement directly (an attribute takes
+                    // an id: overlay-target="my-element"). The setter stashes the element on
+                    // the host even before the underlying store is constructed.
+                    dropzone.overlayTarget = document.body;
 
-                        const out = document.getElementById('fullpage-output')
-                        el.addEventListener('change', (e) => {
-                            const files = e.target.files
-                            out.textContent = files.length
-                                ? `${files.length} file(s): ${files.map(f => f.name).join(', ')}`
-                                : '(none picked yet)'
-                        })
-                    </script>
-                </kmwc-demo>
-            </div>
+                    const output = document.getElementById('fullpage-output');
+                    dropzone.addEventListener('change', () => {
+                        const files = dropzone.files;
+                        output.textContent = files.length
+                            ? `${files.length} file(s): ${files.map((file) => file.name).join(', ')}`
+                            : '(none picked yet)';
+                    });
+                </script>
+            </kmwc-demo>
 
             <div class="full-page-target">
                 <h3>Drop anywhere on this page</h3>
@@ -216,13 +207,12 @@
         <!-- OVERLAY STYLING -->
         <div class="card" data-demo="styled">
             <h2>DO05 · Styling the overlay (<code>--dz-overlay-*</code> + <code>custom-styles</code>)</h2>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="styled">
-                <span>Active demo</span>
-            </label>
             <p>The overlay is a core layer with its own shadow root, so page CSS can't reach <code>.dz__overlay</code>. Style it two ways: the <code>--dz-overlay-*</code> variables (on <code>:root</code> or on the dropzone — read from the dropzone while the overlay is open), and <code>custom-styles</code> / the page-wide <code>window.components['web-dropzone'].customStyles</code>, which are written into the overlay's shadow root too (<code>.dz__overlay</code>, <code>.dz__overlay--hover</code>, <code>.dz__overlay-icon</code>, <code>.dz__overlay-text</code>).</p>
 
             <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-styled" value="styled"> Active demo</label>
+                </div>
                 <web-dropzone
                     id="overlay-styled"
                     selector-appearance="button"
@@ -250,61 +240,32 @@
             </table>
         </div>
 
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
-
-
     <script type="module">
         import { simulateUpload } from '/examples-shared.js';
 
-        // Wire every dropzone on the page to the shared simulator so files
-        // actually progress instead of sitting at pending after drop.
-        for (const dz of document.querySelectorAll('web-dropzone')) {
-            dz.uploadFileCallback = simulateUpload({ bucket: 'overlay', durationMs: 3000, failRate: 0.2 });
+        // The demos' "server": every dropzone on the page uploads through the shared simulator,
+        // so files progress instead of sitting at pending (a fifth fail, to show retry).
+        for (const dropzone of document.querySelectorAll('web-dropzone')) {
+            dropzone.uploadFileCallback = simulateUpload({ bucket: 'overlay', durationMs: 3000, failRate: 0.2 });
         }
 
-        // Only one demo is "live" at a time — otherwise all three dropzones
-        // race their document-level dragenter listeners and the first one to
-        // create its overlay wins (visible bug: dragging over the full-page
-        // demo would show the Q4 card overlay). The radio buttons toggle
-        // `disabled` on the inactive dropzones so they ignore drags.
+        // Only one demo is "live" at a time — otherwise all four dropzones race their
+        // document-level dragenter listeners and the first one to create its overlay wins
+        // (dragging over the full-page demo would show the Q4 card overlay). The Active demo
+        // radios disable the inactive dropzones so they ignore drags.
         const demoDropzones = {
             form: document.getElementById('overlay-compact'),
             card: document.getElementById('overlay-card'),
             fullpage: document.getElementById('overlay-fullpage'),
             styled: document.getElementById('overlay-styled'),
-        }
-        function applyActiveDemo(value) {
-            for (const [key, el] of Object.entries(demoDropzones)) {
-                if (key === value) el.removeAttribute('disabled')
-                else el.setAttribute('disabled', '')
+        };
+        const applyActiveDemo = (activeKey) => {
+            for (const [key, dropzone] of Object.entries(demoDropzones)) {
+                dropzone.toggleAttribute('disabled', key !== activeKey);
             }
+        };
+        for (const radio of document.querySelectorAll('input[name="active-demo"]')) {
+            radio.addEventListener('change', () => { if (radio.checked) applyActiveDemo(radio.value); });
         }
-        document.querySelectorAll('input[name="active-demo"]').forEach(input => {
-            input.addEventListener('change', () => {
-                if (input.checked) applyActiveDemo(input.value)
-            })
-        })
-        applyActiveDemo(document.querySelector('input[name="active-demo"]:checked')?.value ?? 'form')
-
-        // file-reject demo on the card target — show a small toast inside
-        // the card whenever the dropzone refuses a file. Auto-clears after 4s.
-        const card = document.getElementById('overlay-card')
-        const rejectToast = document.getElementById('overlay-card-reject')
-        let rejectClearTimer = null
-        card.addEventListener('file-reject', (e) => {
-            const { rejectedFiles } = e.detail
-            if (!rejectedFiles || rejectedFiles.length === 0) return
-            const lines = rejectedFiles.map(({ file, validation }) =>
-                `<strong>${file.name}</strong> — ${validation.error || 'rejected'}`
-            )
-            rejectToast.innerHTML = `Rejected:<br>${lines.join('<br>')}`
-            rejectToast.hidden = false
-            if (rejectClearTimer) clearTimeout(rejectClearTimer)
-            rejectClearTimer = setTimeout(() => {
-                rejectToast.hidden = true
-                rejectToast.innerHTML = ''
-            }, 4000)
-        })
+        applyActiveDemo(document.querySelector('input[name="active-demo"]:checked')?.value ?? 'form');
     </script>
