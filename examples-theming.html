@@ -7,64 +7,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        .rem-demo {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-        /* The rem demo cards use the shared .demo-card class. */
-
-        #rem-compact { --dz-rem: 8px; }
-        #rem-default { --dz-rem: 10px; }
-        #rem-large   { --dz-rem: 12px; }
-
-        #font-inter      { font-family: 'Inter', sans-serif; }
-        #font-fira       { font-family: 'Fira Code', var(--kmwc-mono-font-family); }
-        #font-quicksand  { font-family: 'Quicksand', sans-serif; }
-
-        .controls-card {
-            background: var(--kmwc-main-bg);
-            border-radius: 0.5rem;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 1px 3px 0 var(--kmwc-shadow-color);
-        }
-        .control-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-        }
-        .control-grid label {
-            display: flex;
-            flex-direction: column;
-            font-size: 0.875rem;
-            color: var(--kmwc-text-color-2);
-            gap: 0.25rem;
-        }
-        .control-grid input[type="color"] {
-            width: 100%;
-            height: 38px;
-            border: 1px solid var(--kmwc-border-color-strong);
-            border-radius: 6px;
-            cursor: pointer;
-            padding: 2px;
-        }
-        .control-grid input[type="number"] {
-            padding: 0.4rem 0.6rem;
-            border: 1px solid var(--kmwc-border-color-strong);
-            border-radius: 6px;
-            font-size: 0.875rem;
-        }
-        .reset-btn { background: var(--kmwc-danger-fill-color); }
-        .reset-btn:hover { background: var(--kmwc-danger-fill-color-hover); }
-
-        .demo-zone {
-            border: 1px dashed var(--kmwc-border-color-strong);
-            border-radius: 8px;
-            padding: 1.5rem;
-            margin-top: 1rem;
-        }
-
         /* ---------------------------------------------------------------------
            THEME GALLERY — six prebuilt themes (merged in from the former
            examples-themes-gallery.html). Each themed card sets a handful of
@@ -193,30 +135,25 @@
             <h2>TH02 · Global scaling with <code>--dz-rem</code></h2>
             <p>Every internal dimension is expressed as <code>calc(N * var(--dz-rem))</code>. Change <code>--dz-rem</code> once and the whole component scales — no per-variable overrides needed.</p>
 
-            <div class="rem-demo">
-                <div class="demo-card">
-                    <h4>Compact (80%)</h4>
-                    <p><code>--dz-rem: 8px</code></p>
-                    <web-dropzone id="rem-compact" display-mode="detailed" accept="*/*" max-file-count="3"></web-dropzone>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="demo-card">
+                        <h4>Compact (80%)</h4>
+                        <label for="rem-compact"><code>--dz-rem: 8px</code></label>
+                        <web-dropzone id="rem-compact" style="--dz-rem: 8px;" display-mode="detailed" accept="*/*" max-file-count="3"></web-dropzone>
+                    </div>
+                    <div class="demo-card">
+                        <h4>Default (100%)</h4>
+                        <label for="rem-default"><code>--dz-rem: 10px</code> (default)</label>
+                        <web-dropzone id="rem-default" display-mode="detailed" accept="*/*" max-file-count="3"></web-dropzone>
+                    </div>
+                    <div class="demo-card">
+                        <h4>Large (120%)</h4>
+                        <label for="rem-large"><code>--dz-rem: 12px</code></label>
+                        <web-dropzone id="rem-large" style="--dz-rem: 12px;" display-mode="detailed" accept="*/*" max-file-count="3"></web-dropzone>
+                    </div>
                 </div>
-
-                <div class="demo-card">
-                    <h4>Default (100%)</h4>
-                    <p><code>--dz-rem: 10px</code></p>
-                    <web-dropzone id="rem-default" display-mode="detailed" accept="*/*" max-file-count="3"></web-dropzone>
-                </div>
-
-                <div class="demo-card">
-                    <h4>Large (120%)</h4>
-                    <p><code>--dz-rem: 12px</code></p>
-                    <web-dropzone id="rem-large" display-mode="detailed" accept="*/*" max-file-count="3"></web-dropzone>
-                </div>
-            </div>
-
-            <div class="code-block" data-language="html">
-                <pre><code>&lt;!-- One variable scales everything --&gt;
-&lt;web-dropzone style="--dz-rem: 12px;"&gt;&lt;/web-dropzone&gt;</code></pre>
-            </div>
+            </kmwc-demo>
 
             <div class="note">
                 <div class="note-title">Pure-Admin integration</div>
@@ -239,12 +176,12 @@
                 </style>
                 <div class="grid">
                     <div class="form-group">
-                        <label>Default</label>
-                        <web-dropzone accept="*/*" display-mode="detailed" labels='{"labels.prompt": "Default size"}'></web-dropzone>
+                        <label for="default-vars">Default</label>
+                        <web-dropzone id="default-vars" accept="*/*" display-mode="detailed" labels='{"labels.prompt": "Default size"}'></web-dropzone>
                     </div>
 
                     <div class="form-group">
-                        <label>Custom padding + icon size</label>
+                        <label for="custom-vars">Custom padding + icon size</label>
                         <web-dropzone id="custom-vars" accept="*/*" display-mode="detailed" labels='{"labels.prompt": "Bigger prompt"}'></web-dropzone>
                     </div>
                 </div>
@@ -256,24 +193,24 @@
             <h2>TH04 · Custom fonts via <code>--dz-font-family</code></h2>
             <p>The shadow DOM inherits the host font. Set <code>font-family</code> directly or via <code>--dz-font-family</code>.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Inter (sans-serif)</label>
-                    <web-dropzone id="font-inter" display-mode="detailed" accept="*/*" labels='{"labels.prompt": "Drop files (Inter)"}'></web-dropzone>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="font-inter">Inter (sans-serif)</label>
+                        <web-dropzone id="font-inter" style="--dz-font-family: 'Inter', sans-serif;" display-mode="detailed" accept="*/*" labels='{"labels.prompt": "Drop files (Inter)"}'></web-dropzone>
+                    </div>
+                    <div class="form-group">
+                        <label for="font-quicksand">Quicksand (rounded sans-serif)</label>
+                        <web-dropzone id="font-quicksand" style="--dz-font-family: 'Quicksand', sans-serif;" display-mode="detailed" accept="*/*" labels='{"labels.prompt": "Drop files (Quicksand)"}'></web-dropzone>
+                    </div>
+                    <div class="form-group">
+                        <label for="font-fira">Fira Code (monospace)</label>
+                        <web-dropzone id="font-fira" style="--dz-font-family: 'Fira Code', monospace;" display-mode="detailed" accept="*/*" labels='{"labels.prompt": "Drop files (Fira Code)"}'></web-dropzone>
+                    </div>
                 </div>
+            </kmwc-demo>
 
-                <div class="form-group">
-                    <label>Quicksand (rounded sans-serif)</label>
-                    <web-dropzone id="font-quicksand" display-mode="detailed" accept="*/*" labels='{"labels.prompt": "Drop files (Quicksand)"}'></web-dropzone>
-                </div>
-
-                <div class="form-group">
-                    <label>Fira Code (monospace)</label>
-                    <web-dropzone id="font-fira" display-mode="detailed" accept="*/*" labels='{"labels.prompt": "Drop files (Fira Code)"}'></web-dropzone>
-                </div>
-            </div>
-
-            <div class="code-block" data-language="html">
+            <div class="code-block" data-language="html" data-kmwc-snippet>
                 <pre><code>&lt;!-- Either works --&gt;
 &lt;web-dropzone style="font-family: 'Inter', sans-serif;"&gt;&lt;/web-dropzone&gt;
 web-dropzone { --dz-font-family: 'Inter', sans-serif; }</code></pre>
@@ -298,113 +235,76 @@ web-dropzone { --dz-font-family: 'Inter', sans-serif; }</code></pre>
         </div>
 
         <!-- LIVE PLAYGROUND -->
-        <div class="controls-card">
-            <div class="controls-header">
-                <h2>TH06 · Live Playground</h2>
-                <button type="button" class="reset-btn" data-kmwc-css-variables-reset>Reset to defaults</button>
-            </div>
+        <div class="card">
+            <h2>TH06 · Live Playground</h2>
+            <p>Change a <code>--base-*</code> variable and every dropzone in the preview picks it up at once — they are set on the preview's wrapper, as you would on your app's shell. The CSS for what you changed is in TH07, below.</p>
 
-            <div class="control-section">
-                <h3>Accent</h3>
-                <div class="control-grid">
-                    <label>--base-primary-color
-                        <input type="color" value="#3b82f6" data-kmwc-css-variable="--base-primary-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-on-primary-text-color
-                        <input type="color" value="#ffffff" data-kmwc-css-variable="--base-on-primary-text-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__header">
+                        <h3 class="control-panel__title"><code>--base-*</code> theme</h3>
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-css-variables-reset>Reset</button>
+                        </div>
+                    </div>
+                    <div class="control-row">
+                        <fieldset class="control-group">
+                            <legend>Accent</legend>
+                            <label><code>--base-primary-color</code> <input type="color" id="th06-primary-color" value="#3b82f6" data-kmwc-css-variable="--base-primary-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-on-primary-text-color</code> <input type="color" id="th06-on-primary-text-color" value="#ffffff" data-kmwc-css-variable="--base-on-primary-text-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend>Backgrounds &amp; borders</legend>
+                            <label><code>--base-main-bg</code> <input type="color" id="th06-main-bg" value="#ffffff" data-kmwc-css-variable="--base-main-bg" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-elevated-bg</code> <input type="color" id="th06-elevated-bg" value="#f5f5f5" data-kmwc-css-variable="--base-elevated-bg" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-border-color</code> <input type="color" id="th06-border-color" value="#dfdfdf" data-kmwc-css-variable="--base-border-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend>Text</legend>
+                            <label><code>--base-text-color-1</code> <input type="color" id="th06-text-color-1" value="#334155" data-kmwc-css-variable="--base-text-color-1" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-text-color-3</code> <input type="color" id="th06-text-color-3" value="#8f96a1" data-kmwc-css-variable="--base-text-color-3" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend>Semantic</legend>
+                            <label><code>--base-success-color</code> <input type="color" id="th06-success-color" value="#10b981" data-kmwc-css-variable="--base-success-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-danger-color</code> <input type="color" id="th06-danger-color" value="#dc2626" data-kmwc-css-variable="--base-danger-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-warning-color</code> <input type="color" id="th06-warning-color" value="#f59e0b" data-kmwc-css-variable="--base-warning-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend>Typography &amp; radii (multipliers)</legend>
+                            <label><code>--base-font-size-sm</code> <input type="number" id="th06-font-size-sm" class="w-xs" step="0.1" value="1.4" data-kmwc-css-variable="--base-font-size-sm" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-font-size-base</code> <input type="number" id="th06-font-size-base" class="w-xs" step="0.1" value="1.6" data-kmwc-css-variable="--base-font-size-base" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-font-size-lg</code> <input type="number" id="th06-font-size-lg" class="w-xs" step="0.1" value="1.8" data-kmwc-css-variable="--base-font-size-lg" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                            <label><code>--base-border-radius-md</code> <input type="number" id="th06-border-radius-md" class="w-xs" step="0.1" value="0.6" data-kmwc-css-variable="--base-border-radius-md" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default></label>
+                        </fieldset>
+                    </div>
                 </div>
-            </div>
-
-            <div class="control-section">
-                <h3>Backgrounds &amp; Borders</h3>
-                <div class="control-grid">
-                    <label>--base-main-bg
-                        <input type="color" value="#ffffff" data-kmwc-css-variable="--base-main-bg" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-elevated-bg
-                        <input type="color" value="#f5f5f5" data-kmwc-css-variable="--base-elevated-bg" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-border-color
-                        <input type="color" value="#dfdfdf" data-kmwc-css-variable="--base-border-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
+                <div class="demo-area grid" id="theme-zone">
+                    <div class="form-group">
+                        <label for="theme-zone-list">list</label>
+                        <web-dropzone id="theme-zone-list" display-mode="list" accept="*/*" max-file-count="5"></web-dropzone>
+                    </div>
+                    <div class="form-group">
+                        <label for="theme-zone-detailed">detailed</label>
+                        <web-dropzone id="theme-zone-detailed" display-mode="detailed" accept="*/*" max-file-count="5"></web-dropzone>
+                    </div>
+                    <div class="form-group">
+                        <label for="theme-zone-grid">grid</label>
+                        <web-dropzone id="theme-zone-grid" display-mode="grid" accept="image/*" max-file-count="6"></web-dropzone>
+                    </div>
+                    <div class="form-group">
+                        <label for="theme-zone-compact">compact</label>
+                        <web-dropzone id="theme-zone-compact" display-mode="compact" accept="*/*" max-file-count="10"></web-dropzone>
+                    </div>
                 </div>
-            </div>
-
-            <div class="control-section">
-                <h3>Text</h3>
-                <div class="control-grid">
-                    <label>--base-text-color-1
-                        <input type="color" value="#334155" data-kmwc-css-variable="--base-text-color-1" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-text-color-3
-                        <input type="color" value="#8f96a1" data-kmwc-css-variable="--base-text-color-3" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                </div>
-            </div>
-
-            <div class="control-section">
-                <h3>Semantic</h3>
-                <div class="control-grid">
-                    <label>--base-success-color
-                        <input type="color" value="#10b981" data-kmwc-css-variable="--base-success-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-danger-color
-                        <input type="color" value="#dc2626" data-kmwc-css-variable="--base-danger-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-warning-color
-                        <input type="color" value="#f59e0b" data-kmwc-css-variable="--base-warning-color" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                </div>
-            </div>
-
-            <div class="control-section">
-                <h3>Typography &amp; radii (unitless multipliers)</h3>
-                <div class="control-grid">
-                    <label>--base-font-size-sm
-                        <input type="number" step="0.1" value="1.4" data-kmwc-css-variable="--base-font-size-sm" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-font-size-base
-                        <input type="number" step="0.1" value="1.6" data-kmwc-css-variable="--base-font-size-base" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-font-size-lg
-                        <input type="number" step="0.1" value="1.8" data-kmwc-css-variable="--base-font-size-lg" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                    <label>--base-border-radius-md
-                        <input type="number" step="0.1" value="0.6" data-kmwc-css-variable="--base-border-radius-md" data-kmwc-css-target="#theme-zone" data-kmwc-css-start-is-default>
-                    </label>
-                </div>
-            </div>
+            </kmwc-demo>
         </div>
 
-        <!-- LIVE PREVIEW -->
+        <!-- YOUR THEME AS CSS -->
         <div class="card">
-            <h2>TH07 · Live Preview</h2>
-            <p>This zone reflects the playground above — every dropzone inside picks up your edits instantly.</p>
-
-            <div class="demo-zone" id="theme-zone">
-                <div class="grid">
-                    <div class="form-group">
-                        <label>list</label>
-                        <web-dropzone display-mode="list" accept="*/*" max-file-count="5"></web-dropzone>
-                    </div>
-
-                    <div class="form-group">
-                        <label>detailed</label>
-                        <web-dropzone display-mode="detailed" accept="*/*" max-file-count="5"></web-dropzone>
-                    </div>
-
-                    <div class="form-group">
-                        <label>grid</label>
-                        <web-dropzone display-mode="grid" accept="image/*" max-file-count="6"></web-dropzone>
-                    </div>
-
-                    <div class="form-group">
-                        <label>compact</label>
-                        <web-dropzone display-mode="compact" accept="*/*" max-file-count="10"></web-dropzone>
-                    </div>
-                </div>
-            </div>
+            <h2>TH07 · Live Preview — your theme as CSS</h2>
+            <p>What the TH06 controls set, as CSS to copy into your stylesheet (on your app's shell instead of <code>#theme-zone</code>). Reset in TH06 empties it.</p>
+            <pre class="log-panel log-panel--dark" data-kmwc-css-variables-readout data-empty="(change a control in TH06)"></pre>
         </div>
 
         <!-- THEME GALLERY (merged from the former examples-themes-gallery.html) -->
@@ -522,11 +422,10 @@ web-dropzone { --dz-rem: 11px; }</code></pre>
             <p>Variables cover colors and sizes; for anything else, every element of the family takes extra CSS into its shadow root, in two layers. The <strong>page layer</strong> — <code>window.components['web-dropzone'].customStyles</code> (and one per satellite tag) — styles every instance of that tag on the page; the <strong>instance layer</strong> — the <code>custom-styles</code> attribute / <code>customStyles</code> property — comes after it, so it wins. A <code>getCustomStylesCallback</code> wins over the string in its layer. The CSS is raw, not sanitized.</p>
             <p>One shadow root each: a <code>&lt;web-dropzone&gt;</code>'s CSS reaches only its own shadow root (the layout container, the compact popover). The card and the rows below are a <code>&lt;web-dropzone-picker&gt;</code> and a <code>&lt;web-dropzone-list&gt;</code> the store mounts itself, with their own shadow roots — style them through their tags' page layer (<code>window.components['web-dropzone-picker'].customStyles</code>, <code>['web-dropzone-list']</code>, <code>['web-dropzone-progress']</code>).</p>
 
-            <div class="controls">
-                <label><input type="checkbox" id="th10-page-layer" checked> Page-wide CSS (both tags)</label>
-            </div>
-
             <kmwc-demo>
+                <div class="controls">
+                    <label title="The page layer: window.components[tag].customStyles for web-dropzone and web-dropzone-picker."><input type="checkbox" id="th10-page-layer" checked> Page-wide CSS (both tags)</label>
+                </div>
                 <web-dropzone id="th10-store" class="th10-demo" display-mode="detailed" card-size="big" accept="*/*" max-file-count="3"
                     custom-styles=".dz__container { padding: 0.75rem; border: 2px dashed var(--dz-accent-color); border-radius: 12px; }">
                 </web-dropzone>
@@ -554,10 +453,3 @@ web-dropzone { --dz-rem: 11px; }</code></pre>
                 <p>The classes inside the shadow roots are flat BEM under <code>dz__</code> (<code>.dz__dropzone--card</code>, <code>.dz__file-item-name</code>, <code>.dz__popover</code>, …). An <code>@import</code> in either layer (an icon font) is also linked once in the document head, because Chromium ignores <code>@font-face</code> inside a shadow root.</p>
             </div>
         </div>
-
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
-
-
-    <!-- The theme controls are the devkit's: data-kmwc-css-variable on #theme-zone (start-is-default); Reset: data-kmwc-css-variables-reset. -->
