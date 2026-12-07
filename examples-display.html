@@ -1,6 +1,5 @@
 <meta name="kmwc:title" content="🎛️ Display &amp; Composition">
 <meta name="kmwc:subtitle" content="Selector &amp; list appearance axes, card sizes, popover, files-inside, single vs multiple, accept patterns">
-<link rel="stylesheet" href="examples-local.css">
 
     <style>
         .placement-grid {
@@ -25,106 +24,91 @@
             margin-bottom: 0.75rem;
             font-family: var(--kmwc-mono-font-family);
         }
-        .ctrl-panel {
-            min-width: 0;  /* a fieldset is min-content wide by default — let it shrink on a phone */
-            border: 1px solid var(--kmwc-border-color);
-            border-radius: 8px;
-            padding: 0.5rem 1rem 0.85rem;
-            margin: 0 0 1rem;
-        }
-        .ctrl-panel legend {
-            font-size: 0.8rem;
-            color: var(--kmwc-text-color-2);
-            padding: 0 0.4rem;
-        }
-        .ctrl-panel label {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            margin: 0.3rem 0.9rem 0.1rem 0;
-            font-size: 0.85rem;
-            font-family: var(--kmwc-mono-font-family);
-            cursor: pointer;
-        }
-        /* Grid-tuning panel — one control per row, label + input + value */
-        .tune-row {
-            display: grid;
-            grid-template-columns: 11rem 1fr 3.5rem;
-            align-items: center;
-            gap: 0.6rem;
-            margin: 0.5rem 0;
-            font-size: 0.85rem;
-            font-family: var(--kmwc-mono-font-family);
-        }
-        .tune-row > span:first-child { color: var(--kmwc-text-color-2); }
-        .tune-row output { color: var(--kmwc-text-color-3); text-align: right; }
-        .tune-row input[type="range"] { width: 100%; }
-        .tune-row select { font-family: var(--kmwc-mono-font-family); padding: 0.15rem 0.3rem; }
-        .tune-row.is-off { opacity: 0.4; }
-        .ctrl-panel.is-off { opacity: 0.45; }
-        .tune-readout {
-            margin-top: 0.75rem;
-            padding: 0.6rem 0.8rem;
-            background: var(--kmwc-console-bg);
-            color: var(--kmwc-console-text-color);
-            border-radius: 6px;
-            font-family: var(--kmwc-mono-font-family);
-            font-size: 0.78rem;
-            white-space: pre-wrap;
-            word-break: break-all;
-        }
     </style>
 
         <!-- DISPLAY: THREE ORTHOGONAL AXES -->
         <div class="card">
             <h2>DC01 · Display: three orthogonal axes</h2>
             <p>The visual surface is split into three independent attributes you can combine freely:</p>
-            <ul style="margin: 0 0 1rem 1.5rem; line-height: 1.8;">
-                <li><code>selector-appearance</code> — <strong>card</strong> · button · minimal · <em>(what the user clicks/drops onto)</em></li>
+            <ul>
+                <li><code>selector-appearance</code> — <strong>card</strong> · button · minimal · native · <em>(what the user clicks/drops onto)</em></li>
                 <li><code>list-appearance</code> — <strong>list</strong> · detailed · grid · badges · popover · none · <em>(where picked files appear)</em></li>
                 <li><code>card-size</code> — minimal · <strong>compact</strong> · big · <em>(density of the card selector)</em></li>
             </ul>
-            <p>The legacy single-axis <code>display-mode</code> attribute is still supported as a shorthand — see the bottom of this page.</p>
+            <p>The legacy single-axis <code>display-mode</code> attribute is still supported as a shorthand — see DC12.</p>
         </div>
 
         <!-- COMPOSABLE CONTROLS (Plyr-style) -->
         <div class="card">
             <h2>DC02 · Composable controls (<code>controls</code> + <code>item-controls</code>)</h2>
-            <p>Two Plyr-style allowlists. <code>controls</code> picks which top-level <strong>surfaces</strong> render; <code>item-controls</code> picks which <strong>parts of each file row</strong> render. Both are comma-separated; when an attribute is absent everything renders. Toggle the boxes and watch the dropzone recompose live — add a file to see the progress parts animate.</p>
+            <p>Two Plyr-style allowlists. <code>controls</code> picks which top-level <strong>surfaces</strong> render; <code>item-controls</code> picks which <strong>parts of each file row</strong> render. Both are comma-separated; when an attribute is absent everything renders. Toggle the boxes and watch the dropzone recompose live — add a file to see the progress parts animate. Unchecking every box in a group is the same as removing the attribute — the default (render all) applies.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <web-dropzone id="controls-demo"
-                        selector-appearance="card"
-                        list-appearance="detailed"
-                        accept="*/*"
-                        multiple
-                        max-file-count="8"></web-dropzone>
-                    <small class="form-text">Live: <code id="controls-demo-attrs"></code></small>
+            <kmwc-demo>
+                <div class="control-panel" id="controls-demo-panel">
+                    <div class="control-panel__header">
+                        <h3 class="control-panel__title">Allowlists</h3>
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-reset>Reset</button>
+                        </div>
+                    </div>
+                    <div class="control-row">
+                        <fieldset class="control-group">
+                            <legend><code>controls</code> — surfaces</legend>
+                            <label title="The selector (card / button / minimal / native)."><input type="checkbox" id="dc02-ctrl-picker" data-ctrl="picker" checked> picker</label>
+                            <label title="The file list."><input type="checkbox" id="dc02-ctrl-list" data-ctrl="list" checked> list</label>
+                            <label title="The global progress strip."><input type="checkbox" id="dc02-ctrl-overall-progress" data-ctrl="overall-progress" checked> overall-progress</label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend><code>item-controls</code> — row parts</legend>
+                            <label><input type="checkbox" id="dc02-item-icon" data-item="icon" checked> icon</label>
+                            <label><input type="checkbox" id="dc02-item-name" data-item="name" checked> name</label>
+                            <label><input type="checkbox" id="dc02-item-size" data-item="size" checked> size</label>
+                            <label><input type="checkbox" id="dc02-item-type" data-item="type" checked> type</label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend><code>item-controls</code> — row state</legend>
+                            <label><input type="checkbox" id="dc02-item-progress" data-item="progress" checked> progress</label>
+                            <label><input type="checkbox" id="dc02-item-status" data-item="status" checked> status</label>
+                            <label><input type="checkbox" id="dc02-item-action" data-item="action" checked> action</label>
+                            <label><input type="checkbox" id="dc02-item-remove" data-item="remove" checked> remove</label>
+                        </fieldset>
+                    </div>
                 </div>
-
-                <div class="form-group">
-                    <fieldset class="ctrl-panel">
-                        <legend><code>controls</code> — surfaces</legend>
-                        <label><input type="checkbox" data-ctrl="picker" checked> picker</label>
-                        <label><input type="checkbox" data-ctrl="list" checked> list</label>
-                        <label><input type="checkbox" data-ctrl="overall-progress" checked> overall-progress</label>
-                    </fieldset>
-
-                    <fieldset class="ctrl-panel">
-                        <legend><code>item-controls</code> — row parts</legend>
-                        <label><input type="checkbox" data-item="icon" checked> icon</label>
-                        <label><input type="checkbox" data-item="name" checked> name</label>
-                        <label><input type="checkbox" data-item="size" checked> size</label>
-                        <label><input type="checkbox" data-item="type" checked> type</label>
-                        <label><input type="checkbox" data-item="progress" checked> progress</label>
-                        <label><input type="checkbox" data-item="status" checked> status</label>
-                        <label><input type="checkbox" data-item="action" checked> action</label>
-                        <label><input type="checkbox" data-item="remove" checked> remove</label>
-                    </fieldset>
-                    <small class="form-text">Unchecking every box in a group is the same as removing the attribute — the default (render all) applies. Count- or state-based progress rules aren't extra attributes — compose them from these primitives; see the recipes below.</small>
+                <web-dropzone id="controls-demo"
+                    selector-appearance="card"
+                    list-appearance="detailed"
+                    accept="*/*"
+                    multiple
+                    max-file-count="8"></web-dropzone>
+                <div class="output">
+                    <div class="output-label">Attributes:</div>
+                    <pre id="controls-demo-attrs"></pre>
                 </div>
-            </div>
+                <script type="module" data-kmwc-show>
+                    // Both allowlists are comma lists built from several checkboxes. When every box of a
+                    // group is checked the attribute is DROPPED (absent = render all, the natural default).
+                    const dropzone = document.getElementById('controls-demo');
+                    const panel = document.getElementById('controls-demo-panel');
+                    const ALL_CONTROLS = ['picker', 'list', 'overall-progress'];
+                    const ALL_ITEM_CONTROLS = ['icon', 'name', 'size', 'type', 'progress', 'status', 'action', 'remove'];
+
+                    const getChecked = (key) => [...panel.querySelectorAll(`[data-${key}]`)]
+                        .filter((box) => box.checked).map((box) => box.dataset[key]);
+                    const setAllowlist = (attribute, chosen, all) => {
+                        if (chosen.length === all.length || chosen.length === 0) dropzone.removeAttribute(attribute);
+                        else dropzone.setAttribute(attribute, chosen.join(','));
+                    };
+                    const applyAllowlists = () => {
+                        setAllowlist('controls', getChecked('ctrl'), ALL_CONTROLS);
+                        setAllowlist('item-controls', getChecked('item'), ALL_ITEM_CONTROLS);
+                        document.getElementById('controls-demo-attrs').textContent =
+                            `controls="${dropzone.getAttribute('controls') ?? '(all)'}"\nitem-controls="${dropzone.getAttribute('item-controls') ?? '(all)'}"`;
+                    };
+                    panel.addEventListener('change', applyAllowlists);
+                    applyAllowlists();
+                </script>
+            </kmwc-demo>
+            <p>Count- or state-based progress rules aren't extra attributes — compose them from these primitives; see the recipes in DC03.</p>
         </div>
 
         <!-- RECIPES: progress rules in userland -->
@@ -132,276 +116,275 @@
             <h2>DC03 · Recipes — progress rules in userland</h2>
             <p>Count- or state-based progress behaviour doesn't need dedicated attributes — compose it from the primitives above plus the <code>change</code> event and <code>auto-upload</code>. Two common asks:</p>
 
-            <h3 style="margin: 1rem 0 0.5rem;">Per-row bars only at 4+ files <em>(count-based)</em></h3>
+            <h3>Per-row bars only at 4+ files <em>(count-based)</em></h3>
+            <p>1–3 files → global strip only. 4+ → both bars. The global strip is untouched; only the per-row <code>progress</code> token toggles.</p>
             <kmwc-demo>
                 <web-dropzone id="recipe-count" list-appearance="detailed" accept="*/*" multiple max-file-count="8"></web-dropzone>
                 <script type="module" data-kmwc-show>
-                    const dz = document.getElementById('recipe-count')
-                    const LEAN = 'icon,name,size,type,status,action,remove' // everything but progress
+                    const dropzone = document.getElementById('recipe-count');
+                    const LEAN = 'icon,name,size,type,status,action,remove'; // everything but progress
 
-                    dz.addEventListener('change', () => {
-                        const want = dz.files.length >= 4 ? null : LEAN
+                    dropzone.addEventListener('change', () => {
+                        const wanted = dropzone.files.length >= 4 ? null : LEAN;
                         // Skip no-op writes (avoids a redundant re-render). `change` fires
                         // only on selection changes, so this can't feed back on itself.
-                        if (dz.getAttribute('item-controls') === want) return
-                        if (want === null) dz.removeAttribute('item-controls')
-                        else dz.setAttribute('item-controls', want)
-                    })
+                        if (dropzone.getAttribute('item-controls') === wanted) return;
+                        if (wanted === null) dropzone.removeAttribute('item-controls');
+                        else dropzone.setAttribute('item-controls', wanted);
+                    });
                 </script>
             </kmwc-demo>
-            <small class="form-text">1–3 files → global strip only. 4+ → both bars. The global strip is untouched; only the per-row <code>progress</code> token toggles.</small>
 
-            <h3 style="margin: 1.5rem 0 0.5rem;">Global strip only after upload starts <em>(state-based)</em></h3>
+            <h3>Global strip only after upload starts <em>(state-based)</em></h3>
+            <p>With <code>auto-upload="false"</code> files sit <code>pending</code> and the strip stays hidden (<code>hasActivity</code> is false) until you kick off the upload — no extra config, it's the default gate.</p>
             <kmwc-demo>
-                <web-dropzone id="recipe-onstart" auto-upload="false" list-appearance="detailed" accept="*/*" multiple max-file-count="8"></web-dropzone>
-                <div class="controls" style="margin-top: 0.75rem;">
-                    <button type="button" id="recipe-onstart-go">Start upload</button>
+                <div class="controls">
+                    <button type="button" id="recipe-onstart-go" data-kmwc-call="recipe-onstart: uploadAll()"><code>uploadAll()</code></button>
                 </div>
-                <script type="module" data-kmwc-show>
-                    // files added → pending → global strip hidden (hasActivity = false);
-                    // the button starts the queue → the strip appears on its own.
-                    const dz = document.getElementById('recipe-onstart')
-                    document.getElementById('recipe-onstart-go')
-                        .addEventListener('click', () => dz.uploadAll())
-                </script>
+                <web-dropzone id="recipe-onstart" auto-upload="false" list-appearance="detailed" accept="*/*" multiple max-file-count="8"></web-dropzone>
             </kmwc-demo>
-            <small class="form-text">With <code>auto-upload="false"</code> files sit <code>pending</code> and the strip stays hidden (<code>hasActivity</code> is false) until you kick off the upload — no extra config, it's the default gate.</small>
         </div>
 
         <!-- SELECTOR APPEARANCE -->
         <div class="card">
             <h2>DC04 · Selector Appearance (<code>selector-appearance</code>)</h2>
-            <p>Four visual entry points for picking files.</p>
+            <p>Four visual entry points for picking files: a card, a button, a minimal icon and a native-looking button + label.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>card (default) — bordered drop zone</label>
-                    <web-dropzone selector-appearance="card" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
-                    <small class="form-text">Click anywhere on the card to browse, or drag-and-drop files.</small>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="dc04-card">card (default) — bordered drop zone</label>
+                        <web-dropzone id="dc04-card" selector-appearance="card" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
+                        <small class="form-text">Click anywhere on the card to browse, or drag-and-drop files.</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>button — accent button, no drag zone</label>
-                    <web-dropzone selector-appearance="button" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
-                    <small class="form-text">Use when the picker should sit inline (toolbars, dense forms).</small>
-                </div>
+                    <div class="form-group">
+                        <label for="dc04-button">button — accent button, no drag zone</label>
+                        <web-dropzone id="dc04-button" selector-appearance="button" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
+                        <small class="form-text">Use when the picker should sit inline (toolbars, dense forms).</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>minimal — icon-only with count badge</label>
-                    <web-dropzone selector-appearance="minimal" list-appearance="list" accept="*/*" icon="📎" max-file-count="5"></web-dropzone>
-                    <small class="form-text">Compact 36×36 button. The badge appears when files are picked.</small>
-                </div>
+                    <div class="form-group">
+                        <label for="dc04-minimal">minimal — icon-only with count badge</label>
+                        <web-dropzone id="dc04-minimal" selector-appearance="minimal" list-appearance="list" accept="*/*" icon="📎" max-file-count="5"></web-dropzone>
+                        <small class="form-text">Compact 36×36 button. The badge appears when files are picked.</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>native — button + text label, like &lt;input type="file"&gt;</label>
-                    <web-dropzone selector-appearance="native" list-appearance="none" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "Choose Files"}'></web-dropzone>
-                    <small class="form-text">Mirrors the modern browser look. Empty: "No file chosen" · 1 file: filename · multiple: "Files chosen: N". Customize via <code>labels</code> (<code>selectFiles</code>, <code>noFileChosen</code>).</small>
-                </div>
+                    <div class="form-group">
+                        <label for="dc04-native">native — button + text label, like &lt;input type="file"&gt;</label>
+                        <web-dropzone id="dc04-native" selector-appearance="native" list-appearance="none" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "Choose Files"}'></web-dropzone>
+                        <small class="form-text">Mirrors the modern browser look. Empty: "No file chosen" · 1 file: filename · multiple: "Files chosen: N". Customize via <code>labels</code> (<code>selectFiles</code>, <code>noFileChosen</code>).</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>native + list below (combines with any list-appearance)</label>
-                    <web-dropzone selector-appearance="native" list-appearance="detailed" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "Choose Files"}'></web-dropzone>
-                    <small class="form-text">The native label shows a summary; the full list still renders below per <code>list-appearance</code>.</small>
-                </div>
+                    <div class="form-group">
+                        <label for="dc04-native-list">native + list below (combines with any list-appearance)</label>
+                        <web-dropzone id="dc04-native-list" selector-appearance="native" list-appearance="detailed" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "Choose Files"}'></web-dropzone>
+                        <small class="form-text">The native label shows a summary; the full list still renders below per <code>list-appearance</code>.</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>native + localized labels</label>
-                    <web-dropzone selector-appearance="native" list-appearance="none" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "Vybrat soubory", "labels.noFileChosen": "Žádný soubor"}'></web-dropzone>
-                    <small class="form-text">Both labels are i18n-friendly.</small>
+                    <div class="form-group">
+                        <label for="dc04-native-cs">native + localized labels</label>
+                        <web-dropzone id="dc04-native-cs" selector-appearance="native" list-appearance="none" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "Vybrat soubory", "labels.noFileChosen": "Žádný soubor"}'></web-dropzone>
+                        <small class="form-text">Both labels are i18n-friendly.</small>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- LIST APPEARANCE -->
         <div class="card">
             <h2>DC05 · List Appearance (<code>list-appearance</code>)</h2>
-            <p>How the picked files are presented. Six options ranging from a simple vertical list to badge-style pills or a hidden popover.</p>
+            <p>How the picked files are presented. Six options ranging from a simple vertical list to badge-style pills or a hidden popover — plus the caps that shape the list. Files a cap rejects show in the log under the demo.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>list (default) — simple rows</label>
-                    <web-dropzone list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
-                </div>
+            <kmwc-demo>
+                <div class="grid" id="dc05-gallery">
+                    <div class="form-group">
+                        <label for="dc05-list">list (default) — simple rows</label>
+                        <web-dropzone id="dc05-list" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>detailed — icon + size + MIME</label>
-                    <web-dropzone list-appearance="detailed" accept="*/*" max-file-count="5"></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-detailed">detailed — icon + size + MIME</label>
+                        <web-dropzone id="dc05-detailed" list-appearance="detailed" accept="*/*" max-file-count="5"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>grid — image preview thumbnails</label>
-                    <web-dropzone list-appearance="grid" accept="image/*" max-file-count="6" labels='{"labels.prompt": "Drop images"}'></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-grid">grid — image preview thumbnails</label>
+                        <web-dropzone id="dc05-grid" list-appearance="grid" accept="image/*" max-file-count="6" labels='{"labels.prompt": "Drop images"}'></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>badges — inline composite pills</label>
-                    <web-dropzone list-appearance="badges" accept="*/*" max-file-count="6" labels='{"labels.prompt": "Drop files (badges appear inline)"}'></web-dropzone>
-                    <small class="form-text">Same surface as <code>web-multiselect</code> badges. Default: file-type icons in the pill. Set <code>show-thumbnails</code> for image previews, or override <code>--dz-badge-icon-size: 0</code> to hide the slot entirely.</small>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-badges">badges — inline composite pills</label>
+                        <web-dropzone id="dc05-badges" list-appearance="badges" accept="*/*" max-file-count="6" labels='{"labels.prompt": "Drop files (badges appear inline)"}'></web-dropzone>
+                        <small class="form-text">Same surface as <code>web-multiselect</code> badges. Default: file-type icons in the pill. Set <code>show-thumbnails</code> for image previews, or override <code>--dz-badge-icon-size: 0</code> to hide the slot entirely.</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>badges with thumbnails — <code>show-thumbnails</code></label>
-                    <web-dropzone list-appearance="badges" show-thumbnails accept="image/*" max-file-count="6" labels='{"labels.prompt": "Drop images for badge thumbnails"}'></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-badges-thumbnails">badges with thumbnails — <code>show-thumbnails</code></label>
+                        <web-dropzone id="dc05-badges-thumbnails" list-appearance="badges" show-thumbnails accept="image/*" max-file-count="6" labels='{"labels.prompt": "Drop images for badge thumbnails"}'></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>popover — list hidden, click summary to open</label>
-                    <web-dropzone list-appearance="popover" accept="image/*,.pdf" max-file-size="5MB" max-file-count="10"></web-dropzone>
-                    <small class="form-text">Popover header shows file count + Add more / Clear all, with a limits hint underneath. Footer pins total size.</small>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-popover">popover — list hidden, click summary to open</label>
+                        <web-dropzone id="dc05-popover" list-appearance="popover" accept="image/*,.pdf" max-file-size="5MB" max-file-count="10"></web-dropzone>
+                        <small class="form-text">Popover header shows file count + Add more / Clear all, with a limits hint underneath. Footer pins total size.</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>none — list not rendered (caller handles it)</label>
-                    <web-dropzone id="list-none" list-appearance="none" accept="*/*" max-file-count="5"></web-dropzone>
-                    <small class="form-text">Picked: <span id="list-none-out">(none)</span></small>
-                </div>
+                    <div class="form-group">
+                        <label for="list-none">none — list not rendered (caller handles it)</label>
+                        <web-dropzone id="list-none" list-appearance="none" accept="*/*" max-file-count="5"></web-dropzone>
+                        <small class="form-text">Picked: <span id="list-none-out">(none)</span></small>
+                    </div>
 
-                <div class="form-group">
-                    <label><code>max-visible-file-count="3"</code> — caps rendered rows, "Show N more" reveals the rest</label>
-                    <web-dropzone list-appearance="detailed" max-visible-file-count="3" accept="*/*" max-file-count="20"></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-visible-3"><code>max-visible-file-count="3"</code> — caps rendered rows, "Show N more" reveals the rest</label>
+                        <web-dropzone id="dc05-visible-3" list-appearance="detailed" max-visible-file-count="3" accept="*/*" max-file-count="20"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label><code>max-visible-file-count="4"</code> + badges — compact "+N" pill toggle</label>
-                    <web-dropzone list-appearance="badges" max-visible-file-count="4" accept="*/*" max-file-count="20"></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-visible-4"><code>max-visible-file-count="4"</code> + badges — compact "+N" pill toggle</label>
+                        <web-dropzone id="dc05-visible-4" list-appearance="badges" max-visible-file-count="4" accept="*/*" max-file-count="20"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label><code>--dz-file-list-max-height</code> — CSS-only height cap with internal scroll</label>
-                    <web-dropzone list-appearance="detailed" accept="*/*" max-file-count="20" style="--dz-file-list-max-height: 18rem;"></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-max-height"><code>--dz-file-list-max-height</code> — CSS-only height cap with internal scroll</label>
+                        <web-dropzone id="dc05-max-height" list-appearance="detailed" accept="*/*" max-file-count="20" style="--dz-file-list-max-height: 18rem;"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label><code>max-total-size="5MB"</code> — aggregate cap with "X left" hint</label>
-                    <web-dropzone list-appearance="popover" accept="*/*" max-total-size="5MB"></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc05-total-size"><code>max-total-size="5MB"</code> — aggregate cap with "X left" hint</label>
+                        <web-dropzone id="dc05-total-size" list-appearance="popover" accept="*/*" max-total-size="5MB"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label><code>min-file-size="1kB"</code> + <code>min-file-count="2"</code> — caps + form validity</label>
-                    <form onsubmit="event.preventDefault(); alert('Form submitted (valid).');">
-                        <web-dropzone name="docs" list-appearance="detailed" accept="*/*" min-file-size="1kB" min-file-count="2" max-file-count="5"></web-dropzone>
-                        <button type="submit" style="margin-top: 0.8rem;">Submit</button>
-                    </form>
-                    <small class="form-text">Submit blocked by native form validity until at least 2 files ≥ 1 KB are selected.</small>
+                    <div class="form-group">
+                        <label for="dc05-min-caps"><code>min-file-size="1kB"</code> + <code>min-file-count="2"</code> — caps + form validity</label>
+                        <form id="dc05-min-form">
+                            <web-dropzone id="dc05-min-caps" name="docs" list-appearance="detailed" accept="*/*" min-file-size="1kB" min-file-count="2" max-file-count="5"></web-dropzone>
+                            <div class="controls">
+                                <button type="submit">Submit</button>
+                            </div>
+                        </form>
+                        <small class="form-text">With 1 file the native form validity blocks the submit (<code>rangeUnderflow</code>); empty is valid without <code>required</code>, 2+ files submit: <span id="dc05-min-out">(not submitted)</span></small>
+                    </div>
                 </div>
-            </div>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="dc05-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="log-panel" id="dc05-log" data-empty="Rejected files show here (a size, count or type cap)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
+
+                    for (const dropzone of document.querySelectorAll('#dc05-gallery web-dropzone')) {
+                        logRejections(dropzone, document.getElementById('dc05-log'));
+                    }
+
+                    // list-appearance="none": the caller reads .files itself.
+                    const listNone = document.getElementById('list-none');
+                    listNone.addEventListener('change', () => {
+                        const files = listNone.files;
+                        document.getElementById('list-none-out').textContent = files.length
+                            ? `${files.length} file(s): ${files.map((file) => file.name).join(', ')}`
+                            : '(none)';
+                    });
+
+                    // The submit only gets here when the form is valid (native validity blocks it before).
+                    document.getElementById('dc05-min-form').addEventListener('submit', (event) => {
+                        event.preventDefault();
+                        document.getElementById('dc05-min-out').textContent = 'submitted (valid)';
+                    });
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- GRID TUNING — LIVE CONTROLS -->
         <div class="card">
             <h2>DC06 · Grid tuning — live controls</h2>
-            <p>Grid mode is almost entirely CSS-variable driven. Drop a few images below, then move the sliders to reshape the grid in real time. The panel writes the same <code>--dz-*</code> custom properties you'd set in your own CSS — the live readout is copy-pasteable.</p>
-            <p>Switch <code>grid-layout</code> to <strong>natural</strong> for a justified photo gallery: mixed portrait/landscape images share one row height (<code>--dz-preview-row-height</code>) and keep their own aspect ratio — nothing cropped or stretched. In <strong>uniform</strong> layout, <code>object-fit</code> chooses crop (<code>cover</code>) vs. fit (<code>contain</code>). Set <code>grid-status="overlay"</code> and let a file finish uploading to see the light veil + big centred check/error glyph.</p>
+            <p>Grid mode is almost entirely CSS-variable driven. Drop a few images below, then change the controls to reshape the grid in real time. The panel writes the same <code>--dz-*</code> custom properties you'd set in your own CSS — the readout under the grid is copy-pasteable. No images handy? Any file works — non-images fall back to a type icon tile, the geometry still reshapes.</p>
+            <p>Switch <code>grid-layout</code> to <strong>natural</strong> for a justified photo gallery: mixed portrait/landscape images share one row height (<code>--dz-preview-row-height</code>) and keep their own aspect ratio — nothing cropped or stretched; the columns, aspect ratio and object-fit then don't apply. In <strong>uniform</strong> layout, <code>object-fit</code> chooses crop (<code>cover</code>) vs. fit (<code>contain</code>). Set <code>grid-status="overlay"</code> and let a file finish uploading to see the light veil + big centred check/error glyph.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <web-dropzone id="grid-tune"
-                        list-appearance="grid"
-                        accept="image/*"
-                        multiple
-                        max-file-count="24"
-                        max-visible-file-count="24"
-                        labels='{"labels.prompt": "Drop images to tune the grid"}'></web-dropzone>
-                    <small class="form-text">No images handy? Any file works — non-images fall back to a type icon tile, the geometry still reshapes.</small>
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__header">
+                        <h3 class="control-panel__title">Grid</h3>
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-reset>Reset</button>
+                        </div>
+                    </div>
+                    <div class="control-row">
+                        <fieldset class="control-group">
+                            <legend>Columns &amp; tile</legend>
+                            <label title="--dz-preview-grid-columns: auto-fill makes as many columns as fit tiles of the minimum width; a fixed count splits the row evenly. Ignored in grid-layout=natural."><code>--dz-preview-grid-columns</code>
+                                <select id="gt-columns" data-kmwc-css-variable="--dz-preview-grid-columns" data-kmwc-css-target="#grid-tune">
+                                    <option value="" selected>auto-fill, min 12rem (default)</option>
+                                    <option value="repeat(auto-fill, minmax(80px, 1fr))">auto-fill, min 80px</option>
+                                    <option value="repeat(auto-fill, minmax(160px, 1fr))">auto-fill, min 160px</option>
+                                    <option value="repeat(2, 1fr)">2 columns</option>
+                                    <option value="repeat(3, 1fr)">3 columns</option>
+                                    <option value="repeat(4, 1fr)">4 columns</option>
+                                    <option value="repeat(6, 1fr)">6 columns</option>
+                                </select>
+                            </label>
+                            <label title="Space between the tiles (--dz-preview-grid-gap)."><code>--dz-preview-grid-gap</code>
+                                <input type="range" id="gt-gap" min="0" max="32" step="1" value="12" data-kmwc-css-variable="--dz-preview-grid-gap" data-kmwc-css-unit="px" data-kmwc-css-target="#grid-tune">
+                                <output for="gt-gap"></output></label>
+                            <label title="Tile shape in the uniform grid (--dz-preview-item-aspect-ratio)."><code>--dz-preview-item-aspect-ratio</code>
+                                <select id="gt-aspect" data-kmwc-css-variable="--dz-preview-item-aspect-ratio" data-kmwc-css-target="#grid-tune">
+                                    <option value="1" selected>1 / 1 (square)</option>
+                                    <option value="4 / 3">4 / 3</option>
+                                    <option value="3 / 4">3 / 4 (portrait)</option>
+                                    <option value="16 / 9">16 / 9</option>
+                                </select>
+                            </label>
+                            <label title="Tile corner radius (--dz-preview-item-border-radius)."><code>--dz-preview-item-border-radius</code>
+                                <input type="range" id="gt-radius" min="0" max="28" step="1" value="6" data-kmwc-css-variable="--dz-preview-item-border-radius" data-kmwc-css-unit="px" data-kmwc-css-target="#grid-tune">
+                                <output for="gt-radius"></output></label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend>Layout &amp; fit</legend>
+                            <label title="uniform: equal tiles in a CSS grid; natural: equal-height rows, each image keeps its aspect ratio."><code>grid-layout</code>
+                                <select id="gt-layout" data-kmwc-attribute="grid-tune:grid-layout">
+                                    <option value="" selected>uniform (default)</option>
+                                    <option value="natural">natural (equal-height rows)</option>
+                                </select>
+                            </label>
+                            <label title="How the thumbnail fills its tile in the uniform grid (--dz-preview-item-object-fit)."><code>--dz-preview-item-object-fit</code>
+                                <select id="gt-fit" data-kmwc-css-variable="--dz-preview-item-object-fit" data-kmwc-css-target="#grid-tune">
+                                    <option value="cover" selected>cover (crop)</option>
+                                    <option value="contain">contain (fit, letterbox)</option>
+                                </select>
+                            </label>
+                            <label title="Row height in grid-layout=natural (--dz-preview-row-height)."><code>--dz-preview-row-height</code>
+                                <input type="range" id="gt-row-height" min="60" max="320" step="10" value="160" data-kmwc-css-variable="--dz-preview-row-height" data-kmwc-css-unit="px" data-kmwc-css-target="#grid-tune">
+                                <output for="gt-row-height"></output></label>
+                            <label title="badge: a corner glyph; overlay: a veil + a big centred glyph on a finished tile."><code>grid-status</code>
+                                <select id="gt-status" data-kmwc-attribute="grid-tune:grid-status">
+                                    <option value="" selected>badge (default)</option>
+                                    <option value="overlay">overlay (veil + big glyph)</option>
+                                </select>
+                            </label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend>Count &amp; height</legend>
+                            <label title="Tiles rendered before a &quot;Show N more&quot; toggle."><code>max-visible-file-count</code>
+                                <input type="number" id="gt-visible" class="w-xs" min="1" max="24" value="24" data-kmwc-attribute="grid-tune:max-visible-file-count"></label>
+                            <label title="A height cap with internal scroll (--dz-file-list-max-height); empty = no cap."><code>--dz-file-list-max-height</code> (px)
+                                <input type="number" id="gt-height" class="w-xs" min="60" max="600" step="20" placeholder="none" data-kmwc-css-variable="--dz-file-list-max-height" data-kmwc-css-unit="px" data-kmwc-css-target="#grid-tune"></label>
+                        </fieldset>
+                    </div>
                 </div>
-
-                <div class="form-group">
-                    <fieldset class="ctrl-panel">
-                        <legend>columns</legend>
-                        <div class="tune-row">
-                            <span>mode</span>
-                            <select id="gt-mode">
-                                <option value="auto" selected>auto-fill (responsive)</option>
-                                <option value="fixed">fixed count</option>
-                            </select>
-                            <output></output>
-                        </div>
-                        <div class="tune-row" data-when="auto">
-                            <span>min tile</span>
-                            <input type="range" id="gt-min" min="60" max="220" step="4" value="120">
-                            <output id="gt-min-v">120px</output>
-                        </div>
-                        <div class="tune-row" data-when="fixed">
-                            <span>columns</span>
-                            <input type="range" id="gt-cols" min="1" max="8" step="1" value="4">
-                            <output id="gt-cols-v">4</output>
-                        </div>
-                    </fieldset>
-
-                    <fieldset class="ctrl-panel">
-                        <legend>tile</legend>
-                        <div class="tune-row">
-                            <span>gap</span>
-                            <input type="range" id="gt-gap" min="0" max="32" step="1" value="12">
-                            <output id="gt-gap-v">12px</output>
-                        </div>
-                        <div class="tune-row">
-                            <span>aspect-ratio</span>
-                            <select id="gt-aspect">
-                                <option value="1" selected>1 / 1 (square)</option>
-                                <option value="4 / 3">4 / 3</option>
-                                <option value="3 / 4">3 / 4 (portrait)</option>
-                                <option value="16 / 9">16 / 9</option>
-                            </select>
-                            <output></output>
-                        </div>
-                        <div class="tune-row">
-                            <span>border-radius</span>
-                            <input type="range" id="gt-radius" min="0" max="28" step="1" value="6">
-                            <output id="gt-radius-v">6px</output>
-                        </div>
-                    </fieldset>
-
-                    <fieldset class="ctrl-panel">
-                        <legend>layout &amp; fit</legend>
-                        <div class="tune-row">
-                            <span>grid-layout</span>
-                            <select id="gt-layout">
-                                <option value="uniform" selected>uniform (equal tiles)</option>
-                                <option value="natural">natural (equal-height rows)</option>
-                            </select>
-                            <output></output>
-                        </div>
-                        <div class="tune-row" data-when-layout="uniform">
-                            <span>object-fit</span>
-                            <select id="gt-fit">
-                                <option value="cover" selected>cover (crop to square)</option>
-                                <option value="contain">contain (fit, letterbox)</option>
-                            </select>
-                            <output></output>
-                        </div>
-                        <div class="tune-row" data-when-layout="natural">
-                            <span>row-height</span>
-                            <input type="range" id="gt-rowh" min="60" max="320" step="10" value="160">
-                            <output id="gt-rowh-v">160px</output>
-                        </div>
-                        <div class="tune-row">
-                            <span>grid-status</span>
-                            <select id="gt-status">
-                                <option value="badge" selected>badge (corner glyph)</option>
-                                <option value="overlay">overlay (veil + big glyph)</option>
-                            </select>
-                            <output></output>
-                        </div>
-                    </fieldset>
-
-                    <fieldset class="ctrl-panel">
-                        <legend>count &amp; height</legend>
-                        <div class="tune-row">
-                            <span>max-visible-file-count</span>
-                            <input type="range" id="gt-visible" min="1" max="24" step="1" value="24">
-                            <output id="gt-visible-v">24</output>
-                        </div>
-                        <div class="tune-row">
-                            <span>list-max-height</span>
-                            <input type="range" id="gt-height" min="0" max="600" step="20" value="0">
-                            <output id="gt-height-v">none</output>
-                        </div>
-                    </fieldset>
-
-                    <div class="tune-readout" id="gt-readout"></div>
-                </div>
-            </div>
+                <web-dropzone id="grid-tune"
+                    list-appearance="grid"
+                    accept="image/*"
+                    multiple
+                    max-file-count="24"
+                    max-visible-file-count="24"
+                    labels='{"labels.prompt": "Drop images to tune the grid"}'></web-dropzone>
+                <pre class="log-panel" data-kmwc-css-variables-readout></pre>
+            </kmwc-demo>
         </div>
 
         <!-- CARD SIZE -->
@@ -409,28 +392,31 @@
             <h2>DC07 · Card Size (<code>card-size</code>)</h2>
             <p>Density variants for the card selector. Only meaningful when <code>selector-appearance="card"</code>.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>minimal — thin horizontal row</label>
-                    <web-dropzone card-size="minimal" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="dc07-minimal">minimal — thin horizontal row</label>
+                        <web-dropzone id="dc07-minimal" card-size="minimal" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>compact (default)</label>
-                    <web-dropzone card-size="compact" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc07-compact">compact (default)</label>
+                        <web-dropzone id="dc07-compact" card-size="compact" list-appearance="list" accept="*/*" max-file-count="5"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>big — tall showcase with Browse button</label>
-                    <web-dropzone
-                        card-size="big"
-                        list-appearance="list"
-                        accept="*/*"
-                        max-file-count="5"
-                        labels='{"labels.prompt": "Drop your files here", "labels.hint": "PNG, JPG, PDF — up to 5 MB each", "buttons.selectFiles": "Browse files"}'>
-                    </web-dropzone>
+                    <div class="form-group">
+                        <label for="dc07-big">big — tall showcase with Browse button</label>
+                        <web-dropzone
+                            id="dc07-big"
+                            card-size="big"
+                            list-appearance="list"
+                            accept="*/*"
+                            max-file-count="5"
+                            labels='{"labels.prompt": "Drop your files here", "labels.hint": "PNG, JPG, PDF — up to 5 MB each", "buttons.selectFiles": "Browse files"}'>
+                        </web-dropzone>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- FILES-INSIDE LAYOUT -->
@@ -438,22 +424,24 @@
             <h2>DC08 · Files-Inside Layout (<code>files-inside</code>)</h2>
             <p>Render the file list <em>inside</em> the dropzone area instead of below it. Useful when vertical space is constrained or when you want a unified container look.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>files-inside + list</label>
-                    <web-dropzone files-inside list-appearance="list" accept="*/*" max-file-count="5" labels='{"labels.prompt": "Drop files"}'></web-dropzone>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="dc08-list">files-inside + list</label>
+                        <web-dropzone id="dc08-list" files-inside list-appearance="list" accept="*/*" max-file-count="5" labels='{"labels.prompt": "Drop files"}'></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>files-inside + detailed</label>
-                    <web-dropzone files-inside list-appearance="detailed" accept="*/*" max-file-count="5" labels='{"labels.prompt": "Drop files"}'></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc08-detailed">files-inside + detailed</label>
+                        <web-dropzone id="dc08-detailed" files-inside list-appearance="detailed" accept="*/*" max-file-count="5" labels='{"labels.prompt": "Drop files"}'></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>files-inside + grid</label>
-                    <web-dropzone files-inside list-appearance="grid" accept="image/*" max-file-count="6" labels='{"labels.prompt": "Drop images"}'></web-dropzone>
+                    <div class="form-group">
+                        <label for="dc08-grid">files-inside + grid</label>
+                        <web-dropzone id="dc08-grid" files-inside list-appearance="grid" accept="image/*" max-file-count="6" labels='{"labels.prompt": "Drop images"}'></web-dropzone>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- COMMON COMBOS -->
@@ -461,32 +449,35 @@
             <h2>DC09 · Common combinations</h2>
             <p>Mixing the three axes covers the patterns users actually want — toolbars, attachment fields, marketing landings, and more.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Inline attachments — button + badges</label>
-                    <web-dropzone selector-appearance="button" list-appearance="badges" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "📎 Attach"}'></web-dropzone>
-                    <small class="form-text">Slack/Gmail-style attachment pattern.</small>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="dc09-attachments">Inline attachments — button + badges</label>
+                        <web-dropzone id="dc09-attachments" selector-appearance="button" list-appearance="badges" accept="*/*" max-file-count="5" labels='{"buttons.selectFiles": "📎 Attach"}'></web-dropzone>
+                        <small class="form-text">Slack/Gmail-style attachment pattern.</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>Toolbar icon — minimal + popover</label>
-                    <web-dropzone selector-appearance="minimal" list-appearance="popover" accept="image/*,.pdf" max-file-size="5MB" max-file-count="10" icon="📎"></web-dropzone>
-                    <small class="form-text">Click icon → opens picker (always). After files exist → the summary chip opens the popover.</small>
-                </div>
+                    <div class="form-group">
+                        <label for="dc09-toolbar">Toolbar icon — minimal + popover</label>
+                        <web-dropzone id="dc09-toolbar" selector-appearance="minimal" list-appearance="popover" accept="image/*,.pdf" max-file-size="5MB" max-file-count="10" icon="📎"></web-dropzone>
+                        <small class="form-text">Click icon → opens picker (always). After files exist → the summary chip opens the popover.</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>Landing page hero — big card</label>
-                    <web-dropzone
-                        selector-appearance="card"
-                        card-size="big"
-                        list-appearance="detailed"
-                        accept="*/*"
-                        max-file-count="3"
-                        icon="☁️"
-                        labels='{"labels.prompt": "Upload your portfolio", "labels.hint": "Drag & drop or click below", "buttons.selectFiles": "Choose files"}'>
-                    </web-dropzone>
+                    <div class="form-group">
+                        <label for="dc09-hero">Landing page hero — big card</label>
+                        <web-dropzone
+                            id="dc09-hero"
+                            selector-appearance="card"
+                            card-size="big"
+                            list-appearance="detailed"
+                            accept="*/*"
+                            max-file-count="3"
+                            icon="☁️"
+                            labels='{"labels.prompt": "Upload your portfolio", "labels.hint": "Drag & drop or click below", "buttons.selectFiles": "Choose files"}'>
+                        </web-dropzone>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- SUMMARY TEMPLATE (popover/compact-specific) -->
@@ -494,55 +485,59 @@
             <h2>DC10 · Summary text (<code>labels.summary</code>)</h2>
             <p>When <code>list-appearance="popover"</code> the summary line reads its context — <code>{ctx.count}</code> and <code>{ctx.size}</code> — quick customization without writing JS. Plural forms go through <code>translateCallback</code> (<code>params.ctx.count</code>, see <a href="examples-localization.html">Localization</a>); for richer markup (badges) use <code>renderSummaryCallback</code>; see <a href="examples-structural.html">Structural Rendering</a>.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Default: <code>Files: {ctx.count}, {ctx.size}</code></label>
-                    <web-dropzone list-appearance="popover" accept="*/*"></web-dropzone>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="dc10-default">Default: <code>Files: {ctx.count}, {ctx.size}</code></label>
+                        <web-dropzone id="dc10-default" list-appearance="popover" accept="*/*"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>Custom: <code>📎 {ctx.count} attachments ({ctx.size})</code></label>
-                    <web-dropzone list-appearance="popover" labels='{"labels.summary": "📎 {ctx.count} attachments ({ctx.size})"}' accept="*/*"></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc10-custom">Custom: <code>📎 {ctx.count} attachments ({ctx.size})</code></label>
+                        <web-dropzone id="dc10-custom" list-appearance="popover" labels='{"labels.summary": "📎 {ctx.count} attachments ({ctx.size})"}' accept="*/*"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>Localized: <code>{ctx.count} soubor(ů) — {ctx.size}</code></label>
-                    <web-dropzone list-appearance="popover" labels='{"labels.summary": "{ctx.count} soubor(ů) — {ctx.size}"}' accept="*/*"></web-dropzone>
+                    <div class="form-group">
+                        <label for="dc10-localized">Localized: <code>{ctx.count} soubor(ů) — {ctx.size}</code></label>
+                        <web-dropzone id="dc10-localized" list-appearance="popover" labels='{"labels.summary": "{ctx.count} soubor(ů) — {ctx.size}"}' accept="*/*"></web-dropzone>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- POPOVER PLACEMENT -->
         <div class="card">
             <h2>DC11 · Popover Placement (<code>popover-placement</code>)</h2>
-            <p>The popover runs on <code>@keenmate/web-components-core</code>'s positioning (<code>createPopover()</code>, built on <a href="https://floating-ui.com" target="_blank">Floating UI</a>), so it auto-flips on viewport collisions; Escape or an outside click closes it, and opening another Keenmate overlay closes it too. The attribute sets the preferred initial placement.</p>
+            <p>The popover runs on <code>@keenmate/web-components-core</code>'s positioning (<code>createPopover()</code>, built on <a href="https://floating-ui.com" target="_blank">Floating UI</a>), so it auto-flips on viewport collisions; Escape or an outside click closes it, and opening another Keenmate overlay closes it too. The attribute sets the preferred initial placement. Add a file to one, then open its summary.</p>
 
-            <div class="placement-grid">
-                <div class="placement-cell">
-                    <label>bottom-start (default)</label>
-                    <web-dropzone list-appearance="popover" popover-placement="bottom-start"></web-dropzone>
+            <kmwc-demo>
+                <div class="placement-grid">
+                    <div class="placement-cell">
+                        <label for="dc11-bottom-start">bottom-start (default)</label>
+                        <web-dropzone id="dc11-bottom-start" list-appearance="popover" popover-placement="bottom-start"></web-dropzone>
+                    </div>
+                    <div class="placement-cell">
+                        <label for="dc11-bottom">bottom</label>
+                        <web-dropzone id="dc11-bottom" list-appearance="popover" popover-placement="bottom"></web-dropzone>
+                    </div>
+                    <div class="placement-cell">
+                        <label for="dc11-bottom-end">bottom-end</label>
+                        <web-dropzone id="dc11-bottom-end" list-appearance="popover" popover-placement="bottom-end"></web-dropzone>
+                    </div>
+                    <div class="placement-cell">
+                        <label for="dc11-top-start">top-start</label>
+                        <web-dropzone id="dc11-top-start" list-appearance="popover" popover-placement="top-start"></web-dropzone>
+                    </div>
+                    <div class="placement-cell">
+                        <label for="dc11-top">top</label>
+                        <web-dropzone id="dc11-top" list-appearance="popover" popover-placement="top"></web-dropzone>
+                    </div>
+                    <div class="placement-cell">
+                        <label for="dc11-top-end">top-end</label>
+                        <web-dropzone id="dc11-top-end" list-appearance="popover" popover-placement="top-end"></web-dropzone>
+                    </div>
                 </div>
-                <div class="placement-cell">
-                    <label>bottom</label>
-                    <web-dropzone list-appearance="popover" popover-placement="bottom"></web-dropzone>
-                </div>
-                <div class="placement-cell">
-                    <label>bottom-end</label>
-                    <web-dropzone list-appearance="popover" popover-placement="bottom-end"></web-dropzone>
-                </div>
-                <div class="placement-cell">
-                    <label>top-start</label>
-                    <web-dropzone list-appearance="popover" popover-placement="top-start"></web-dropzone>
-                </div>
-                <div class="placement-cell">
-                    <label>top</label>
-                    <web-dropzone list-appearance="popover" popover-placement="top"></web-dropzone>
-                </div>
-                <div class="placement-cell">
-                    <label>top-end</label>
-                    <web-dropzone list-appearance="popover" popover-placement="top-end"></web-dropzone>
-                </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- LEGACY SHORTHAND -->
@@ -550,24 +545,26 @@
             <h2>DC12 · Legacy <code>display-mode</code> shorthand</h2>
             <p>The original single-axis attribute still works as a shorthand. When both are set, the orthogonal attribute wins.</p>
 
-            <ul style="margin: 0 0 1rem 1.5rem; line-height: 1.8;">
+            <ul>
                 <li><code>display-mode="list"</code> → <code>selector-appearance="card"</code> + <code>list-appearance="list"</code></li>
                 <li><code>display-mode="detailed"</code> → card + detailed</li>
                 <li><code>display-mode="grid"</code> → card + grid</li>
                 <li><code>display-mode="compact"</code> → card + popover</li>
             </ul>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>display-mode="detailed"</label>
-                    <web-dropzone display-mode="detailed" accept="*/*" max-file-count="5"></web-dropzone>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="dc12-detailed">display-mode="detailed"</label>
+                        <web-dropzone id="dc12-detailed" display-mode="detailed" accept="*/*" max-file-count="5"></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>display-mode="compact" (= popover)</label>
-                    <web-dropzone display-mode="compact" accept="image/*,.pdf" max-file-size="5MB" max-file-count="10"></web-dropzone>
+                    <div class="form-group">
+                        <label for="dc12-compact">display-mode="compact" (= popover)</label>
+                        <web-dropzone id="dc12-compact" display-mode="compact" accept="image/*,.pdf" max-file-size="5MB" max-file-count="10"></web-dropzone>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- SINGLE vs MULTIPLE -->
@@ -575,40 +572,59 @@
             <h2>DC13 · Single vs Multiple</h2>
             <p>The <code>multiple</code> attribute defaults to <code>true</code>. Set <code>multiple="false"</code> to lock to a single file (subsequent drops replace the existing selection).</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Multiple (default)</label>
-                    <web-dropzone display-mode="detailed" labels='{"labels.prompt": "Drop one or more files"}'></web-dropzone>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="dc13-multiple">Multiple (default)</label>
+                        <web-dropzone id="dc13-multiple" display-mode="detailed" labels='{"labels.prompt": "Drop one or more files"}'></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>Single only</label>
-                    <web-dropzone multiple="false" display-mode="detailed" labels='{"labels.prompt": "Drop a single file", "labels.hint": "Replaces any existing selection"}'></web-dropzone>
+                    <div class="form-group">
+                        <label for="dc13-single">Single only</label>
+                        <web-dropzone id="dc13-single" multiple="false" display-mode="detailed" labels='{"labels.prompt": "Drop a single file", "labels.hint": "Replaces any existing selection"}'></web-dropzone>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
 
         <!-- ACCEPT PATTERNS -->
         <div class="card">
             <h2>DC14 · Accept Patterns</h2>
-            <p>The <code>accept</code> attribute uses the same syntax as the native <code>&lt;input type="file"&gt;</code>: comma-separated MIME types, MIME wildcards, or file extensions.</p>
+            <p>The <code>accept</code> attribute uses the same syntax as the native <code>&lt;input type="file"&gt;</code>: comma-separated MIME types, MIME wildcards, or file extensions. Drop a file one of them doesn't accept — the rejection shows in the log.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Images only (<code>image/*</code>)</label>
-                    <web-dropzone accept="image/*" display-mode="grid" labels='{"labels.prompt": "Drop images"}'></web-dropzone>
-                </div>
+            <kmwc-demo>
+                <div class="grid" id="dc14-gallery">
+                    <div class="form-group">
+                        <label for="dc14-images">Images only (<code>image/*</code>)</label>
+                        <web-dropzone id="dc14-images" accept="image/*" display-mode="grid" labels='{"labels.prompt": "Drop images"}'></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>PDF or Word (<code>.pdf,.doc,.docx</code>)</label>
-                    <web-dropzone accept=".pdf,.doc,.docx" display-mode="detailed" labels='{"labels.prompt": "Drop documents"}'></web-dropzone>
-                </div>
+                    <div class="form-group">
+                        <label for="dc14-documents">PDF or Word (<code>.pdf,.doc,.docx</code>)</label>
+                        <web-dropzone id="dc14-documents" accept=".pdf,.doc,.docx" display-mode="detailed" labels='{"labels.prompt": "Drop documents"}'></web-dropzone>
+                    </div>
 
-                <div class="form-group">
-                    <label>Mixed (<code>image/*,.pdf,video/*</code>)</label>
-                    <web-dropzone accept="image/*,.pdf,video/*" display-mode="detailed" labels='{"labels.prompt": "Drop images, PDFs, or videos"}'></web-dropzone>
+                    <div class="form-group">
+                        <label for="dc14-mixed">Mixed (<code>image/*,.pdf,video/*</code>)</label>
+                        <web-dropzone id="dc14-mixed" accept="image/*,.pdf,video/*" display-mode="detailed" labels='{"labels.prompt": "Drop images, PDFs, or videos"}'></web-dropzone>
+                    </div>
                 </div>
-            </div>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="dc14-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="log-panel" id="dc14-log" data-empty="Rejected files show here (code type)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
+
+                    for (const dropzone of document.querySelectorAll('#dc14-gallery web-dropzone')) {
+                        logRejections(dropzone, document.getElementById('dc14-log'));
+                    }
+                </script>
+            </kmwc-demo>
 
             <div class="note">
                 <div class="note-title">Tip</div>
@@ -619,71 +635,75 @@
         <!-- DISABLED -->
         <div class="card">
             <h2>DC15 · Disabled / Readonly States</h2>
-            <p><code>disabled</code> / <code>readonly</code> are boolean attributes, like a native input's: presence turns them on &mdash; any value, <code>="false"</code> included. Remove the attribute (or set <code>el.isDisabled</code> / <code>el.isReadonly</code> to <code>false</code>) to turn them off.</p>
+            <p><code>disabled</code> / <code>readonly</code> are boolean attributes, like a native input's: presence turns them on &mdash; any value, <code>="false"</code> included. Remove the attribute (or set <code>el.isDisabled</code> / <code>el.isReadonly</code> to <code>false</code>) to turn them off. The first two are prefilled through the API (<code>addFiles()</code> works under both).</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Disabled Dropzone</label>
-                    <web-dropzone id="state-disabled" disabled display-mode="detailed"></web-dropzone>
-                    <small>No interaction, not focusable, not submitted with a form</small>
-                </div>
+            <kmwc-demo>
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="state-disabled">Disabled Dropzone</label>
+                        <web-dropzone id="state-disabled" disabled display-mode="detailed"></web-dropzone>
+                        <small class="form-text">No interaction, not focusable, not submitted with a form</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>Readonly Dropzone</label>
-                    <web-dropzone id="state-readonly" readonly display-mode="detailed"></web-dropzone>
-                    <small>The value can't change; still focusable and copyable, submitted with a form</small>
-                </div>
+                    <div class="form-group">
+                        <label for="state-readonly">Readonly Dropzone</label>
+                        <web-dropzone id="state-readonly" readonly display-mode="detailed"></web-dropzone>
+                        <small class="form-text">The value can't change; still focusable and copyable, submitted with a form</small>
+                    </div>
 
-                <div class="form-group">
-                    <label>Toggle via JS</label>
-                    <web-dropzone id="toggle-disabled" display-mode="detailed"></web-dropzone>
-                    <div class="controls" style="margin-top: 0.5rem;">
-                        <button onclick="document.getElementById('toggle-disabled').isDisabled = !document.getElementById('toggle-disabled').isDisabled">
-                            Toggle disabled
-                        </button>
+                    <div class="form-group">
+                        <div class="controls">
+                            <label title="Sets / removes the disabled attribute (el.isDisabled follows)."><input type="checkbox" id="toggle-disabled-switch" data-kmwc-attribute="toggle-disabled:disabled"> <code>disabled</code></label>
+                            <label title="Sets / removes the readonly attribute (el.isReadonly follows)."><input type="checkbox" id="toggle-readonly-switch" data-kmwc-attribute="toggle-disabled:readonly"> <code>readonly</code></label>
+                        </div>
+                        <web-dropzone id="toggle-disabled" display-mode="detailed"></web-dropzone>
                     </div>
                 </div>
-            </div>
+                <script type="module" data-kmwc-show>
+                    const createFile = (name, type = '') => new File([new Uint8Array(64)], name, { type });
+                    for (const id of ['state-disabled', 'state-readonly']) {
+                        document.getElementById(id).addFiles([createFile('report.pdf', 'application/pdf'), createFile('photo.jpg', 'image/jpeg')]);
+                    }
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- PROGRAMMATIC API -->
         <div class="card">
             <h2>DC16 · Programmatic API</h2>
-            <p>Methods and events let you drive the dropzone from your own code.</p>
+            <p>Methods and events let you drive the dropzone from your own code. Pick or drop files, then press the buttons — the log shows the events and the calls.</p>
 
-            <div class="form-group">
-                <label>Live event log</label>
-                <kmwc-demo>
-                    <web-dropzone id="api-demo" display-mode="detailed" accept="*/*"></web-dropzone>
-                    <div class="controls" style="margin-top: 0.75rem;">
-                        <button onclick="document.getElementById('api-demo').clear()">clear()</button>
-                        <button onclick="logFiles()">getFiles()</button>
-                    </div>
-                    <script type="module" data-kmwc-show>
-                        const el = document.getElementById('api-demo')
-                        const log = document.getElementById('api-log')
-                        const lines = []
-                        const append = (line) => {
-                            lines.push(line)
-                            if (lines.length > 10) lines.shift()
-                            log.textContent = lines.join('\n')
-                        }
-                        el.addEventListener('file-add',    e => append(`+ added    ${e.detail.file.name}`))
-                        el.addEventListener('file-remove', e => append(`- removed  ${e.detail.file.name}`))
-                        el.addEventListener('file-reject', e => append(`! rejected ${e.detail.rejectedFiles.length} file(s)`))
-                        el.addEventListener('change',      e => append(`~ change   now ${e.target.files.length} file(s)`))
-
-                        window.logFiles = () => {
-                            const files = el.files
-                            append(`getFiles() -> ${files.length} file(s): ${files.map(f => f.name).join(', ') || '(none)'}`)
-                        }
-                    </script>
-                </kmwc-demo>
-                <div class="output">
-                    <div class="output-label">Events:</div>
-                    <pre id="api-log">(none yet — drop or pick a file)</pre>
+            <kmwc-demo>
+                <div class="controls">
+                    <button type="button" id="api-demo-clear" data-kmwc-call="api-demo: clear()" data-kmwc-call-output="api-log"><code>clear()</code></button>
+                    <button type="button" id="api-demo-files"><code>files</code></button>
                 </div>
-            </div>
+                <web-dropzone id="api-demo" display-mode="detailed" accept="*/*"></web-dropzone>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="api-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="log-panel" id="api-log" data-empty="(none yet — drop or pick a file)"></div>
+                <script type="module" data-kmwc-show>
+                    import { appendLogLine } from '@keenmate/web-components-devkit/examples';
+
+                    const dropzone = document.getElementById('api-demo');
+                    const log = document.getElementById('api-log');
+                    // The details carry File objects and preview data URLs, so the log shows the names.
+                    dropzone.addEventListener('file-add', (event) => appendLogLine(log, { name: 'file-add', detail: event.detail.file.name, variant: 'success' }));
+                    dropzone.addEventListener('file-remove', (event) => appendLogLine(log, { name: 'file-remove', detail: event.detail.file.name }));
+                    dropzone.addEventListener('file-reject', (event) => appendLogLine(log, { name: 'file-reject', detail: `${event.detail.rejectedFiles.length} file(s)`, variant: 'danger' }));
+                    dropzone.addEventListener('change', () => appendLogLine(log, { name: 'change', detail: `now ${dropzone.files.length} file(s)`, variant: 'info' }));
+
+                    document.getElementById('api-demo-files').addEventListener('click', () => {
+                        const names = dropzone.files.map((file) => `${file.name} (${file.status})`);
+                        appendLogLine(log, { name: 'files', detail: `${names.length} file(s): ${names.join(', ') || '(none)'}` });
+                    });
+                </script>
+            </kmwc-demo>
 
             <p>The rest of the API, for reference:</p>
             <div class="code-block" data-language="js" data-kmwc-snippet>
@@ -697,58 +717,55 @@ const files = el.files       // current FileState[]</code></pre>
         <!-- CUSTOM FILE-TYPE ICONS -->
         <div class="card">
             <h2>DC17 · Custom file-type icons (<code>fileIcons</code> + <code>getFileIconCallback</code>)</h2>
-            <p>Each row's icon resolves from the file's <strong>category</strong> by default (Lucide glyphs). Override per <strong>extension</strong> or per <strong>category</strong> with the <code>fileIcons</code> map, or take full control with <code>getFileIconCallback</code>. Values follow the icon rule (markup, a built-in or hook name, an icon-font class list, or text) — this demo mixes an inline <strong>SVG</strong> (<code>.psd</code>), an <strong><code>&lt;img&gt;</code></strong> (<code>.fig</code>), and <strong>emoji</strong> (<code>.sketch</code>, the <code>archive</code> category, and the callback).</p>
+            <p>Each row's icon resolves from the file's <strong>category</strong> by default (Lucide glyphs). Override per <strong>extension</strong> or per <strong>category</strong> with the <code>fileIcons</code> map, or take full control with <code>getFileIconCallback</code>. Values follow the icon rule (markup, a built-in or hook name, an icon-font class list, or text) — this demo mixes an inline <strong>SVG</strong> (<code>.psd</code>), an <strong><code>&lt;img&gt;</code></strong> (<code>.fig</code>), and <strong>emoji</strong> (<code>.sketch</code>, the <code>archive</code> category, and the callback). Press <strong>Add sample files</strong>:
+                <code>hero.psd</code> → SVG · <code>ui.fig</code> → <code>&lt;img&gt;</code> · <code>logo.sketch</code> → 💎 ·
+                <code>assets.zip</code> → 📦 (archive category) · <code>invoice-*.pdf</code> → 🧾 (callback) ·
+                <code>photo.jpg</code> / <code>notes.txt</code> → built-in Lucide.</p>
 
-            <div class="form-group">
-                <label>Detailed list — overrides already applied</label>
-                <kmwc-demo>
-                    <web-dropzone id="icon-demo" display-mode="detailed" accept="*/*" auto-upload="false"></web-dropzone>
-                    <div class="controls" style="margin-top: 0.75rem;">
-                        <button onclick="seedIconDemo()">Add sample files</button>
-                        <button onclick="document.getElementById('icon-demo').clear()">clear()</button>
-                    </div>
-                    <script type="module" data-kmwc-show>
-                        const el = document.getElementById('icon-demo')
-                        // Lucide `palette`, sized to 1em by the component's icon-slot CSS.
-                        const PSD_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`
-                        // Full-colour <img> via a data-URI SVG (single-quoted attrs + named colours so no
-                        // `"` or `#` breaks the URI), inline-sized to 1em to match the glyphs.
-                        const FIG_IMG = `<img alt="" style="width:1em;height:1em" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='9' cy='6' r='3' fill='tomato'/><circle cx='9' cy='18' r='3' fill='mediumseagreen'/><rect x='6' y='9' width='6' height='6' rx='3' fill='mediumpurple'/><circle cx='15' cy='12' r='3' fill='orange'/></svg>">`
+            <kmwc-demo>
+                <div class="controls">
+                    <button type="button" id="icon-demo-seed">Add sample files</button>
+                    <button type="button" id="icon-demo-clear" data-kmwc-call="icon-demo: clear()"><code>clear()</code></button>
+                </div>
+                <web-dropzone id="icon-demo" display-mode="detailed" accept="*/*" auto-upload="false"></web-dropzone>
+                <script type="module" data-kmwc-show>
+                    const dropzone = document.getElementById('icon-demo');
+                    // Lucide `palette`, sized to 1em by the component's icon-slot CSS.
+                    const PSD_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>`;
+                    // Full-colour <img> via a data-URI SVG (single-quoted attrs + named colours so no
+                    // `"` or `#` breaks the URI), inline-sized to 1em to match the glyphs.
+                    const FIG_IMG = `<img alt="" style="width:1em;height:1em" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='9' cy='6' r='3' fill='tomato'/><circle cx='9' cy='18' r='3' fill='mediumseagreen'/><rect x='6' y='9' width='6' height='6' rx='3' fill='mediumpurple'/><circle cx='15' cy='12' r='3' fill='orange'/></svg>">`;
 
-                        // Keyed by EXTENSION (leading dot optional, case-insensitive) OR CATEGORY.
-                        // Extension keys win over category keys, which win over the built-in icon.
-                        el.fileIcons = {
-                            psd: PSD_SVG,     // extension → inline SVG
-                            fig: FIG_IMG,     // extension → <img>
-                            sketch: '💎',     // extension → emoji
-                            archive: '📦',    // whole CATEGORY → emoji
-                        }
+                    // Keyed by EXTENSION (leading dot optional, case-insensitive) OR CATEGORY.
+                    // Extension keys win over category keys, which win over the built-in icon.
+                    dropzone.fileIcons = {
+                        psd: PSD_SVG,     // extension → inline SVG
+                        fig: FIG_IMG,     // extension → <img>
+                        sketch: '💎',     // extension → emoji
+                        archive: '📦',    // whole CATEGORY → emoji
+                    };
 
-                        // Consulted BEFORE the map. Return an icon value to use it, or null to fall through.
-                        el.getFileIconCallback = ({ file }) => /^invoice/i.test(file.name) ? '🧾' : null
+                    // Consulted BEFORE the map. Return an icon value to use it, or null to fall through.
+                    dropzone.getFileIconCallback = ({ file }) => /^invoice/i.test(file.name) ? '🧾' : null;
 
-                        window.seedIconDemo = () => {
-                            const mk = (name, type = '') => new File([new Uint8Array(64)], name, { type })
-                            el.addFiles([
-                                mk('hero.psd'),
-                                mk('ui.fig'),
-                                mk('logo.sketch'),
-                                mk('assets.zip', 'application/zip'),
-                                mk('invoice-2026-09.pdf', 'application/pdf'),
-                                mk('photo.jpg', 'image/jpeg'),
-                                mk('notes.txt', 'text/plain'),
-                            ])
-                        }
-                    </script>
-                </kmwc-demo>
-                <p style="margin-top:0.5rem; color: var(--text-muted, #64748b); font-size: 0.85rem;">
-                    <code>hero.psd</code> → SVG · <code>ui.fig</code> → <code>&lt;img&gt;</code> · <code>logo.sketch</code> → 💎 ·
-                    <code>assets.zip</code> → 📦 (archive category) · <code>invoice-*.pdf</code> → 🧾 (callback) ·
-                    <code>photo.jpg</code> / <code>notes.txt</code> → built-in Lucide.
-                </p>
+                    const createFile = (name, type = '') => new File([new Uint8Array(64)], name, { type });
+                    document.getElementById('icon-demo-seed').addEventListener('click', () => {
+                        dropzone.addFiles([
+                            createFile('hero.psd'),
+                            createFile('ui.fig'),
+                            createFile('logo.sketch'),
+                            createFile('assets.zip', 'application/zip'),
+                            createFile('invoice-2026-09.pdf', 'application/pdf'),
+                            createFile('photo.jpg', 'image/jpeg'),
+                            createFile('notes.txt', 'text/plain'),
+                        ]);
+                    });
+                </script>
+            </kmwc-demo>
+
+            <div class="note warning">
+                <p>⚠️ Icon values are inserted as <strong>raw HTML</strong> (<code>innerHTML</code>) and are <strong>NOT sanitized</strong>. Only pass markup you control — never untrusted / user-supplied strings.</p>
             </div>
-
-            <p class="note warning">⚠️ Icon values are inserted as <strong>raw HTML</strong> (<code>innerHTML</code>) and are <strong>NOT sanitized</strong>. Only pass markup you control — never untrusted / user-supplied strings.</p>
         </div>
 
         <!-- PAGE-WIDE LABELS + ANNOUNCEMENTS -->
@@ -758,15 +775,22 @@ const files = el.files       // current FileState[]</code></pre>
             <p>The <code>ariaLabels.announce*</code> keys are what a screen reader hears (core <code>announce()</code>, the page's one polite live region): one message per drop / pick, each rejection, a finished upload batch, a removal. The log below shows the live region's text as it changes. <code>''</code> silences one announcement.</p>
 
             <kmwc-demo>
-                <web-dropzone id="page-labels-demo" display-mode="detailed" accept="image/*,.pdf" max-file-count="3"></web-dropzone>
                 <div class="controls">
                     <button type="button" class="btn-outline" id="page-labels-cs">Czech, page-wide</button>
-                    <button type="button" class="btn-outline" id="page-labels-mute">Silence ariaLabels.announceRemoved</button>
-                    <button type="button" class="btn-outline" id="page-labels-reset">English (null)</button>
+                    <button type="button" class="btn-outline" id="page-labels-mute">Silence <code>ariaLabels.announceRemoved</code></button>
+                    <button type="button" class="btn-outline" id="page-labels-reset">English (<code>null</code>)</button>
+                </div>
+                <web-dropzone id="page-labels-demo" display-mode="detailed" accept="image/*,.pdf" max-file-count="3"></web-dropzone>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="page-labels-log">Clear log</button>
+                        </div>
+                    </div>
                 </div>
                 <div id="page-labels-log" class="log-panel" data-empty="Add, reject (not an image / PDF) or remove a file — the announcements show here."></div>
                 <script type="module" data-kmwc-show>
-                    import { appendLogLine } from '@keenmate/web-components-devkit/examples'
+                    import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
                     const CZECH = {
                         locale: 'cs-CZ',
@@ -777,22 +801,23 @@ const files = el.files       // current FileState[]</code></pre>
                             'web-dropzone.ariaLabels.announceUploadDone': 'Nahráno souborů: {ctx.count}',
                             'web-dropzone.ariaLabels.announceRemoved': '{ctx.name} odebrán',
                         },
-                    }
-                    document.getElementById('page-labels-cs').onclick = () => { window.components.locale = CZECH }
-                    document.getElementById('page-labels-mute').onclick = () => {
-                        const current = window.components.locale ?? {}
-                        window.components.locale = { ...current, labels: { ...current.labels, 'web-dropzone.ariaLabels.announceRemoved': '' } }
-                    }
-                    document.getElementById('page-labels-reset').onclick = () => { window.components.locale = null }
+                    };
+                    // window.components.locale is page state, not an element — these stay scripted.
+                    document.getElementById('page-labels-cs').addEventListener('click', () => { window.components.locale = CZECH; });
+                    document.getElementById('page-labels-mute').addEventListener('click', () => {
+                        const current = window.components.locale ?? {};
+                        window.components.locale = { ...current, labels: { ...current.labels, 'web-dropzone.ariaLabels.announceRemoved': '' } };
+                    });
+                    document.getElementById('page-labels-reset').addEventListener('click', () => { window.components.locale = null; });
 
                     // Mirror core's live region ([data-km-announcer]) into the log.
-                    const log = document.getElementById('page-labels-log')
-                    let lastText = ''
+                    const log = document.getElementById('page-labels-log');
+                    let lastText = '';
                     new MutationObserver(() => {
-                        const text = document.querySelector('[data-km-announcer="polite"]')?.textContent ?? ''
-                        if (text && text !== lastText) appendLogLine(log, { name: 'announce', detail: text, variant: 'info' })
-                        lastText = text
-                    }).observe(document.body, { childList: true, subtree: true, characterData: true })
+                        const text = document.querySelector('[data-km-announcer="polite"]')?.textContent ?? '';
+                        if (text && text !== lastText) appendLogLine(log, { name: 'announce', detail: text, variant: 'info' });
+                        lastText = text;
+                    }).observe(document.body, { childList: true, subtree: true, characterData: true });
                 </script>
             </kmwc-demo>
 
@@ -813,6 +838,9 @@ const files = el.files       // current FileState[]</code></pre>
             <p>Every icon input follows core's one icon rule (<code>renderIcon</code>), first match wins: a value starting with <code>&lt;</code> is markup (inserted raw); a built-in name like <code>delete</code> (<code>check</code>, <code>close</code>, <code>download</code>, …) is a glyph masked from the <code>--base-icon-delete</code> token and drawn in <code>currentColor</code>; any other name goes to the element's <code>renderIconCallback</code>, then the page-wide <code>window.components.renderIconCallback</code>; unanswered, an ASCII class list (<code>fa-solid fa-trash</code>) becomes an icon-font <code>&lt;i&gt;</code>; anything else (an emoji) is text. Restyle a built-in once through its token — on <code>:root</code> for the page, or on one element as here.</p>
 
             <kmwc-demo>
+                <div class="controls">
+                    <button type="button" class="btn-outline" id="icon-names-add">Add a file</button>
+                </div>
                 <web-dropzone
                     id="icon-names-demo"
                     display-mode="detailed"
@@ -822,9 +850,11 @@ const files = el.files       // current FileState[]</code></pre>
                     remove-icon="delete"
                     style="--base-icon-delete: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E&quot;)">
                 </web-dropzone>
-                <div class="controls">
-                    <button type="button" class="btn-outline" onclick="document.getElementById('icon-names-demo').addFiles([new File(['x'], 'report.pdf', { type: 'application/pdf' })])">Add a file</button>
-                </div>
+                <script type="module" data-kmwc-show>
+                    document.getElementById('icon-names-add').addEventListener('click', () => {
+                        document.getElementById('icon-names-demo').addFiles([new File(['x'], 'report.pdf', { type: 'application/pdf' })]);
+                    });
+                </script>
             </kmwc-demo>
 
             <table class="reference-table">
@@ -839,187 +869,14 @@ const files = el.files       // current FileState[]</code></pre>
             </table>
         </div>
 
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
-
-
-    <script type="module" src="/examples-shared-toast.js"></script>
     <script type="module">
+        // The demos' "server": every dropzone on the page uploads through the shared simulator, so
+        // accepted files progress (and a fifth of them fail, to show the error / retry path).
         import { simulateUpload } from '/examples-shared.js';
+        import { attachControlsPersistence } from '@keenmate/web-components-devkit/examples';
 
-        // Toast rejections so the user can see what falls out of validation.
-        const REJECTION_LABEL = {
-            count:     'Too many files',
-            size:      'Size limit',
-            type:      'Type not accepted',
-            duplicate: 'Duplicate filename',
-            custom:    'Rejected'
-        };
-        for (const dz of document.querySelectorAll('web-dropzone')) {
-            dz.uploadFileCallback = simulateUpload({ bucket: 'display', durationMs: 3000, failRate: 0.2 });
-            dz.addEventListener('file-reject', (e) => {
-                const groups = new Map();
-                for (const r of e.detail.rejectedFiles) {
-                    const code = r.validation.code || 'custom';
-                    if (!groups.has(code)) groups.set(code, []);
-                    groups.get(code).push(r);
-                }
-                for (const [code, items] of groups) {
-                    const title = REJECTION_LABEL[code] || 'Rejected';
-                    const sample = items[0].validation.error || items[0].file.name;
-                    const more = items.length > 1 ? ` (+${items.length - 1} more)` : '';
-                    toast.warn(`${sample}${more}`, { title });
-                }
-            });
+        for (const dropzone of document.querySelectorAll('web-dropzone')) {
+            dropzone.uploadFileCallback = simulateUpload({ bucket: 'display', durationMs: 3000, failRate: 0.2 });
         }
-
-        // list-appearance="none" demo — caller reads .files themselves
-        const listNoneEl = document.getElementById('list-none')
-        const listNoneOut = document.getElementById('list-none-out')
-        listNoneEl.addEventListener('change', () => {
-            const files = listNoneEl.files
-            listNoneOut.textContent = files.length
-                ? `${files.length} file(s): ${files.map(f => f.name).join(', ')}`
-                : '(none)'
-        })
-
-        // ── Composable controls demo ──────────────────────────────────────
-        // Drive the `controls` / `item-controls` attributes from the checkbox
-        // panel. When every box in a group is checked we DROP the attribute
-        // (absent = render all, the natural default) rather than spell out the
-        // full list — so the live readout mirrors how you'd actually author it.
-        // Selections persist in localStorage so a reload restores the panel.
-        const cd = document.getElementById('controls-demo')
-        const cdAttrs = document.getElementById('controls-demo-attrs')
-        const cdPanel = cd.closest('.card')
-        const CD_STORE_KEY = 'wzd:examples:controls-demo'
-        const ALL_CTRL = ['picker', 'list', 'overall-progress']
-        const ALL_ITEM = ['icon', 'name', 'size', 'type', 'progress', 'status', 'action', 'remove']
-        const cdBoxes = () => cdPanel.querySelectorAll('[data-ctrl], [data-item]')
-        const boxKey = (c) => (c.dataset.ctrl ? 'ctrl:' : 'item:') + (c.dataset.ctrl ?? c.dataset.item)
-        const checked = (attr) => Array.from(cdPanel.querySelectorAll(`[data-${attr}]`))
-            .filter(c => c.checked).map(c => c.dataset[attr])
-        const apply = (name, chosen, all) => {
-            if (chosen.length === all.length) cd.removeAttribute(name)
-            else cd.setAttribute(name, chosen.join(','))
-        }
-        const saveControls = () => {
-            const state = {}
-            for (const c of cdBoxes()) state[boxKey(c)] = c.checked
-            try { localStorage.setItem(CD_STORE_KEY, JSON.stringify(state)) } catch {}
-        }
-        const restoreControls = () => {
-            let state
-            try { state = JSON.parse(localStorage.getItem(CD_STORE_KEY) || 'null') } catch {}
-            if (!state) return
-            for (const c of cdBoxes()) {
-                const k = boxKey(c)
-                if (k in state) c.checked = !!state[k]
-            }
-        }
-        const syncControls = () => {
-            apply('controls', checked('ctrl'), ALL_CTRL)
-            apply('item-controls', checked('item'), ALL_ITEM)
-            cdAttrs.textContent =
-                `controls="${cd.getAttribute('controls') ?? '(all)'}"  item-controls="${cd.getAttribute('item-controls') ?? '(all)'}"`
-        }
-        for (const box of cdBoxes()) {
-            box.addEventListener('change', () => { saveControls(); syncControls() })
-        }
-        restoreControls()
-        syncControls()
-
-        // ── Grid tuning — live CSS-variable control panel ─────────────────
-        // Each control writes a `--dz-*` custom property (or the
-        // `max-visible-file-count` attribute) straight onto the element, so the
-        // grid reshapes on `input`. The readout mirrors exactly what you'd
-        // author in your own stylesheet.
-        const gt = document.getElementById('grid-tune')
-        const $ = (id) => document.getElementById(id)
-        const gtEls = {
-            mode: $('gt-mode'), min: $('gt-min'), cols: $('gt-cols'),
-            gap: $('gt-gap'), aspect: $('gt-aspect'), radius: $('gt-radius'),
-            layout: $('gt-layout'), fit: $('gt-fit'), rowh: $('gt-rowh'), status: $('gt-status'),
-            visible: $('gt-visible'), height: $('gt-height'),
-        }
-        const gtSyncModeRows = () => {
-            const mode = gtEls.mode.value
-            for (const row of gt.closest('.card').querySelectorAll('.tune-row[data-when]')) {
-                row.classList.toggle('is-off', row.dataset.when !== mode)
-            }
-            // In natural layout the column tracks are ignored (flex-wrap, not
-            // grid) — dim the whole columns fieldset so that's obvious.
-            const natural = gtEls.layout.value === 'natural'
-            gtEls.mode.closest('.ctrl-panel').classList.toggle('is-off', natural)
-            for (const row of gt.closest('.card').querySelectorAll('.tune-row[data-when-layout]')) {
-                row.classList.toggle('is-off', row.dataset.whenLayout !== gtEls.layout.value)
-            }
-        }
-        const gtApply = () => {
-            const mode = gtEls.mode.value
-            const layout = gtEls.layout.value
-            const columns = mode === 'fixed'
-                ? `repeat(${gtEls.cols.value}, 1fr)`
-                : `repeat(auto-fill, minmax(${gtEls.min.value}px, 1fr))`
-            const gap = `${gtEls.gap.value}px`
-            const aspect = gtEls.aspect.value
-            const radius = `${gtEls.radius.value}px`
-            const fit = gtEls.fit.value
-            const rowh = `${gtEls.rowh.value}px`
-            const height = Number(gtEls.height.value)
-
-            gt.style.setProperty('--dz-preview-grid-columns', columns)
-            gt.style.setProperty('--dz-preview-grid-gap', gap)
-            gt.style.setProperty('--dz-preview-item-aspect-ratio', aspect)
-            gt.style.setProperty('--dz-preview-item-border-radius', radius)
-            gt.style.setProperty('--dz-preview-item-object-fit', fit)
-            gt.style.setProperty('--dz-preview-row-height', rowh)
-            if (height > 0) gt.style.setProperty('--dz-file-list-max-height', `${height}px`)
-            else gt.style.removeProperty('--dz-file-list-max-height')
-            gt.setAttribute('grid-layout', layout)
-            gt.setAttribute('grid-status', gtEls.status.value)
-            gt.setAttribute('max-visible-file-count', gtEls.visible.value)
-
-            // Value labels
-            $('gt-min-v').textContent = `${gtEls.min.value}px`
-            $('gt-cols-v').textContent = gtEls.cols.value
-            $('gt-gap-v').textContent = gap
-            $('gt-radius-v').textContent = radius
-            $('gt-rowh-v').textContent = rowh
-            $('gt-visible-v').textContent = gtEls.visible.value
-            $('gt-height-v').textContent = height > 0 ? `${height}px` : 'none'
-
-            // Copy-pasteable readout — only the tokens that apply to this layout.
-            const lines = []
-            if (layout === 'natural') {
-                lines.push(`--dz-preview-row-height: ${rowh};`)
-                lines.push(`--dz-preview-grid-gap: ${gap};`)
-                lines.push(`--dz-preview-item-border-radius: ${radius};`)
-            } else {
-                lines.push(`--dz-preview-grid-columns: ${columns};`)
-                lines.push(`--dz-preview-grid-gap: ${gap};`)
-                lines.push(`--dz-preview-item-aspect-ratio: ${aspect};`)
-                lines.push(`--dz-preview-item-border-radius: ${radius};`)
-                lines.push(`--dz-preview-item-object-fit: ${fit};`)
-            }
-            if (height > 0) lines.push(`--dz-file-list-max-height: ${height}px;`)
-            lines.push(`\ngrid-layout="${layout}"  grid-status="${gtEls.status.value}"  max-visible-file-count="${gtEls.visible.value}"`)
-            $('gt-readout').textContent = lines.join('\n')
-        }
-        for (const el of Object.values(gtEls)) {
-            el.addEventListener('input', () => {
-                if (el === gtEls.mode || el === gtEls.layout) gtSyncModeRows()
-                gtApply()
-            })
-        }
-        gtSyncModeRows()
-        gtApply()
-
-        // DC15 · Disabled / Readonly States — prefilled through the API (it works under both)
-        for (const id of ['state-disabled', 'state-readonly']) {
-            const mk = (name, type = '') => new File([new Uint8Array(64)], name, { type })
-            document.getElementById(id).addFiles([mk('report.pdf', 'application/pdf'), mk('photo.jpg', 'image/jpeg')])
-        }
-
+        attachControlsPersistence('display');
     </script>

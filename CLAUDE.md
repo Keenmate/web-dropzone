@@ -133,7 +133,7 @@ A file upload web component with drag-drop support, file previews, validation, a
 ├── index.html, examples-*.html  (devkit fragment pages — the examples site)
 ├── examples-local.css         (page rules the devkit kit doesn't have: tone tints, .demo-toggle, .theme-card)
 ├── examples-shared.js         (simulateUpload, wireQueueControlButton — dropzone demo helpers)
-├── examples-shared-toast.js   (in-page toast service, loaded as a module)
+├── examples-data/            (demo modules the pages' shown scripts import: rejection log, form data, …)
 ├── test/*.html  e2e/          (Playwright fixtures + specs — the fixtures import /src/index.ts, aliased)
 ├── package.json               (workspaces root, private; package.json#kmwc configures the devkit)
 ├── tsconfig.json / tsconfig.base.json
