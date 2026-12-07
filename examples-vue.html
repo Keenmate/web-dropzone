@@ -50,16 +50,6 @@
             background: var(--kmwc-accent-color);
         }
         .vu-row__actions { display: flex; gap: 0.35rem; }
-        .vu-row__action {
-            border: 1px solid var(--kmwc-border-color-strong);
-            background: var(--kmwc-main-bg);
-            border-radius: 6px;
-            padding: 0.25rem 0.5rem;
-            font-size: 0.75rem;
-            color: var(--kmwc-text-color-2);
-            cursor: pointer;
-        }
-        .vu-row__action:hover { background: var(--kmwc-hover-bg); }
         .vu-empty {
             padding: 2rem 1rem;
             text-align: center;
@@ -97,7 +87,7 @@
         }
     </style>
 
-        <section class="example-section">
+        <div class="card">
             <h2>VU01 · What you need to tell Vue about custom elements</h2>
             <p>Vue treats unknown tags as components by default and warns when it can't resolve them. Tell the compiler that <code>web-dropzone*</code> tags are custom elements via <code>app.config.compilerOptions.isCustomElement</code>, and they pass through as native DOM. From there it's plain Vue reactivity: a <code>ref</code> for the store element, a <code>ref</code> for the file array, and a <code>computed</code> for whatever derived state the UI needs.</p>
             <div class="note">
@@ -108,9 +98,9 @@
                     <li><code>computed</code> drives the stats grid; <code>v-for</code> with a <code>:key</code> keyed by <code>file.id</code> avoids row churn.</li>
                 </ul>
             </div>
-        </section>
+        </div>
 
-        <section class="example-section">
+        <div class="card">
             <h2>VU02 · Live demo</h2>
             <p>The Vue app below renders the picker, the file list, and a stats grid that updates reactively on every coalesced event tick. Pause / resume / retry buttons call directly into the store's imperative API.</p>
             <p>The code under the demo is the whole page script — exactly as it runs here.</p>
@@ -118,40 +108,7 @@
                 <div id="vue-root"></div>
                 <script type="module" data-kmwc-show>
                 import { createApp, ref, computed, onMounted, onBeforeUnmount } from 'https://esm.sh/vue@3/dist/vue.esm-browser.js'
-
-                function simulateUpload({ durationMs = 4000, failureRate = 0 } = {}) {
-                    return ({ file, setProgress, signal, startPercent }) => new Promise((resolve, reject) => {
-                        const startPct = startPercent
-                        if (startPct >= 100) {
-                            resolve({ metadata: { uploadedAt: new Date().toISOString() } })
-                            return
-                        }
-                        const remainingPct = 100 - startPct
-                        const remainingMs = durationMs * (remainingPct / 100)
-                        const start = performance.now()
-                        let aborted = false
-                        signal?.addEventListener('abort', () => {
-                            aborted = true
-                            reject(new DOMException('Aborted', 'AbortError'))
-                        })
-                        const tick = () => {
-                            if (aborted) return
-                            const elapsed = performance.now() - start
-                            const pct = Math.min(100, startPct + remainingPct * (elapsed / remainingMs))
-                            setProgress(pct)
-                            if (pct >= 100) {
-                                if (Math.random() < failureRate) {
-                                    reject(new Error('Simulated upload failure'))
-                                } else {
-                                    resolve({ metadata: { uploadedAt: new Date().toISOString() } })
-                                }
-                                return
-                            }
-                            requestAnimationFrame(tick)
-                        }
-                        requestAnimationFrame(tick)
-                    })
-                }
+                import { simulateUpload } from './examples-shared.js'
 
                 const iconFor = (status) => ({
                     pending: '⏳', uploading: '⬆️', paused: '⏸️',
@@ -206,7 +163,7 @@
                                 <span :class="['vu-row__status', 'vu-row__status--' + f.status]">{{ f.status }}</span>
                                 <span class="vu-row__bar"><span class="vu-row__bar-fill" :style="{ width: f.progress + '%' }"></span></span>
                                 <span class="vu-row__actions">
-                                    <button v-if="actionLabel(f.status)" class="vu-row__action" @click="rowAction(f)">{{ actionLabel(f.status) }}</button>
+                                    <button v-if="actionLabel(f.status)" class="btn-secondary btn-sm" @click="rowAction(f)">{{ actionLabel(f.status) }}</button>
                                 </span>
                             </div>
                         </div>
@@ -226,8 +183,4 @@
                 app.mount('#vue-root')
                 </script>
             </kmwc-demo>
-        </section>
-
-        <footer>
-            <p>Web Dropzone · <a href="https://github.com/keenmate/web-dropzone">GitHub</a> · <a href="examples-architecture.html">Architecture</a></p>
-        </footer>
+        </div>

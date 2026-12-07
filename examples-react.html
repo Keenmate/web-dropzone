@@ -65,16 +65,6 @@
             font-size: 0.85rem;
         }
         .rx-row__actions { display: flex; gap: 0.35rem; }
-        .rx-row__action {
-            border: 1px solid var(--kmwc-border-color-strong);
-            background: var(--kmwc-main-bg);
-            border-radius: 6px;
-            padding: 0.25rem 0.5rem;
-            font-size: 0.75rem;
-            color: var(--kmwc-text-color-2);
-            cursor: pointer;
-        }
-        .rx-row__action:hover { background: var(--kmwc-hover-bg); }
         .rx-empty {
             padding: 2rem 1rem;
             text-align: center;
@@ -83,29 +73,9 @@
             border: 1px dashed var(--kmwc-border-color-strong);
             border-radius: 8px;
         }
-        .rx-toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-        .rx-toolbar button {
-            border: 1px solid var(--kmwc-border-color-strong);
-            background: var(--kmwc-main-bg);
-            border-radius: 6px;
-            padding: 0.4rem 0.85rem;
-            font-size: 0.85rem;
-            color: var(--kmwc-text-color-2);
-            cursor: pointer;
-        }
-        .rx-toolbar button:hover { background: var(--kmwc-hover-bg); }
-        .rx-toolbar button:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
     </style>
 
-        <section class="example-section">
+        <div class="card">
             <h2>RC01 · Why headless mode unlocks React patterns</h2>
             <p>React expects to own the DOM it manages. With <code>render-mode="headless"</code> the dropzone steps back: it holds <code>FileState[]</code>, dispatches events, and lets your component own the rendering. The native <code>&lt;web-dropzone-picker&gt;</code> satellite is still used as the drop surface, because re-implementing drag-and-drop in React would mean re-implementing a feature web-dropzone already ships.</p>
             <div class="note">
@@ -119,11 +89,11 @@
             <p>This demo uses <a href="https://github.com/developit/htm" target="_blank">htm</a> for tagged-template JSX so the page works without a build step. With Babel or a real bundler you'd write the same code in regular JSX.</p>
             <p><strong>Heads-up:</strong> htm passes attribute names through verbatim, so you still write <code>className</code> (not <code>class</code>) and <code>onClick</code> (not <code>onclick</code>) — anything React expects. <code>class</code> is silently dropped by React, which means CSS classes vanish and styled elements like the progress bar end up invisible.</p>
             <p><strong>CSS transitions on the progress bar:</strong> avoid <code>transition: width Xms</code> on the bar fill. <code>files-change</code> fires ≈ 60 Hz during an upload, so a 180 ms transition makes the bar lag the numeric % by ~11 frames — looks like the bar is barely moving while the text shoots ahead. Drive the width directly from a CSS custom property on the row and skip the transition; React's per-event commits already give you smooth motion.</p>
-        </section>
+        </div>
 
-        <section class="example-section">
+        <div class="card">
             <h2>RC02 · Live demo</h2>
-            <p>The React tree below renders the picker, list, and a toolbar with <em>pause all / resume all / retry all / clear</em>. Drop a few files and watch React re-render on every coalesced <code>files-change</code> event.</p>
+            <p>The React tree below renders a toolbar with <em>pause all / resume all / retry all / clear</em>, the picker and the list. Drop a few files and watch React re-render on every coalesced <code>files-change</code> event.</p>
             <p>The code under the demo is the whole page script (htm flavour) — exactly as it runs here.</p>
             <kmwc-demo>
                 <div id="react-root"></div>
@@ -136,41 +106,8 @@
                 import React, { useEffect, useRef, useState } from 'https://esm.sh/react@18'
                 import { createRoot } from 'https://esm.sh/react-dom@18/client'
                 import htm from 'https://esm.sh/htm@3'
+                import { simulateUpload } from './examples-shared.js'
                 const html = htm.bind(React.createElement)
-
-                function simulateUpload({ durationMs = 4000, failureRate = 0 } = {}) {
-                    return ({ file, setProgress, signal, startPercent }) => new Promise((resolve, reject) => {
-                        const startPct = startPercent
-                        if (startPct >= 100) {
-                            resolve({ metadata: { uploadedAt: new Date().toISOString() } })
-                            return
-                        }
-                        const remainingPct = 100 - startPct
-                        const remainingMs = durationMs * (remainingPct / 100)
-                        const start = performance.now()
-                        let aborted = false
-                        signal?.addEventListener('abort', () => {
-                            aborted = true
-                            reject(new DOMException('Aborted', 'AbortError'))
-                        })
-                        const tick = () => {
-                            if (aborted) return
-                            const elapsed = performance.now() - start
-                            const pct = Math.min(100, startPct + remainingPct * (elapsed / remainingMs))
-                            setProgress(pct)
-                            if (pct >= 100) {
-                                if (Math.random() < failureRate) {
-                                    reject(new Error('Simulated upload failure'))
-                                } else {
-                                    resolve({ metadata: { uploadedAt: new Date().toISOString() } })
-                                }
-                                return
-                            }
-                            requestAnimationFrame(tick)
-                        }
-                        requestAnimationFrame(tick)
-                    })
-                }
 
                 const iconFor = (status) => ({
                     pending: '⏳', uploading: '⬆️', paused: '⏸️',
@@ -214,6 +151,12 @@
                     const anyError     = files.some((f) => f.status === 'error')
 
                     return html`
+                        <div className="controls">
+                            <button onClick=${callAll('pauseAll')} disabled=${!anyUploading}><code>pauseAll()</code></button>
+                            <button onClick=${callAll('resumeAll')} disabled=${!anyPaused}><code>resumeAll()</code></button>
+                            <button onClick=${callAll('retryAll')} disabled=${!anyError}><code>retryAll()</code></button>
+                            <button onClick=${callAll('clear')} disabled=${files.length === 0}><code>clear()</code></button>
+                        </div>
                         <web-dropzone ref=${storeRef} id="rx-store" render-mode="headless" multiple max-file-count="6"></web-dropzone>
                         <web-dropzone-picker for="rx-store" selector-appearance="card" labels='{"labels.prompt": "Drop files for React"}'></web-dropzone-picker>
 
@@ -230,20 +173,15 @@
                                         </span>
                                         <span className="rx-row__pct">${f.progress.toFixed(1)}%</span>
                                         <span className="rx-row__actions">
-                                            ${actionLabel(f.status) && html`<button className="rx-row__action" onClick=${() => rowAction(f)}>${actionLabel(f.status)}</button>`}
+                                            ${actionLabel(f.status) && html`<button className="btn-secondary btn-sm" onClick=${() => rowAction(f)}>${actionLabel(f.status)}</button>`}
                                         </span>
                                     </div>
                                 `)}
                             </div>`}
 
-                        <div className="rx-toolbar">
-                            <button onClick=${callAll('pauseAll')} disabled=${!anyUploading}>Pause all</button>
-                            <button onClick=${callAll('resumeAll')} disabled=${!anyPaused}>Resume all</button>
-                            <button onClick=${callAll('retryAll')} disabled=${!anyError}>Retry all</button>
-                            <button onClick=${callAll('clear')} disabled=${files.length === 0}>Clear</button>
-                            <span style=${{ marginLeft: 'auto', alignSelf: 'center', fontSize: '0.85rem', color: 'var(--kmwc-text-color-2)', fontVariantNumeric: 'tabular-nums' }}>
-                                files-change received: <strong>${eventCount}</strong>
-                            </span>
+                        <div className="output">
+                            <div className="output-label">files-change received:</div>
+                            <pre>${eventCount}</pre>
                         </div>
                     `
                 }
@@ -251,8 +189,4 @@
                 createRoot(document.getElementById('react-root')).render(React.createElement(Uploader))
                 </script>
             </kmwc-demo>
-        </section>
-
-        <footer>
-            <p>Web Dropzone · <a href="https://github.com/keenmate/web-dropzone">GitHub</a> · <a href="examples-architecture.html">Architecture</a></p>
-        </footer>
+        </div>

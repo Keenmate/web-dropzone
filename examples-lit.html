@@ -44,16 +44,6 @@
             display: flex;
             gap: 0.35rem;
         }
-        .lit-row__action {
-            border: 1px solid var(--kmwc-border-color-strong);
-            background: var(--kmwc-main-bg);
-            border-radius: 6px;
-            padding: 0.25rem 0.5rem;
-            font-size: 0.75rem;
-            color: var(--kmwc-text-color-2);
-            cursor: pointer;
-        }
-        .lit-row__action:hover { background: var(--kmwc-hover-bg); }
         .lit-empty {
             padding: 2rem 1rem;
             text-align: center;
@@ -75,7 +65,7 @@
         .lit-summary strong { color: var(--kmwc-text-color-1); }
     </style>
 
-        <section class="example-section">
+        <div class="card">
             <h2>LT01 · Why Lit + headless mode is a natural fit</h2>
             <p>Web-dropzone is already a custom element, so it composes inside a Lit component the same way any other element does. With <code>render-mode="headless"</code> the store stops rendering its own list — your Lit element subscribes to the <code>files-change</code> event and reactivity does the rest. The native <code>&lt;web-dropzone-picker&gt;</code> satellite still handles drag/drop so you keep the polished picker UI for free.</p>
             <div class="note">
@@ -86,53 +76,17 @@
                     <li>Your <code>LitElement</code> stores <code>@state() files</code>, subscribes once in <code>firstUpdated</code>, and re-renders on every event.</li>
                 </ul>
             </div>
-        </section>
+        </div>
 
-        <section class="example-section">
+        <div class="card">
             <h2>LT02 · Live demo</h2>
             <p>The <code>&lt;lit-uploader&gt;</code> below uses <code>createRenderRoot()</code> to opt into light-DOM rendering so the satellite's <code>for=""</code> resolution (via <code>document.getElementById</code>) works without extra plumbing. Drop a few files — the list, summary line, and per-row pause/resume/retry are all driven by Lit reactive state.</p>
-            <p>The code under the demo is the whole page script — the component, its helpers and the <code>customElements.define</code> — exactly as it runs here.</p>
+            <p>The code under the demo is the whole page script — the component, its helpers and the <code>customElements.define</code> — exactly as it runs here; <code>simulateUpload</code> is the examples' shared fake upload (<code>examples-shared.js</code>).</p>
             <kmwc-demo>
                 <lit-uploader></lit-uploader>
                 <script type="module" data-kmwc-show>
                 import { LitElement, html } from 'https://esm.sh/lit@3'
-
-                // Shared simulated upload — supports resume via ctx.startPercent
-                // so pause/resume picks up from where the bytes stopped instead of
-                // restarting at 0. Same shape as examples-architecture.html.
-                function simulateUpload({ durationMs = 4000, failureRate = 0 } = {}) {
-                    return ({ file, setProgress, signal, startPercent }) => new Promise((resolve, reject) => {
-                        const startPct = startPercent
-                        if (startPct >= 100) {
-                            resolve({ metadata: { uploadedAt: new Date().toISOString() } })
-                            return
-                        }
-                        const remainingPct = 100 - startPct
-                        const remainingMs = durationMs * (remainingPct / 100)
-                        const start = performance.now()
-                        let aborted = false
-                        signal?.addEventListener('abort', () => {
-                            aborted = true
-                            reject(new DOMException('Aborted', 'AbortError'))
-                        })
-                        const tick = () => {
-                            if (aborted) return
-                            const elapsed = performance.now() - start
-                            const pct = Math.min(100, startPct + remainingPct * (elapsed / remainingMs))
-                            setProgress(pct)
-                            if (pct >= 100) {
-                                if (Math.random() < failureRate) {
-                                    reject(new Error('Simulated upload failure'))
-                                } else {
-                                    resolve({ metadata: { uploadedAt: new Date().toISOString() } })
-                                }
-                                return
-                            }
-                            requestAnimationFrame(tick)
-                        }
-                        requestAnimationFrame(tick)
-                    })
-                }
+                import { simulateUpload } from './examples-shared.js'
 
                 const iconFor = (status) => ({
                     pending: '⏳', uploading: '⬆️', paused: '⏸️',
@@ -191,7 +145,7 @@
                                             <span class="lit-row__pct">${Math.round(f.progress)}%</span>
                                             <span class="lit-row__actions">
                                                 ${actionLabel(f.status)
-                                                    ? html`<button class="lit-row__action" @click=${() => this.rowAction(f)}>${actionLabel(f.status)}</button>`
+                                                    ? html`<button class="btn-secondary btn-sm" @click=${() => this.rowAction(f)}>${actionLabel(f.status)}</button>`
                                                     : null}
                                             </span>
                                         </div>
@@ -211,8 +165,4 @@
                 customElements.define('lit-uploader', LitUploader)
                 </script>
             </kmwc-demo>
-        </section>
-
-        <footer>
-            <p>Web Dropzone · <a href="https://github.com/keenmate/web-dropzone">GitHub</a> · <a href="examples-architecture.html">Architecture</a></p>
-        </footer>
+        </div>
