@@ -212,16 +212,16 @@ el.translateCallback = ({ key, params }) =&gt; {
                 <code>auto</code>) follows it. Bound satellites follow their store's <code>locale</code>.
             </p>
             <div class="controls"><strong class="muted">page locale</strong>
-                <label><input type="radio" name="lo05-locale" value="" checked> unset (browser)</label>
-                <label><input type="radio" name="lo05-locale" value="en-US"> en-US</label>
-                <label><input type="radio" name="lo05-locale" value="de-DE"> de-DE</label>
-                <label><input type="radio" name="lo05-locale" value="cs-CZ"> cs-CZ</label>
+                <label><input type="radio" name="lo05-locale" id="lo05-locale-unset" value="" checked> unset (browser)</label>
+                <label><input type="radio" name="lo05-locale" id="lo05-locale-en-us" value="en-US"> en-US</label>
+                <label><input type="radio" name="lo05-locale" id="lo05-locale-de-de" value="de-DE"> de-DE</label>
+                <label><input type="radio" name="lo05-locale" id="lo05-locale-cs-cz" value="cs-CZ"> cs-CZ</label>
             </div>
             <div class="controls"><strong class="muted">element <code>locale</code></strong>
-                <label><input type="radio" name="lo05-el-locale" value="" checked> unset (page)</label>
-                <label><input type="radio" name="lo05-el-locale" value="en"> en</label>
-                <label><input type="radio" name="lo05-el-locale" value="de"> de</label>
-                <label><input type="radio" name="lo05-el-locale" value="cs"> cs</label>
+                <label><input type="radio" name="lo05-el-locale" id="lo05-el-locale-unset" value="" checked data-kmwc-attribute="lo05:locale"> unset (page)</label>
+                <label><input type="radio" name="lo05-el-locale" id="lo05-el-locale-en" value="en" data-kmwc-attribute="lo05:locale"> en</label>
+                <label><input type="radio" name="lo05-el-locale" id="lo05-el-locale-de" value="de" data-kmwc-attribute="lo05:locale"> de</label>
+                <label><input type="radio" name="lo05-el-locale" id="lo05-el-locale-cs" value="cs" data-kmwc-attribute="lo05:locale"> cs</label>
             </div>
             <div class="demo-area">
                 <web-dropzone id="lo05" display-mode="compact" max-file-size="1536" multiple></web-dropzone>
@@ -253,26 +253,40 @@ el.translateCallback = ({ key, params }) =&gt; {
                 "1 soubor / 3 soubory / 5 souborů". The compact summary (<code>labels.summary</code>) and the popover header
                 (<code>labels.fileCount</code>) both switch. No i18n library needed; with i18next it is the one generic bridge of LO03.
             </p>
-            <div class="controls"><strong class="muted">files in the dropzone</strong>
-                <label><input type="radio" name="lo07-count" value="1" checked> 1</label>
-                <label><input type="radio" name="lo07-count" value="3"> 3</label>
-                <label><input type="radio" name="lo07-count" value="5"> 5</label>
-            </div>
-            <div class="demo-area">
+            <kmwc-demo>
+                <div class="controls"><strong class="muted">files in the dropzone</strong>
+                    <label><input type="radio" name="lo07-count" id="lo07-count-1" value="1" checked> 1</label>
+                    <label><input type="radio" name="lo07-count" id="lo07-count-3" value="3"> 3</label>
+                    <label><input type="radio" name="lo07-count" id="lo07-count-5" value="5"> 5</label>
+                </div>
                 <web-dropzone id="lo07" display-mode="compact" locale="cs" multiple></web-dropzone>
                 <div class="output"><div class="output-label">rendered summary</div><pre id="lo07-out"></pre></div>
-            </div>
-            <div class="code-block" data-language="js" data-kmwc-snippet><pre><code>const plural = new Intl.PluralRules('cs');
-const forms = { one: 'soubor', few: 'soubory', many: 'souboru', other: 'souborů' };
-const files = (count) =&gt; `${count} ${forms[plural.select(count)]}`;
+                <script type="module" data-kmwc-show>
+                    const el = document.getElementById('lo07');
 
-el.translateCallback = ({ key, params }) =&gt; {
-  if (key === 'web-dropzone.labels.summary') return `${files(params.ctx.count)}, ${params.ctx.size}`;
-  if (key === 'web-dropzone.labels.fileCount') return files(params.ctx.count);
-  return null;   // null = not mine → the next layer / English
-};
+                    const plural = new Intl.PluralRules('cs');
+                    const forms = { one: 'soubor', few: 'soubory', many: 'souboru', other: 'souborů' };
+                    const files = (count) => `${count} ${forms[plural.select(count)]}`;
+                    el.translateCallback = ({ key, params }) => {
+                        if (key === 'web-dropzone.labels.summary') return `${files(params.ctx.count)}, ${params.ctx.size}`;
+                        if (key === 'web-dropzone.labels.fileCount') return files(params.ctx.count);
+                        return null;   // null = not mine → the next layer / English
+                    };
+                    // with i18next: the one generic bridge of LO03 (labels.summary_one / _few / _other in the app's JSON)
 
-// with i18next: the one generic bridge of LO03 (labels.summary_one / _few / _other in the app's JSON)</code></pre></div>
+                    // The demo's own files: 1, 3 or 5 one-kilobyte text files.
+                    const setFileCount = async (count) => {
+                        await el.whenReady();
+                        await el.clear();
+                        await el.addFiles(Array.from({ length: count }, (_, index) =>
+                            new File([new Uint8Array(1024)], `file-${index + 1}.txt`, { type: 'text/plain' })));
+                    };
+                    for (const radio of document.querySelectorAll('input[name="lo07-count"]')) {
+                        radio.addEventListener('change', (event) => setFileCount(Number(event.target.value)));
+                    }
+                    setFileCount(Number(document.querySelector('input[name="lo07-count"]:checked').value));
+                </script>
+            </kmwc-demo>
         </div>
 
     <script type="module">
@@ -413,38 +427,18 @@ el.translateCallback = ({ key, params }) =&gt; {
         for (const radio of document.querySelectorAll('input[name="lo05-locale"]')) {
             radio.addEventListener('change', (e) => { page.locale = e.target.value; applyPage(); });
         }
-        // ── LO05 · the element's own locale (wins over the page; unset = the page).
+        // ── LO05 · the element's own locale: the radios set the attribute (data-kmwc-attribute); the readout follows.
         for (const radio of document.querySelectorAll('input[name="lo05-el-locale"]')) {
-            radio.addEventListener('change', (e) => {
-                if (e.target.value) $('lo05').setAttribute('locale', e.target.value);
-                else $('lo05').removeAttribute('locale');
-                refreshAll();
-            });
+            radio.addEventListener('change', refreshAll);
         }
 
-        // ── LO07 · Czech plural forms from the element's own translateCallback.
-        const csPlural = new Intl.PluralRules('cs');
-        const csForms = { one: 'soubor', few: 'soubory', many: 'souboru', other: 'souborů' };
-        const csFiles = (count) => `${count} ${csForms[csPlural.select(count)]}`;
-        // With i18next: the generic bridge shown in LO03.
-        $('lo07').translateCallback = ({ key, params }) => {
-            if (key === 'web-dropzone.labels.summary') return `${csFiles(params.ctx.count)}, ${params.ctx.size}`;
-            if (key === 'web-dropzone.labels.fileCount') return csFiles(params.ctx.count);
-            return null;
-        };
-        const setLo07Count = async (count) => {
-            await $('lo07').clear();
-            await $('lo07').addFiles(Array.from({ length: count }, (_, i) => bytes(`file-${i + 1}.txt`, 1024)));
-            refreshAll();
-        };
-        for (const radio of document.querySelectorAll('input[name="lo07-count"]')) {
-            radio.addEventListener('change', (e) => setLo07Count(Number(e.target.value)));
-        }
+        // ── LO07 sets up its dropzone in its own shown script; the readout follows its files.
+        $('lo07').addEventListener('files-change', refreshAll);
 
         (async () => {
             await Promise.all(['lo05', 'lo03c', 'lo07'].map((id) => $(id).whenReady()));
             await $('lo05').addFiles([bytes('notes.txt', 1300)]);
             await $('lo03c').addFiles(['a.txt', 'b.txt', 'c.txt'].map((name) => bytes(name, 512)));
-            await setLo07Count(1);
+            refreshAll();
         })();
     </script>
