@@ -3,6 +3,16 @@
 <link rel="stylesheet" href="examples-local.css">
 
     <style>
+        /* A chapter heading with its use-case pill beside it. */
+        .scenario-title {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.4rem;
+        }
+        .scenario-title h2 { margin: 0; }
+
         .scenario-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -54,8 +64,7 @@
             overflow-x: auto;
         }
         /* Two columns: the code cell (max-content) + the comment cell (1fr),
-           so comments align in their own column regardless of tag width — no
-           hand-counted spaces, no overlap. */
+           so comments align in their own column regardless of tag width. */
         .topology-diagram .code { white-space: pre; }
         .topology-diagram .arrow { color: var(--kmwc-console-muted-color); }
         .topology-diagram .tag-store { color: var(--kmwc-console-info-color); }
@@ -73,6 +82,11 @@
         }
         .satellite-stage[data-role='list'] {
             min-height: 16rem;
+        }
+        .satellite-stage > p {
+            font-size: 0.85rem;
+            color: var(--kmwc-text-color-3);
+            margin: 0.5rem 0 0.75rem;
         }
 
         .stage-label {
@@ -95,6 +109,14 @@
             align-items: center;
             flex-wrap: wrap;
         }
+        .form-shell .row > input { flex: 1; }
+        .form-shell .hint {
+            font-size: 0.85rem;
+            color: var(--kmwc-text-color-3);
+            margin: 0.75rem 0;
+        }
+
+        #byo-list { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; }
 
         .mode-b-grid {
             display: grid;
@@ -103,41 +125,15 @@
             margin-bottom: 1rem;
         }
 
-        .scenario-title {
-            display: flex;
-            align-items: baseline;
-            gap: 0.75rem;
-            flex-wrap: wrap;
-            margin-bottom: 0.4rem;
-        }
-        .scenario-title h2 { margin: 0; }
-        .scenario-title .scenario-mode {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            padding: 0.15rem 0.5rem;
-            border-radius: 4px;
-            background: var(--kmwc-accent-light-bg);
-            color: var(--kmwc-accent-color);
-            font-weight: 600;
-        }
-        .scenario-title .scenario-mode--a { background: var(--demo-success-bg); color: var(--kmwc-success-color); }
-        .scenario-title .scenario-mode--b { background: var(--demo-info-bg); color: var(--demo-info-text-color); }
-        .scenario-title .scenario-mode--e { background: var(--demo-warning-bg); color: var(--kmwc-warning-color); }
-
         /* ----------------------------------------------------------------
-         * Scenario 6 — each indicator gets a distinct visual theme via
-         * the same CSS custom properties the library exposes on :host.
-         * Variables inherit through the shadow boundary, so no ::part or
-         * external selectors are needed — the chip inside each shadow
-         * root reads its own host's vars.
+         * AR07 — each indicator gets a distinct visual theme via the same CSS
+         * custom properties the library exposes on :host. Variables inherit
+         * through the shadow boundary, so no external selectors are needed.
          * ---------------------------------------------------------------- */
 
-        /* 6A · Counter — pure inline text, no pill. `::part(chip)` reaches
-         * through the shadow boundary to strip the chip's border /
-         * background / padding / shadow. The accent color still drives the
-         * text colour while uploading is in flight, so the reader gets a
-         * coloured "Uploading 3/10" inline with the surrounding copy. */
+        /* A · Counter — pure inline text, no pill. `::part(chip)` strips the
+         * chip's border / background / padding / shadow; the accent colour
+         * still drives the text while uploading. */
         #ind-counter::part(chip) {
             background: transparent;
             border: none;
@@ -151,7 +147,7 @@
             transform: none;
         }
 
-        /* 6B · Filename + speed — dark terminal strip, monospace, slim. */
+        /* B · Filename + speed — dark terminal strip, monospace, slim. */
         #ind-speed {
             --dz-rem: 9px;
             --dz-accent-bg: #0f172a;
@@ -163,7 +159,7 @@
             letter-spacing: 0.02em;
         }
 
-        /* 6C · Silent spinner — amber, compact, looks like a status LED. */
+        /* C · Silent spinner — amber, compact, looks like a status LED. */
         #ind-spinner {
             --dz-rem: 10px;
             --dz-accent-bg: #fef3c7;
@@ -171,16 +167,13 @@
             --dz-border-color: #fbbf24;
         }
 
-        /* 6D · Default — leave untouched as the reference baseline. */
+        /* D · Default — left untouched as the reference baseline. */
 
         /* ----------------------------------------------------------------
-         * Scenario 7 — top-right floating progress indicator. `position="right"`
-         * defaults to vertically-centred right edge; we re-anchor it to the
-         * top via `::part(chip)` (chip exposes itself via `part="chip"`).
-         * The body is fully owned by the user's `renderBodyCallback` — count,
-         * progress track, ETA. Inner styles live on the returned HTMLElement
-         * itself (inline) because light-DOM rules can't reach into the chip's
-         * shadow root.
+         * AR08 — top-right floating progress indicator. `position="right"`
+         * defaults to the vertically-centred right edge; it's re-anchored to
+         * the top via `::part(chip)`. The body is the renderBodyCallback's
+         * (examples-data/progress-chip.js).
          * ---------------------------------------------------------------- */
         /* kmwc-fixed-colors: the floating chip is always dark — its body (renderBodyCallback, inside the shadow root) draws light status colours on it */
         #ind-grid::part(chip) {
@@ -209,9 +202,9 @@
         }
     </style>
 
-        <section class="example-section">
+        <div class="card">
             <h2>AR01 · The topology in one diagram</h2>
-            <p>Every renderer binds to <em>exactly one</em> store via <code>for="&lt;store-id&gt;"</code>. The store dispatches bubbling (non-composed) <code>CustomEvent</code>s on its own element; satellites listen there, so they stay in sync without polling.</p>
+            <p>Every renderer binds to <em>exactly one</em> store via <code>for="&lt;store-id&gt;"</code>. The store dispatches bubbling (non-composed) <code>CustomEvent</code>s on its own element; satellites listen there, so they stay in sync without polling. Each demo below has an <strong>Active demo</strong> switch: only the active one accepts drops, so a drag onto the page lands where you mean it.</p>
             <div class="topology-diagram">
                 <span class="code"><span class="tag-store">&lt;web-dropzone id="uploads"&gt;</span></span>
                 <span class="note">// the store — FileState[], upload loop, persistence</span>
@@ -225,54 +218,46 @@
                 <span class="code"><span class="arrow">└──</span> <span class="tag-indicator">&lt;web-dropzone-indicator for="uploads"&gt;</span></span>
                 <span class="note">// floating chip + slide-out drawer</span>
             </div>
-        </section>
+        </div>
 
         <!-- ============================================================ -->
-        <section class="example-section">
+        <div class="card">
             <div class="scenario-title">
                 <h2>AR02 · Convenience form</h2>
-                <span class="scenario-mode">USE CASE A</span>
+                <span class="pill">USE CASE A</span>
             </div>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="classic" checked>
-                <span>Active demo</span>
-            </label>
-            <p>Nothing new — the existing <code>&lt;web-dropzone&gt;</code> with renderer attributes mounts its own internal picker + list. This is the one-element form that still works unchanged after stage 2 + 3 landed.</p>
+            <p>Nothing new — the existing <code>&lt;web-dropzone&gt;</code> with renderer attributes mounts its own internal picker + list. This is the one-element form that still works unchanged after stage 2 + 3 landed. <code>auto-upload="false"</code> keeps every added file pending until <strong>Upload all</strong>; the button follows the queue (pause / resume / retry).</p>
             <kmwc-demo>
-                <div class="demo-area">
-                    <web-dropzone
-                        id="dz-classic"
-                        selector-appearance="card"
-                        list-appearance="detailed"
-                        multiple
-                        max-file-count="5"
-                        auto-upload="false"
-                    ></web-dropzone>
-                    <button id="dz-classic-upload" type="button" class="mt-1">
-                        Upload all
-                    </button>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-classic" value="classic" checked> Active demo</label>
+                    <button id="dz-classic-upload" type="button">Upload all</button>
                 </div>
+                <web-dropzone
+                    id="dz-classic"
+                    selector-appearance="card"
+                    list-appearance="detailed"
+                    multiple
+                    max-file-count="5"
+                    auto-upload="false"
+                ></web-dropzone>
                 <script type="module" data-kmwc-show>
                     import { simulateUpload, wireQueueControlButton } from '/examples-shared.js';
-                    // auto-upload="false" keeps every added file pending until the button is clicked;
-                    // wireQueueControlButton calls uploadAll() and keeps the button in sync with the queue.
-                    const dzClassic = document.getElementById('dz-classic');
-                    dzClassic.uploadFileCallback = simulateUpload({ bucket: 'classic', durationMs: 3500, failRate: 0.2 });
-                    wireQueueControlButton(dzClassic, document.getElementById('dz-classic-upload'));
+
+                    // wireQueueControlButton calls uploadAll() / pauseAll() / resumeAll() / retryAll()
+                    // and keeps the button's label in sync with the queue.
+                    const dropzone = document.getElementById('dz-classic');
+                    dropzone.uploadFileCallback = simulateUpload({ bucket: 'classic', durationMs: 3500, failRate: 0.2 });
+                    wireQueueControlButton(dropzone, document.getElementById('dz-classic-upload'));
                 </script>
             </kmwc-demo>
-        </section>
+        </div>
 
         <!-- ============================================================ -->
-        <section class="example-section">
+        <div class="card">
             <div class="scenario-title">
                 <h2>AR03 · Decoupled picker + list</h2>
-                <span class="scenario-mode">USE CASE C</span>
+                <span class="pill">USE CASE C</span>
             </div>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="decoupled">
-                <span>Active demo</span>
-            </label>
             <p>The picker sits in a form; the file list lives somewhere else on the page. Both bind to the same headless store. Drop files on the left — the list on the right syncs via the store's bubbling events.</p>
             <div class="scenario-pillars">
                 <div class="pillar">
@@ -289,114 +274,126 @@
                 </div>
             </div>
 
-            <web-dropzone id="dz-decoupled" multiple max-file-count="10" auto-upload="false"></web-dropzone>
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-decoupled" value="decoupled"> Active demo</label>
+                </div>
+                <web-dropzone id="dz-decoupled" multiple max-file-count="10" auto-upload="false"></web-dropzone>
 
-            <div class="scenario-row">
-                <div>
-                    <div class="stage-label">Picker (in a form)</div>
-                    <div class="form-shell">
-                        <div class="row">
-                            <label for="dz-decoupled-name" class="demo-label">Name</label>
-                            <input id="dz-decoupled-name" type="text" placeholder="Project title" style="flex:1; padding:0.6rem; border:1px solid var(--kmwc-border-color-strong); border-radius:6px;">
+                <div class="scenario-row">
+                    <div>
+                        <div class="stage-label">Picker (in a form)</div>
+                        <div class="form-shell">
+                            <div class="row">
+                                <label for="dz-decoupled-name">Name</label>
+                                <input id="dz-decoupled-name" type="text" placeholder="Project title">
+                            </div>
+                            <p class="hint">Attachments:</p>
+                            <web-dropzone-picker
+                                for="dz-decoupled"
+                                selector-appearance="card"
+                                card-size="compact"
+                                labels='{"labels.prompt": "Drop attachments here"}'
+                            ></web-dropzone-picker>
+                            <div class="controls">
+                                <button id="dz-decoupled-upload" type="button">Upload all</button>
+                            </div>
                         </div>
-                        <p style="font-size:0.85rem; color:var(--kmwc-text-color-3); margin-top:0.75rem; margin-bottom:0.75rem;">Attachments:</p>
-                        <web-dropzone-picker
-                            for="dz-decoupled"
-                            selector-appearance="card"
-                            card-size="compact"
-                            labels='{"labels.prompt": "Drop attachments here"}'
-                        ></web-dropzone-picker>
-                        <button id="dz-decoupled-upload" type="button" class="mt-1">
-                            Upload all
-                        </button>
+                    </div>
+                    <div>
+                        <div class="stage-label">List (elsewhere on the page)</div>
+                        <div class="satellite-stage" data-role="list">
+                            <web-dropzone-list
+                                for="dz-decoupled"
+                                list-appearance="detailed"
+                                labels='{"messages.noData": "No attachments yet — drop some on the left."}'
+                            ></web-dropzone-list>
+                        </div>
                     </div>
                 </div>
-                <div>
-                    <div class="stage-label">List (elsewhere on the page)</div>
-                    <div class="satellite-stage" data-role="list">
-                        <web-dropzone-list
-                            for="dz-decoupled"
-                            list-appearance="detailed"
-                            labels='{"messages.noData": "No attachments yet — drop some on the left."}'
-                        ></web-dropzone-list>
-                    </div>
-                </div>
-            </div>
+                <script type="module" data-kmwc-show>
+                    import { simulateUpload, wireQueueControlButton } from '/examples-shared.js';
 
-            <div class="code-block" data-language="html">
-<pre><code>&lt;web-dropzone id="uploads"&gt;&lt;/web-dropzone&gt;
-
-&lt;form&gt;
-  &lt;web-dropzone-picker for="uploads" selector-appearance="card"&gt;&lt;/web-dropzone-picker&gt;
-&lt;/form&gt;
-
-&lt;aside&gt;
-  &lt;web-dropzone-list for="uploads" list-appearance="detailed"&gt;&lt;/web-dropzone-list&gt;
-&lt;/aside&gt;</code></pre>
-            </div>
-        </section>
+                    const store = document.getElementById('dz-decoupled');
+                    store.uploadFileCallback = simulateUpload({ bucket: 'decoupled', durationMs: 3500, failRate: 0.2 });
+                    wireQueueControlButton(store, document.getElementById('dz-decoupled-upload'));
+                </script>
+            </kmwc-demo>
+        </div>
 
         <!-- ============================================================ -->
-        <section class="example-section">
+        <div class="card">
             <div class="scenario-title">
                 <h2>AR04 · Multiple independent contexts</h2>
-                <span class="scenario-mode scenario-mode--a">MODE A</span>
+                <span class="pill pill--ok">MODE A</span>
             </div>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="independent">
-                <span>Active demo</span>
-            </label>
             <p>An avatar uploader and a documents uploader on the same page. Each is its own store: own queue, own list, own validation, own (potential) upload endpoint. Nothing flows between them.</p>
 
-            <div class="scenario-row">
-                <div>
-                    <div class="stage-label">Avatar — single image only</div>
-                    <web-dropzone id="dz-avatar" accept="image/*" auto-upload="false"></web-dropzone>
-                    <web-dropzone-picker
-                        for="dz-avatar"
-                        selector-appearance="card"
-                        card-size="minimal"
-                        labels='{"labels.prompt": "Drop avatar image"}'
-                        icon="🖼️"
-                    ></web-dropzone-picker>
-                    <div class="mt-1">
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-independent" value="independent"> Active demo</label>
+                </div>
+                <div class="field-row field-row--align-end">
+                    <div class="field-grow">
+                        <div class="controls">
+                            <button id="dz-avatar-upload" type="button">Upload avatar</button>
+                        </div>
+                        <div class="stage-label">Avatar — single image only</div>
+                        <web-dropzone id="dz-avatar" accept="image/*" auto-upload="false"></web-dropzone>
+                        <web-dropzone-picker
+                            for="dz-avatar"
+                            selector-appearance="card"
+                            card-size="minimal"
+                            labels='{"labels.prompt": "Drop avatar image"}'
+                            icon="🖼️"
+                        ></web-dropzone-picker>
                         <web-dropzone-list for="dz-avatar" list-appearance="grid"></web-dropzone-list>
                     </div>
-                    <button id="dz-avatar-upload" type="button" style="margin-top:0.75rem">
-                        Upload avatar
-                    </button>
-                </div>
-                <div>
-                    <div class="stage-label">Documents — up to 5 files</div>
-                    <web-dropzone id="dz-docs" multiple max-file-count="5" auto-upload="false"></web-dropzone>
-                    <web-dropzone-picker
-                        for="dz-docs"
-                        selector-appearance="button"
-                        labels='{"labels.prompt": "Add documents"}'
-                    ></web-dropzone-picker>
-                    <div class="mt-1">
+                    <div class="field-grow">
+                        <div class="controls">
+                            <button id="dz-docs-upload" type="button">Upload documents</button>
+                        </div>
+                        <div class="stage-label">Documents — up to 5 files</div>
+                        <web-dropzone id="dz-docs" multiple max-file-count="5" auto-upload="false"></web-dropzone>
+                        <web-dropzone-picker
+                            for="dz-docs"
+                            selector-appearance="button"
+                            labels='{"labels.prompt": "Add documents"}'
+                        ></web-dropzone-picker>
                         <web-dropzone-list for="dz-docs" list-appearance="list"></web-dropzone-list>
                     </div>
-                    <button id="dz-docs-upload" type="button" style="margin-top:0.75rem">
-                        Upload documents
-                    </button>
                 </div>
-            </div>
-        </section>
+                <script type="module" data-kmwc-show>
+                    import { simulateUpload, wireQueueControlButton } from '/examples-shared.js';
+
+                    // Two stores, two upload callbacks, two buttons — nothing shared.
+                    const avatar = document.getElementById('dz-avatar');
+                    avatar.uploadFileCallback = simulateUpload({ bucket: 'avatar', durationMs: 2500, failRate: 0.2 });
+                    wireQueueControlButton(avatar, document.getElementById('dz-avatar-upload'), {
+                        upload: 'Upload avatar', pause: 'Pause upload', resume: 'Resume upload', retry: 'Retry upload',
+                    });
+
+                    const documents = document.getElementById('dz-docs');
+                    documents.uploadFileCallback = simulateUpload({ bucket: 'docs', durationMs: 3500, failRate: 0.2 });
+                    wireQueueControlButton(documents, document.getElementById('dz-docs-upload'), {
+                        upload: 'Upload documents', pause: 'Pause documents', resume: 'Resume documents', retry: 'Retry documents',
+                    });
+                </script>
+            </kmwc-demo>
+        </div>
 
         <!-- ============================================================ -->
-        <section class="example-section">
+        <div class="card">
             <div class="scenario-title">
                 <h2>AR05 · Shared queue, per-picker upload routing</h2>
-                <span class="scenario-mode scenario-mode--b">MODE B</span>
+                <span class="pill pill--info">MODE B</span>
             </div>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="modeb">
-                <span>Active demo</span>
-            </label>
-            <p>One store, one global list, one global indicator — but each picker stamps its own <code>uploadFileCallback</code> + <code>uploadMetadata</code> onto every file it contributes. The store's upload loop picks <code>file.uploadFileCallback ?? config.uploadFileCallback</code> per file, so two pickers feeding the same queue can still route to different endpoints / buckets / tenants.</p>
+            <p>One store, one global list — but each picker stamps its own <code>uploadFileCallback</code> + <code>uploadMetadata</code> onto every file it contributes. The store's upload loop picks <code>file.uploadFileCallback ?? config.uploadFileCallback</code> per file, so two pickers feeding the same queue can still route to different endpoints / buckets / tenants. The log below shows what the store dispatches (and every satellite consumes).</p>
 
             <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-modeb" value="modeb"> Active demo</label>
+                </div>
                 <web-dropzone id="dz-modeb" multiple></web-dropzone>
 
                 <div class="mode-b-grid">
@@ -428,230 +425,305 @@
                 <div class="satellite-stage" data-role="list">
                     <web-dropzone-list for="dz-modeb" list-appearance="detailed"></web-dropzone-list>
                 </div>
-                <script type="module" data-kmwc-show>
+
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" id="store-event-log-clear" data-kmwc-clear="store-event-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="store-event-log" class="log-panel log-panel--dark" data-empty="Drop files into either picker to see file-add / file-progress / file-status-change dispatched by the store and consumed by every satellite."></div>
+                <script type="module" data-kmwc-show="routing">
                     import { simulateUpload } from '/examples-shared.js';
-                    // Mode B wiring — each picker gets its own uploadFileCallback. Files
-                    // contributed by picker-public route to the public bucket; files
-                    // from picker-private to the private one. The store fans events
-                    // out to every satellite regardless of which picker added the file.
-                    const pickerPublic  = document.getElementById('picker-public');
+
+                    // Each picker gets its own uploadFileCallback: files contributed by picker-public
+                    // route to the public bucket, files from picker-private to the private one. The store
+                    // fans events out to every satellite regardless of which picker added the file.
+                    const pickerPublic = document.getElementById('picker-public');
                     const pickerPrivate = document.getElementById('picker-private');
-                    pickerPublic.uploadFileCallback  = simulateUpload({ bucket: 'public',  durationMs: 3500, failRate: 0.2 });
+                    pickerPublic.uploadFileCallback = simulateUpload({ bucket: 'public', durationMs: 3500, failRate: 0.2 });
                     pickerPrivate.uploadFileCallback = simulateUpload({ bucket: 'private', durationMs: 4500, failRate: 0.2 });
-                    pickerPublic.uploadMetadata  = { bucket: 'public'  };
+                    pickerPublic.uploadMetadata = { bucket: 'public' };
                     pickerPrivate.uploadMetadata = { bucket: 'private' };
                 </script>
-            </kmwc-demo>
+                <script type="module" data-kmwc-show="log">
+                    import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
-            <div class="stage-label">Substrate event log (store fan-out)</div>
-            <div id="store-event-log" class="log-panel log-panel--dark" style="--log-max-height: 12rem" data-empty="Drop files into either picker to see file-add / file-progress / file-status-change dispatched by the store and consumed by every satellite."></div>
-        </section>
+                    // What the store dispatches, one line each — the bucket from the file's uploadMetadata,
+                    // file-progress sampled every 20% so it doesn't flood.
+                    const store = document.getElementById('dz-modeb');
+                    const log = document.getElementById('store-event-log');
+                    const VARIANTS = { 'file-add': 'success', 'file-remove': 'danger', 'file-progress': 'info', 'file-status-change': 'warning' };
+                    const addLine = (name, detail) => appendLogLine(log, { name, detail, variant: VARIANTS[name] });
+
+                    store.addEventListener('file-add', (event) => {
+                        const file = event.detail.file;
+                        addLine('file-add', `${file.name} → bucket=${file.uploadMetadata?.bucket ?? '?'}`);
+                    });
+                    store.addEventListener('file-remove', (event) => addLine('file-remove', event.detail.file.name));
+                    store.addEventListener('file-status-change', (event) => {
+                        addLine('file-status-change', `${event.detail.id.slice(-6)}: ${event.detail.oldStatus} → ${event.detail.newStatus}`);
+                    });
+                    const lastProgressStep = new Map();
+                    store.addEventListener('file-progress', (event) => {
+                        const { id, progress } = event.detail;
+                        const step = Math.floor(progress / 20);
+                        if (lastProgressStep.get(id) === step) return;
+                        lastProgressStep.set(id, step);
+                        addLine('file-progress', `${id.slice(-6)}: ${progress.toFixed(0)}%`);
+                    });
+                </script>
+            </kmwc-demo>
+        </div>
 
         <!-- ============================================================ -->
-        <section class="example-section">
+        <div class="card">
             <div class="scenario-title">
                 <h2>AR06 · Floating status indicator</h2>
-                <span class="scenario-mode scenario-mode--e">USE CASE E</span>
+                <span class="pill pill--warn">USE CASE E</span>
             </div>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="indicator">
-                <span>Active demo</span>
-            </label>
-            <p>The flagship UX: just a button in the form (button-appearance picker), plus a floating chip pinned to the viewport edge that summarizes the queue and opens a slide-out drawer with the full list. Drop files via the button to see the chip update in real time.</p>
+            <p>The flagship UX: just a button in the form (button-appearance picker), plus a floating chip pinned to the viewport edge that summarizes the queue and opens a slide-out drawer with the full list. Add files via the button to see the chip update in real time.</p>
+            <p>The edge drawer is <strong>non-modal</strong> by default (<code>drawer-mode="non-modal"</code>): the page stays usable, and <kbd>Esc</kbd> or a click outside closes it. <code>drawer-mode="modal"</code> adds a backdrop, makes the page inert and keeps <kbd>Tab</kbd> inside.</p>
 
-            <web-dropzone id="dz-indicator" multiple></web-dropzone>
-
-            <div class="form-shell">
-                <div class="row">
-                    <span>Files:</span>
-                    <web-dropzone-picker
-                        for="dz-indicator"
-                        selector-appearance="button"
-                        labels='{"labels.prompt": "Add files"}'
-                    ></web-dropzone-picker>
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-indicator" value="indicator"> Active demo</label>
+                    <label title="How the indicator's edge drawer opens (the drawer-mode attribute): non-modal keeps the page usable, modal adds a backdrop and traps focus."><code>drawer-mode</code>
+                        <select id="ar06-drawer-mode" data-kmwc-attribute="ar06-indicator:drawer-mode">
+                            <option value="" selected>non-modal (default)</option>
+                            <option value="modal">modal</option>
+                        </select>
+                    </label>
                 </div>
-                <p style="font-size:0.85rem; color:var(--kmwc-text-color-3); margin-top:1rem; margin-bottom:0;">↘ A floating chip is pinned to the right edge of the page. Click it to slide out the queue.</p>
-            </div>
+                <web-dropzone id="dz-indicator" multiple></web-dropzone>
 
-            <p>The edge drawer is <strong>non-modal</strong> by default (<code>drawer-mode="non-modal"</code>): the page stays usable, and <kbd>Esc</kbd> or a click outside closes it. <code>drawer-mode="modal"</code> adds a backdrop, makes the page inert and keeps <kbd>Tab</kbd> inside. Currently <code id="ar06-drawer-mode">non-modal</code> —
-                <button type="button" class="btn-outline" onclick="(() => { const ind = document.getElementById('ar06-indicator'); ind.drawerMode = ind.drawerMode === 'modal' ? 'non-modal' : 'modal'; document.getElementById('ar06-drawer-mode').textContent = ind.drawerMode; })()">Toggle drawer-mode</button></p>
+                <div class="form-shell">
+                    <div class="row">
+                        <span>Files:</span>
+                        <web-dropzone-picker
+                            for="dz-indicator"
+                            selector-appearance="button"
+                            labels='{"labels.prompt": "Add files"}'
+                        ></web-dropzone-picker>
+                    </div>
+                    <p class="hint">↘ A floating chip is pinned to the right edge of the page. Click it to slide out the queue.</p>
+                </div>
 
-            <web-dropzone-indicator
-                id="ar06-indicator"
-                for="dz-indicator"
-                position="right"
-            ></web-dropzone-indicator>
-        </section>
+                <web-dropzone-indicator
+                    id="ar06-indicator"
+                    for="dz-indicator"
+                    position="right"
+                ></web-dropzone-indicator>
+                <script type="module" data-kmwc-show>
+                    import { simulateUpload } from '/examples-shared.js';
+
+                    document.getElementById('dz-indicator').uploadFileCallback = simulateUpload({ bucket: 'shared', durationMs: 5000, failRate: 0.2 });
+                </script>
+            </kmwc-demo>
+        </div>
 
         <!-- ============================================================ -->
-        <section class="example-section">
+        <div class="card">
             <div class="scenario-title">
                 <h2>AR07 · Indicator flexibility: inline, drawer-off, renderCallback</h2>
-                <span class="scenario-mode scenario-mode--e">USE CASE E+</span>
+                <span class="pill pill--warn">USE CASE E+</span>
             </div>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="flex">
-                <span>Active demo</span>
-            </label>
-            <p>The same <code>&lt;web-dropzone-indicator&gt;</code> covers a spectrum of UX when you mix <code>position="inline"</code>, <code>drawer="off"</code>, and a JS <code>renderCallback</code>. All four below bind to one store so a single drop fans out into every variant.</p>
+            <p>The same <code>&lt;web-dropzone-indicator&gt;</code> covers a spectrum of UX when you mix <code>position="inline"</code>, <code>drawer="off"</code>, and the JS render callbacks. All four below bind to one store so a single drop fans out into every variant.</p>
 
-            <web-dropzone id="dz-flex" multiple></web-dropzone>
-
-            <div class="form-shell">
-                <div class="row">
-                    <span>Drop here:</span>
-                    <web-dropzone-picker
-                        for="dz-flex"
-                        selector-appearance="button"
-                        labels='{"labels.prompt": "Pick files"}'
-                    ></web-dropzone-picker>
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-flex" value="flex"> Active demo</label>
                 </div>
-            </div>
+                <web-dropzone id="dz-flex" multiple></web-dropzone>
 
-            <div class="mode-b-grid" style="margin-top:1.5rem;">
-                <div class="satellite-stage">
-                    <div class="stage-label">A · Inline counter — pure text, no pill</div>
-                    <p style="font-size:0.85rem; color:var(--kmwc-text-color-3); margin:0.5rem 0 0.75rem;">Inline placement, default drawer (click to expand). The chip's wrapper is stripped via <code>::part(chip)</code> so the callback's output reads as inline body text — the line below is one continuous sentence.</p>
-                    <p>Status: <web-dropzone-indicator
-                        id="ind-counter"
-                        for="dz-flex"
-                        position="inline"
-                    ></web-dropzone-indicator></p>
-                </div>
-
-                <div class="satellite-stage">
-                    <div class="stage-label">B · Filename + speed — <code>[Uploading xyz.zip @ 12.6 MB/s]</code></div>
-                    <p style="font-size:0.85rem; color:var(--kmwc-text-color-3); margin:0.5rem 0 0.75rem;">Inline + <code>drawer="off"</code>. Callback reads <code>currentUploadingFile</code> and tracks per-tick deltas for the speed.</p>
-                    <p>Now: <web-dropzone-indicator
-                        id="ind-speed"
-                        for="dz-flex"
-                        position="inline"
-                        drawer="off"
-                    ></web-dropzone-indicator></p>
-                </div>
-
-                <div class="satellite-stage">
-                    <div class="stage-label">C · Silent activity spinner</div>
-                    <p style="font-size:0.85rem; color:var(--kmwc-text-color-3); margin:0.5rem 0 0.75rem;">Inline + <code>drawer="off"</code>, callback returns just a spinning glyph while anything is uploading and nothing otherwise.</p>
-                    <p>Sync: <web-dropzone-indicator
-                        id="ind-spinner"
-                        for="dz-flex"
-                        position="inline"
-                        drawer="off"
-                    ></web-dropzone-indicator></p>
-                </div>
-
-                <div class="satellite-stage">
-                    <div class="stage-label">D · Default chip (for reference)</div>
-                    <p style="font-size:0.85rem; color:var(--kmwc-text-color-3); margin:0.5rem 0 0.75rem;">Inline + default drawer + no callback. Same element, no JS configuration — built-in icon + label + percent.</p>
-                    <p>Stock: <web-dropzone-indicator
-                        for="dz-flex"
-                        position="inline"
-                    ></web-dropzone-indicator></p>
-                </div>
-            </div>
-
-            <div class="code-block" data-language="js">
-<pre><code>// A · whole-body callback. `false` → hide the surface.
-counter.renderBodyCallback = ({ aggregate }) =&gt;
-  aggregate.total === 0
-    ? false
-    : aggregate.uploading &gt; 0
-      ? `&lt;strong&gt;Uploading ${aggregate.complete + 1} / ${aggregate.total}&lt;/strong&gt;`
-      : `${aggregate.complete} / ${aggregate.total} done`
-
-// B · split across the three slots. body decides visibility,
-// fileInfo names the file, progress computes the rate.
-speed.renderBodyCallback     = ({ aggregate }) =&gt; aggregate.uploading &gt; 0 ? null : false
-speed.renderFileInfoCallback = ({ currentFile: f }) =&gt; f ? `&lt;strong&gt;${esc(f.name)}&lt;/strong&gt;` : ''
-speed.renderProgressCallback = ({ currentFile: f }) =&gt; f ? `@ ${formatRate(rateOf(f))}` : ''
-
-// C · the shared CSS loader (.dz__loader, --dz-loader-* tokens), cached so
-// identity-checked memoization no-ops every tick and the rotation never restarts.
-let cached
-spinner.renderBodyCallback = ({ aggregate }) =&gt; {
-  if (aggregate.uploading === 0) return false
-  if (!cached) {
-    cached = document.createElement('span')
-    cached.className = 'dz__loader'
-    cached.setAttribute('role', 'status')
-    cached.setAttribute('aria-label', 'Syncing')
-  }
-  return cached
-}</code></pre>
-            </div>
-        </section>
-
-        <!-- ============================================================ -->
-        <section class="example-section">
-            <div class="scenario-title">
-                <h2>AR08 · Image grid — picker + grid list satellite</h2>
-                <span class="scenario-mode scenario-mode--a">USE CASE B</span>
-            </div>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="grid">
-                <span>Active demo</span>
-            </label>
-            <p>The list satellite renders the same polished appearances as the convenience form. Here the picker accepts images and the grid list satellite generates thumbnails on the fly — same DOM, same CSS, same hover-action overlay as <code>list-appearance="grid"</code> on a classic <code>&lt;web-dropzone&gt;</code>.</p>
-
-            <web-dropzone id="dz-grid" multiple accept="image/*" max-file-count="12"></web-dropzone>
-
-            <!-- Floating progress indicator, anchored to the viewport's top-right
-                 corner. Hidden when nothing is uploading (renderBodyCallback
-                 returns `false`); otherwise shows "N files" + an overall progress
-                 track. Same satellite as scenarios 5 / 6, drawer disabled. -->
-            <web-dropzone-indicator
-                id="ind-grid"
-                for="dz-grid"
-                position="right"
-                drawer="off"
-            ></web-dropzone-indicator>
-
-            <div class="scenario-row">
-                <div>
-                    <div class="stage-label">Picker</div>
-                    <div class="form-shell">
+                <div class="form-shell">
+                    <div class="row">
+                        <span>Drop here:</span>
                         <web-dropzone-picker
-                            for="dz-grid"
-                            selector-appearance="card"
-                            card-size="compact"
-                            accept="image/*"
-                            labels='{"labels.prompt": "Drop images here"}'
+                            for="dz-flex"
+                            selector-appearance="button"
+                            labels='{"labels.prompt": "Pick files"}'
                         ></web-dropzone-picker>
                     </div>
                 </div>
-                <div>
-                    <div class="stage-label">Grid list (satellite)</div>
-                    <div class="satellite-stage" data-role="list">
-                        <web-dropzone-list
-                            for="dz-grid"
-                            list-appearance="grid"
-                            labels='{"messages.noData": "No images yet — drop some on the left."}'
-                            style="--dz-preview-grid-columns: repeat(auto-fill, minmax(6rem, 1fr)); --dz-preview-grid-gap: 0.5rem;"
-                        ></web-dropzone-list>
+
+                <div class="mode-b-grid mt-1">
+                    <div class="satellite-stage">
+                        <div class="stage-label">A · Inline counter — pure text, no pill</div>
+                        <p>Inline placement, default drawer (click to expand). The chip's wrapper is stripped via <code>::part(chip)</code> so the callback's output reads as inline body text — the line below is one continuous sentence.</p>
+                        <div>Status: <web-dropzone-indicator
+                            id="ind-counter"
+                            for="dz-flex"
+                            position="inline"
+                        ></web-dropzone-indicator></div>
+                    </div>
+
+                    <div class="satellite-stage">
+                        <div class="stage-label">B · Filename + speed — <code>[Uploading xyz.zip @ 12.6 MB/s]</code></div>
+                        <p>Inline + <code>drawer="off"</code>. The callbacks read the current file and track per-tick deltas for the speed.</p>
+                        <div>Now: <web-dropzone-indicator
+                            id="ind-speed"
+                            for="dz-flex"
+                            position="inline"
+                            drawer="off"
+                        ></web-dropzone-indicator></div>
+                    </div>
+
+                    <div class="satellite-stage">
+                        <div class="stage-label">C · Silent activity spinner</div>
+                        <p>Inline + <code>drawer="off"</code>; the callback returns just a spinning loader while anything is uploading and nothing otherwise.</p>
+                        <div>Sync: <web-dropzone-indicator
+                            id="ind-spinner"
+                            for="dz-flex"
+                            position="inline"
+                            drawer="off"
+                        ></web-dropzone-indicator></div>
+                    </div>
+
+                    <div class="satellite-stage">
+                        <div class="stage-label">D · Default chip (for reference)</div>
+                        <p>Inline + default drawer + no callback. Same element, no JS configuration — built-in icon + label + percent.</p>
+                        <div>Stock: <web-dropzone-indicator
+                            id="ind-default"
+                            for="dz-flex"
+                            position="inline"
+                        ></web-dropzone-indicator></div>
                     </div>
                 </div>
-            </div>
+                <script type="module" data-kmwc-show>
+                    import { simulateUpload } from '/examples-shared.js';
 
-            <div class="code-block" data-language="html">
-<pre><code>&lt;web-dropzone id="gallery" multiple accept="image/*"&gt;&lt;/web-dropzone&gt;
+                    document.getElementById('dz-flex').uploadFileCallback = simulateUpload({ bucket: 'flex', durationMs: 6000, failRate: 0.2 });
 
-&lt;web-dropzone-picker for="gallery" selector-appearance="card" accept="image/*"&gt;&lt;/web-dropzone-picker&gt;
-&lt;web-dropzone-list   for="gallery" list-appearance="grid"&gt;&lt;/web-dropzone-list&gt;</code></pre>
+                    // A · the whole body. `false` hides the surface while idle.
+                    document.getElementById('ind-counter').renderBodyCallback = ({ aggregate }) => {
+                        if (aggregate.total === 0) return false;
+                        if (aggregate.uploading > 0) return `<strong>Uploading ${aggregate.complete + 1} / ${aggregate.total}</strong>`;
+                        return `${aggregate.complete} / ${aggregate.total} done`;
+                    };
+
+                    // B · split across the three slots: the body decides visibility, fileInfo names the
+                    // file, progress computes the rate from per-tick deltas. Each slot writes to the DOM
+                    // only when its string changes.
+                    const formatRate = (bytesPerSecond) => {
+                        if (!isFinite(bytesPerSecond) || bytesPerSecond <= 0) return '— B/s';
+                        const units = ['B/s', 'KB/s', 'MB/s', 'GB/s'];
+                        let unitIndex = 0;
+                        let value = bytesPerSecond;
+                        while (value >= 1024 && unitIndex < units.length - 1) { value /= 1024; unitIndex++; }
+                        return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unitIndex]}`;
+                    };
+                    // Middle-truncate so the extension stays visible.
+                    const truncateMiddle = (text, maxLength = 28) => {
+                        if (text.length <= maxLength) return text;
+                        const keepEnd = 10;
+                        return `${text.slice(0, maxLength - keepEnd - 1)}…${text.slice(-keepEnd)}`;
+                    };
+                    const escapeText = (text) => text.replace(/[<>&]/g, (character) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' })[character]);
+                    const speed = document.getElementById('ind-speed');
+                    const snapshots = new Map();
+                    speed.renderBodyCallback = ({ aggregate }) => (aggregate.uploading > 0 ? null : false);
+                    speed.renderFileInfoCallback = ({ currentFile }) => (currentFile ? `<strong>${escapeText(truncateMiddle(currentFile.name))}</strong>` : '');
+                    speed.renderProgressCallback = ({ currentFile }) => {
+                        if (!currentFile) return '';
+                        const now = performance.now();
+                        const sentBytes = currentFile.size * (currentFile.progress / 100);
+                        const previous = snapshots.get(currentFile.id);
+                        snapshots.set(currentFile.id, { bytes: sentBytes, time: now });
+                        const rate = previous && now > previous.time ? (sentBytes - previous.bytes) / ((now - previous.time) / 1000) : 0;
+                        return `@ ${formatRate(rate)}`;
+                    };
+
+                    // C · the shared CSS loader (.dz__loader, --dz-loader-* tokens), cached so the
+                    // identity-checked memoization no-ops every tick and the rotation never restarts.
+                    let cachedSpinner = null;
+                    document.getElementById('ind-spinner').renderBodyCallback = ({ aggregate }) => {
+                        if (aggregate.uploading === 0) return false;
+                        if (!cachedSpinner) {
+                            cachedSpinner = document.createElement('span');
+                            cachedSpinner.className = 'dz__loader';
+                            cachedSpinner.setAttribute('role', 'status');
+                            cachedSpinner.setAttribute('aria-label', 'Syncing');
+                        }
+                        return cachedSpinner;
+                    };
+                </script>
+            </kmwc-demo>
+        </div>
+
+        <!-- ============================================================ -->
+        <div class="card">
+            <div class="scenario-title">
+                <h2>AR08 · Image grid — picker + grid list satellite</h2>
+                <span class="pill pill--ok">USE CASE B</span>
             </div>
-        </section>
+            <p>The list satellite renders the same polished appearances as the convenience form. Here the picker accepts images and the grid list satellite generates thumbnails on the fly — same DOM, same CSS, same hover-action overlay as <code>list-appearance="grid"</code> on a classic <code>&lt;web-dropzone&gt;</code>. While anything is left to upload, a floating chip at the top right shows the overall percentage (hover it for the full status and Cancel all) — its <code>renderBodyCallback</code> is <code>examples-data/progress-chip.js</code>.</p>
+
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-grid" value="grid"> Active demo</label>
+                </div>
+                <web-dropzone id="dz-grid" multiple accept="image/*" max-file-count="12"></web-dropzone>
+
+                <div class="scenario-row">
+                    <div>
+                        <div class="stage-label">Picker</div>
+                        <div class="form-shell">
+                            <web-dropzone-picker
+                                for="dz-grid"
+                                selector-appearance="card"
+                                card-size="compact"
+                                accept="image/*"
+                                labels='{"labels.prompt": "Drop images here"}'
+                            ></web-dropzone-picker>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="stage-label">Grid list (satellite)</div>
+                        <div class="satellite-stage" data-role="list">
+                            <web-dropzone-list
+                                for="dz-grid"
+                                list-appearance="grid"
+                                labels='{"messages.noData": "No images yet — drop some on the left."}'
+                                style="--dz-preview-grid-columns: repeat(auto-fill, minmax(6rem, 1fr)); --dz-preview-grid-gap: 0.5rem;"
+                            ></web-dropzone-list>
+                        </div>
+                    </div>
+                </div>
+
+                <web-dropzone-indicator
+                    id="ind-grid"
+                    for="dz-grid"
+                    position="right"
+                    drawer="off"
+                ></web-dropzone-indicator>
+                <script type="module" data-kmwc-show>
+                    import { simulateUpload } from '/examples-shared.js';
+                    import { createProgressChipCallback } from './examples-data/progress-chip.js';
+
+                    // A slow upload keeps the per-tile progress visible while the thumbnail loads in.
+                    document.getElementById('dz-grid').uploadFileCallback = simulateUpload({ bucket: 'gallery', durationMs: 5000, failRate: 0.2 });
+
+                    // The floating chip: hidden while nothing is left to act on (the callback returns false).
+                    const indicator = document.getElementById('ind-grid');
+                    indicator.renderBodyCallback = createProgressChipCallback(indicator);
+                </script>
+            </kmwc-demo>
+        </div>
 
         <!-- USE CASE F: BYO renderer via files-change -->
-        <section class="card">
-            <span class="scenario-mode">USE CASE F</span>
-            <h2>AR09 · Bring your own renderer — <code>render-mode="headless"</code> + <code>files-change</code></h2>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="byo">
-                <span>Active demo</span>
-            </label>
+        <div class="card">
+            <div class="scenario-title">
+                <h2>AR09 · Bring your own renderer — <code>render-mode="headless"</code> + <code>files-change</code></h2>
+                <span class="pill">USE CASE F</span>
+            </div>
             <p>The most decoupled story: skip satellites entirely and react to the coalesced <code>files-change</code> CustomEvent. The store fires it once per animation frame with the current snapshot — your renderer (vanilla DOM, Lit, Svelte, anything) diffs and updates whatever UI it owns. Granular events (<code>file-progress</code> / <code>file-status-change</code>) still fire if you want per-tick fidelity instead.</p>
 
             <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-byo" value="byo"> Active demo</label>
+                </div>
                 <web-dropzone id="dz-byo" multiple max-file-count="8"></web-dropzone>
 
                 <div class="grid mt-1">
@@ -659,78 +731,49 @@ spinner.renderBodyCallback = ({ aggregate }) =&gt; {
                         <web-dropzone-picker for="dz-byo" selector-appearance="card" labels='{"labels.prompt": "Drop files for BYO renderer"}'></web-dropzone-picker>
                     </div>
                     <div>
-                        <strong style="display:block;margin-bottom:0.4rem">Hand-rolled list (no satellite)</strong>
-                        <ul id="byo-list" style="list-style:none;padding:0;margin:0;font-family:var(--kmwc-mono-font-family);font-size:0.85rem"></ul>
+                        <div class="stage-label">Hand-rolled list (no satellite)</div>
+                        <ul id="byo-list" class="mono"></ul>
                     </div>
                 </div>
                 <script type="module" data-kmwc-show>
                     import { simulateUpload } from '/examples-shared.js';
+
                     // The dropzone is a pure store; the #byo-list <ul> is owned by this
                     // script. One listener, one diff per rAF. No satellites involved.
-                    const dzByo = document.getElementById('dz-byo');
-                    dzByo.uploadFileCallback = simulateUpload({ bucket: 'byo', durationMs: 4000, failRate: 0.2 });
+                    const store = document.getElementById('dz-byo');
+                    store.uploadFileCallback = simulateUpload({ bucket: 'byo', durationMs: 4000, failRate: 0.2 });
                     const list = document.getElementById('byo-list');
-                    const colorForStatus = (s) => ({
+                    const colorForStatus = (status) => ({
                         pending: 'var(--kmwc-text-color-3)', uploading: 'var(--kmwc-accent-color)',
-                        complete: 'var(--kmwc-success-color)', error: 'var(--kmwc-danger-color)', paused: 'var(--kmwc-warning-color)'
-                    })[s] || 'var(--kmwc-text-color-3)';
-                    dzByo.addEventListener('files-change', (e) => {
-                        const items = e.detail.files.map((f) => {
-                            const li = document.createElement('li');
-                            li.style.display = 'flex';
-                            li.style.gap = '0.5rem';
-                            li.style.padding = '0.25rem 0';
-                            li.style.borderBottom = '1px solid var(--kmwc-border-color)';
+                        complete: 'var(--kmwc-success-color)', error: 'var(--kmwc-danger-color)', paused: 'var(--kmwc-warning-color)',
+                    })[status] || 'var(--kmwc-text-color-3)';
+                    store.addEventListener('files-change', (event) => {
+                        const items = event.detail.files.map((file) => {
+                            const item = document.createElement('li');
+                            item.style.cssText = 'display: flex; gap: 0.5rem; padding: 0.25rem 0; border-bottom: 1px solid var(--kmwc-border-color);';
                             const name = document.createElement('span');
-                            name.textContent = f.name;
-                            name.style.flex = '1';
-                            name.style.overflow = 'hidden';
-                            name.style.textOverflow = 'ellipsis';
-                            name.style.whiteSpace = 'nowrap';
+                            name.textContent = file.name;
+                            name.style.cssText = 'flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;';
                             const status = document.createElement('span');
-                            status.textContent = f.status;
-                            status.style.color = colorForStatus(f.status);
-                            const pct = document.createElement('span');
-                            pct.textContent = Math.round(f.progress) + '%';
-                            pct.style.width = '3rem';
-                            pct.style.textAlign = 'right';
-                            pct.style.color = 'var(--kmwc-text-color-3)';
-                            li.append(name, status, pct);
-                            return li;
+                            status.textContent = file.status;
+                            status.style.color = colorForStatus(file.status);
+                            const percent = document.createElement('span');
+                            percent.textContent = `${Math.round(file.progress)}%`;
+                            percent.style.cssText = 'width: 3rem; text-align: right; color: var(--kmwc-text-color-3);';
+                            item.append(name, status, percent);
+                            return item;
                         });
                         list.replaceChildren(...items);
                     });
                 </script>
             </kmwc-demo>
-        </section>
-
-        <footer>
-            <p>Web Dropzone · <a href="https://github.com/keenmate/web-dropzone">GitHub</a> · <a href="ARCHITECTURE.md">ARCHITECTURE.md</a></p>
-        </footer>
-
+        </div>
 
     <script type="module">
-        // Library exports used by the structural-callback demos below.
-        // `ACTION_ICONS` are the same pause/resume/retry SVGs the list
-        // satellite uses for per-row actions — reused here for the
-        // floating indicator's control buttons so the visual language is
-        // consistent across surfaces.
-        import { ACTION_ICONS, resolveLabel } from '/packages/web-dropzone/src/index.ts';
-        import { simulateUpload, wireQueueControlButton } from '/examples-shared.js';
-        import { appendLogLine } from '@keenmate/web-components-devkit/examples';
-
-        // ============================================================
-        // Active-demo toggle — only one scenario's stores accept drops at a
-        // time. Without this, dragging anywhere on the page risks landing on
-        // an unintended scenario (the rendered selectors all live in the
-        // same flow), and side-by-side scenarios visually compete for focus.
-        // Setting `disabled` on a <web-dropzone> blocks its picker, so even
-        // the click-to-browse path goes only to the active demo.
-        //
-        // Scenario 3 owns two stores (avatar + docs) because the demo IS
-        // about two independent contexts side-by-side, so they share one
-        // "independent" group and toggle together.
-        // ============================================================
+        // Active-demo switch — only one demo's stores accept drops at a time, so a drag onto the
+        // page only goes to the focused demo. `disabled` on a <web-dropzone> blocks its pickers too,
+        // so click-to-browse also goes only to the active demo. AR04 owns two stores (the demo IS two
+        // independent contexts side by side), toggled together.
         const demoStores = {
             classic:     ['dz-classic'],
             decoupled:   ['dz-decoupled'],
@@ -741,531 +784,26 @@ spinner.renderBodyCallback = ({ aggregate }) =&gt; {
             grid:        ['dz-grid'],
             byo:         ['dz-byo'],
         };
-        // Floating satellites that escape their section via position: fixed
-        // (the chip is rendered inside the indicator's shadow root, so the
-        // section's opacity rule can't reach it). They must be hidden by JS
-        // when their demo is inactive, otherwise scenario 5's "Uploads" pill
-        // and scenario 7's grid chip stay glued to the viewport edge while
-        // you're focused on a different scenario.
-        const floatingSatelliteSelectors = {
-            indicator: 'web-dropzone-indicator[for="dz-indicator"][position="right"]',
-            grid:      '#ind-grid',
-        };
+        // Floating satellites escape their card via position: fixed (the chip lives in the
+        // indicator's shadow root, out of reach of the card's dimming), so an inactive demo's
+        // chip is hidden here — it would otherwise stay glued to the viewport edge.
+        const floatingIndicatorIds = { indicator: 'ar06-indicator', grid: 'ind-grid' };
         const allStoreIds = Object.values(demoStores).flat();
-        function applyActiveDemo(value) {
-            const enabled = new Set(demoStores[value] ?? []);
+
+        function applyActiveDemo(activeDemo) {
+            const enabledIds = new Set(demoStores[activeDemo] ?? []);
             for (const id of allStoreIds) {
-                const el = document.getElementById(id);
-                if (!el) continue;
-                if (enabled.has(id)) el.removeAttribute('disabled');
-                else el.setAttribute('disabled', '');
+                document.getElementById(id)?.toggleAttribute('disabled', !enabledIds.has(id));
             }
-            for (const [key, sel] of Object.entries(floatingSatelliteSelectors)) {
-                const el = document.querySelector(sel);
-                if (!el) continue;
-                el.style.display = key === value ? '' : 'none';
+            for (const [demo, id] of Object.entries(floatingIndicatorIds)) {
+                const indicator = document.getElementById(id);
+                if (indicator) indicator.style.display = demo === activeDemo ? '' : 'none';
             }
         }
-        document.querySelectorAll('input[name="active-demo"]').forEach(input => {
+        document.querySelectorAll('input[name="active-demo"]').forEach((input) => {
             input.addEventListener('change', () => {
                 if (input.checked) applyActiveDemo(input.value);
             });
         });
-        applyActiveDemo(
-            document.querySelector('input[name="active-demo"]:checked')?.value ?? 'classic'
-        );
-
-        // ============================================================
-        // Demo handlers — simulated uploads for all Mode B scenarios.
-        // simulateUpload comes from /examples-shared.js and accepts a
-        // failRate so the demos exercise the error / retry path.
-        // ============================================================
-
-        // Scenarios 1 / 2 / 3 — staged upload via explicit button.
-        // `auto-upload="false"` keeps every added file at pending until the
-        // user clicks. `wireUploadButton` calls `store.uploadAll()` and
-        // syncs the button's disabled state from files-change events.
-        const dzDecoupled = document.getElementById('dz-decoupled');
-        if (dzDecoupled) {
-            dzDecoupled.uploadFileCallback = simulateUpload({ bucket: 'decoupled', durationMs: 3500, failRate: 0.2 });
-            wireQueueControlButton(dzDecoupled, document.getElementById('dz-decoupled-upload'));
-        }
-        const dzAvatar = document.getElementById('dz-avatar');
-        if (dzAvatar) {
-            dzAvatar.uploadFileCallback = simulateUpload({ bucket: 'avatar', durationMs: 2500, failRate: 0.2 });
-            wireQueueControlButton(dzAvatar, document.getElementById('dz-avatar-upload'), {
-                upload: 'Upload avatar', pause: 'Pause upload', resume: 'Resume upload', retry: 'Retry upload',
-            });
-        }
-        const dzDocs = document.getElementById('dz-docs');
-        if (dzDocs) {
-            dzDocs.uploadFileCallback = simulateUpload({ bucket: 'docs', durationMs: 3500, failRate: 0.2 });
-            wireQueueControlButton(dzDocs, document.getElementById('dz-docs-upload'), {
-                upload: 'Upload documents', pause: 'Pause documents', resume: 'Resume documents', retry: 'Retry documents',
-            });
-        }
-
-        // Indicator scenario — single shared handler.
-        const dzIndicator = document.getElementById('dz-indicator');
-        if (dzIndicator) dzIndicator.uploadFileCallback = simulateUpload({ bucket: 'shared', durationMs: 5000, failRate: 0.2 });
-
-        // Indicator flexibility scenarios (#6) — shared store, three
-        // structural callback shapes + the default for reference.
-        const dzFlex = document.getElementById('dz-flex');
-        if (dzFlex) dzFlex.uploadFileCallback = simulateUpload({ bucket: 'flex', durationMs: 6000, failRate: 0.2 });
-
-        // Grid satellite scenario (#7) — slow upload to keep the per-tile
-        // progress visible while the thumbnail loads in.
-        const dzGrid = document.getElementById('dz-grid');
-        if (dzGrid) dzGrid.uploadFileCallback = simulateUpload({ bucket: 'gallery', durationMs: 5000, failRate: 0.2 });
-
-        // Top-right floating chip for scenario 7. The body returns the SAME
-        // cached HTMLElement on every tick — identity-checked by the
-        // indicator's memoization, so the DOM swap is a no-op and the inner
-        // `transition: width` on the bar animates smoothly between updates.
-        // Styles are inline because light-DOM CSS can't pierce the shadow root.
-        const indGrid = document.getElementById('ind-grid');
-        if (indGrid) {
-            // Cached element so the memoized indicator skips DOM swaps and
-            // the bar's `transition: width` animates between ticks.
-            let chipRoot = null;
-            let stateDot, stateLabel, countSpan, barFill, etaSpan;
-            // Primary action button — swaps icon + handler based on
-            // overallStatus: uploading → pause, paused → resume, error →
-            // retry. Hidden via the `--hidden` opacity pattern when there's
-            // nothing actionable (pending / completing). The cancel button
-            // is always visible while the chip is up.
-            let primaryBtn, cancelBtn;
-            // The action currently mapped to primaryBtn — tracked so we
-            // only rewrite innerHTML / aria when the binding actually
-            // changes (otherwise WAAPI / focus would churn each tick).
-            let primaryAction = null;
-            // Cached `args.controller` — re-set on every callback tick so the
-            // click handlers (attached once in buildChipRoot) always reach
-            // the live store. `args.controller` is the store's public
-            // `DropzoneController` (same object as the store's `el.controller`).
-            let currentStore = null;
-            // Active-time accumulator — only advances while overallStatus is
-            // 'uploading', so the ETA doesn't inflate during paused / error
-            // periods when no bytes are flowing.
-            let activeMs = 0;
-            let lastUploadingTickAt = null;
-            // Monotonic clamp on the displayed ETA — once we show "11s left"
-            // we never bounce back up. Resets per batch.
-            let lastShownSec = null;
-
-            // Per-state palette + label. `overallStatus` is computed by the
-            // store with priority: error > uploading > paused > pending > complete.
-            const STATE_COLORS = {
-                uploading: '#a5b4fc',
-                paused:    '#fbbf24',
-                error:     '#f87171',
-                pending:   '#94a3b8',
-                complete:  '#86efac',
-                cancelled: '#94a3b8',
-                idle:      '#94a3b8'
-            };
-            const STATE_LABELS = {
-                uploading: 'Uploading',
-                paused:    'Paused',
-                error:     'Failed',
-                pending:   'Queued',
-                complete:  'Done',
-                cancelled: 'Cancelled',
-                idle:      'Idle'
-            };
-
-            const resetBatch = () => {
-                activeMs = 0;
-                lastUploadingTickAt = null;
-                lastShownSec = null;
-            };
-
-            // Shared style for the round icon buttons. Pause / resume / retry
-            // icons inherit size from the button's `font-size` (the SVGs use
-            // `width: 1em`). Both button and icon shrink together so the
-            // proportions stay consistent — 20% smaller than the first cut.
-            const ICON_BTN_STYLE =
-                'display:inline-flex;align-items:center;justify-content:center;' +
-                'width:1.45rem;height:1.45rem;border-radius:999px;border:none;' +
-                'background:rgba(255,255,255,0.10);color:inherit;cursor:pointer;' +
-                'font-size:0.78rem;line-height:1;transition:background 120ms ease, opacity 120ms ease;' +
-                'flex-shrink:0;padding:0;';
-
-            // Library ACTION_ICONS have no explicit width/height attrs so they
-            // default to 100% of the button. Force them to 1em so font-size
-            // controls the glyph size.
-            const sizeSvgIn = (el) => {
-                const svg = el.querySelector('svg');
-                if (svg) {
-                    svg.setAttribute('width', '1em');
-                    svg.setAttribute('height', '1em');
-                }
-            };
-
-            const makeIconBtn = (label) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.style.cssText = ICON_BTN_STYLE;
-                btn.setAttribute('aria-label', label);
-                btn.title = label;
-                btn.addEventListener('mouseenter', () => {
-                    btn.style.background = 'rgba(255,255,255,0.22)';
-                });
-                btn.addEventListener('mouseleave', () => {
-                    btn.style.background = 'rgba(255,255,255,0.10)';
-                });
-                return btn;
-            };
-
-            // Tracks the current view so we only swap visibility when it
-            // actually changes (avoids per-tick layout work).
-            let isExpanded = false;
-            // Compact-view nodes — built once, populated each tick.
-            let compactView, expandedView, compactPctSpan, compactPrimaryBtn;
-
-            // Single click handler for both primary buttons (compact + expanded)
-            // — they always trigger whatever the current overallStatus maps to.
-            const triggerPrimary = () => {
-                if (!currentStore) return;
-                if (primaryAction === 'pause')  currentStore.pauseAll();
-                if (primaryAction === 'resume') currentStore.resumeAll();
-                if (primaryAction === 'retry')  currentStore.retryAll();
-            };
-
-            const buildChipRoot = () => {
-                const root = document.createElement('span');
-                root.style.cssText = 'display:flex;align-items:center;gap:0.8rem;flex:1 1 auto;';
-
-                // ---- Compact view: big percentage + primary action ----
-                compactView = document.createElement('span');
-                compactView.style.cssText = 'display:flex;align-items:center;gap:0.6rem;flex:1 1 auto;';
-
-                compactPctSpan = document.createElement('span');
-                // `line-height: 1` flattens the percentage's rendered box to
-                // exactly its font-size. Without it the percentage's normal
-                // line-height (~1.4×) makes the compact view ~4px TALLER than
-                // the expanded view (where the 1.45rem button is the tallest
-                // child). When the chip shrinks vertically on hover, a cursor
-                // near the bottom edge falls outside → collapse → cursor back
-                // inside → expand → infinite loop.
-                compactPctSpan.style.cssText = 'font-size:1.15rem;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;flex:1 1 auto;';
-
-                compactPrimaryBtn = makeIconBtn('Pause');
-                compactPrimaryBtn.addEventListener('click', triggerPrimary);
-
-                compactView.appendChild(compactPctSpan);
-                compactView.appendChild(compactPrimaryBtn);
-
-                // ---- Expanded view: full status + controls ----
-                expandedView = document.createElement('span');
-                expandedView.style.cssText = 'display:none;align-items:center;gap:0.8rem;flex:1 1 auto;';
-
-                // State pill — coloured dot + uppercase label.
-                const stateWrap = document.createElement('span');
-                stateWrap.style.cssText = 'display:inline-flex;align-items:center;gap:0.4rem;font-size:0.78em;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;';
-                stateDot = document.createElement('span');
-                stateDot.style.cssText = 'width:0.55rem;height:0.55rem;border-radius:999px;background:#a5b4fc;flex-shrink:0;';
-                stateLabel = document.createElement('span');
-                stateWrap.appendChild(stateDot);
-                stateWrap.appendChild(stateLabel);
-
-                countSpan = document.createElement('span');
-                countSpan.style.cssText = 'font-weight:600;white-space:nowrap;';
-
-                const bar = document.createElement('span');
-                bar.style.cssText = 'position:relative;flex:1 1 auto;min-width:4rem;height:0.5rem;border-radius:999px;background:rgba(255,255,255,0.18);overflow:hidden;';
-                barFill = document.createElement('span');
-                barFill.style.cssText = 'position:absolute;inset:0 auto 0 0;width:0%;background:#a5b4fc;transition:width 200ms linear, background 200ms ease;';
-                bar.appendChild(barFill);
-
-                etaSpan = document.createElement('span');
-                etaSpan.style.cssText = 'font-variant-numeric:tabular-nums;opacity:0.85;white-space:nowrap;font-size:0.9em;';
-
-                primaryBtn = makeIconBtn('Pause');
-                primaryBtn.addEventListener('click', triggerPrimary);
-
-                cancelBtn = makeIconBtn('Cancel all');
-                cancelBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-                cancelBtn.addEventListener('click', () => {
-                    currentStore?.clear();
-                });
-
-                expandedView.appendChild(stateWrap);
-                expandedView.appendChild(countSpan);
-                expandedView.appendChild(bar);
-                expandedView.appendChild(etaSpan);
-                expandedView.appendChild(primaryBtn);
-                expandedView.appendChild(cancelBtn);
-
-                root.appendChild(compactView);
-                root.appendChild(expandedView);
-
-                // Expand trigger is the percentage label only — NOT the chip
-                // as a whole. Hovering the compact pause/resume button keeps
-                // the chip compact so the click can land. Collapse listens
-                // on the chip root so the cursor is free to roam the
-                // expanded view's controls without the chip snapping shut.
-                //
-                // The chip's `min-width` is also JS-driven here (not via a
-                // `::part(chip):hover` CSS rule) so it only grows when we've
-                // actually swapped to the expanded view — hovering the
-                // compact button must not widen the chip.
-                const getChip = () =>
-                    indGrid.shadowRoot?.querySelector('.dz__indicator-chip');
-                compactPctSpan.addEventListener('mouseenter', () => {
-                    if (isExpanded) return;
-                    isExpanded = true;
-                    compactView.style.display = 'none';
-                    expandedView.style.display = 'flex';
-                    const chip = getChip();
-                    if (chip) chip.style.minWidth = '30rem';
-                });
-                root.addEventListener('mouseleave', () => {
-                    if (!isExpanded) return;
-                    isExpanded = false;
-                    compactView.style.display = 'flex';
-                    expandedView.style.display = 'none';
-                    const chip = getChip();
-                    if (chip) chip.style.minWidth = '';
-                });
-
-                return root;
-            };
-
-            // Map overallStatus → primary action. `null` means the primary
-            // button has no useful action and should be hidden via opacity.
-            const PRIMARY_FOR_STATUS = {
-                uploading: 'pause',
-                paused:    'resume',
-                error:     'retry',
-                pending:   null,
-                complete:  null,
-                cancelled: null,
-                idle:      null
-            };
-
-            // Apply a primary-action binding to one button — used for both
-            // the compact and expanded primary buttons so they stay in sync.
-            const applyPrimaryToBtn = (btn, next) => {
-                if (next === null) {
-                    btn.style.opacity = '0';
-                    btn.style.pointerEvents = 'none';
-                    btn.setAttribute('aria-hidden', 'true');
-                    btn.tabIndex = -1;
-                    btn.innerHTML = '';
-                } else {
-                    btn.style.opacity = '1';
-                    btn.style.pointerEvents = 'auto';
-                    btn.removeAttribute('aria-hidden');
-                    btn.removeAttribute('tabindex');
-                    btn.innerHTML = ACTION_ICONS[next];
-                    sizeSvgIn(btn);
-                    const lbl = resolveLabel(null, `${next}All`);
-                    btn.setAttribute('aria-label', lbl);
-                    btn.title = lbl;
-                }
-            };
-
-            const syncPrimaryAction = (overallStatus) => {
-                const next = PRIMARY_FOR_STATUS[overallStatus] ?? null;
-                if (next === primaryAction) return;
-                primaryAction = next;
-                applyPrimaryToBtn(primaryBtn, next);
-                applyPrimaryToBtn(compactPrimaryBtn, next);
-            };
-
-            const formatEta = (overallPercent) => {
-                if (overallPercent < 1 || activeMs < 200) return 'estimating…';
-                const totalEstMs = activeMs / (overallPercent / 100);
-                const remainingMs = Math.max(0, totalEstMs - activeMs);
-                const rawSec = Math.ceil(remainingMs / 1000);
-                const sec = lastShownSec === null ? rawSec : Math.min(lastShownSec, rawSec);
-                lastShownSec = sec;
-                if (sec < 1) return 'finishing…';
-                if (sec < 60) return `~${sec}s left`;
-                const m = Math.floor(sec / 60);
-                const s = sec % 60;
-                return `~${m}m ${s}s left`;
-            };
-
-            indGrid.renderBodyCallback = ({ aggregate, overallPercent, overallStatus, controller }) => {
-                // Cache the controller so click handlers (attached once below)
-                // always dispatch to the live store, even if the satellite
-                // gets re-attached to a different element later.
-                currentStore = controller;
-
-                // Show while ANY file is still incomplete — pending, uploading,
-                // paused, or errored. Hidden only when nothing remains to act on.
-                const incomplete = aggregate.pending + aggregate.uploading
-                    + aggregate.paused + aggregate.error;
-                if (incomplete === 0) {
-                    resetBatch();
-                    return false;
-                }
-                if (chipRoot === null) chipRoot = buildChipRoot();
-
-                // Active-time clock — runs only while bytes are flowing.
-                const now = performance.now();
-                const isUploading = overallStatus === 'uploading';
-                if (isUploading && lastUploadingTickAt !== null) {
-                    activeMs += now - lastUploadingTickAt;
-                }
-                lastUploadingTickAt = isUploading ? now : null;
-                // Re-baseline the monotonic ETA clamp on every state exit
-                // from `uploading`. Without this, a lastShownSec that dropped
-                // to 0 right before pause would lock the display at
-                // "finishing…" forever — `min(0, anything) === 0`. Pause →
-                // resume now produces a fresh estimate.
-                if (!isUploading) lastShownSec = null;
-
-                const color = STATE_COLORS[overallStatus] ?? STATE_COLORS.uploading;
-                stateDot.style.background = color;
-                barFill.style.background = color;
-                stateLabel.textContent = STATE_LABELS[overallStatus] ?? overallStatus;
-
-                countSpan.textContent = `${aggregate.complete} / ${aggregate.total} files`;
-                barFill.style.width = `${overallPercent}%`;
-                compactPctSpan.textContent = `${overallPercent.toFixed(1)}%`;
-                compactPctSpan.style.color = color;
-                syncPrimaryAction(overallStatus);
-
-                if (overallStatus === 'paused') {
-                    etaSpan.textContent = `${aggregate.paused} paused`;
-                } else if (overallStatus === 'error') {
-                    etaSpan.textContent = `${aggregate.error} failed`;
-                } else if (overallStatus === 'pending') {
-                    etaSpan.textContent = 'waiting…';
-                } else {
-                    etaSpan.textContent = formatEta(overallPercent);
-                }
-
-                return chipRoot;
-            };
-        }
-
-        // Helper used by the speed demo — formats bytes/sec into the
-        // best unit. Imported by feel (not from the library) because
-        // it's just demo glue.
-        function formatRate(bytesPerSec) {
-            if (!isFinite(bytesPerSec) || bytesPerSec <= 0) return '— B/s';
-            const units = ['B/s','KB/s','MB/s','GB/s'];
-            let i = 0, v = bytesPerSec;
-            while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
-            return `${v.toFixed(v < 10 ? 1 : 0)} ${units[i]}`;
-        }
-
-        // A · Inline counter using renderBodyCallback. Returns `false`
-        // when idle → the indicator hides entirely (no empty pill
-        // hanging around). The body owns the whole chip, so it doesn't
-        // need to think about fileInfo / progress slots.
-        const indCounter = document.getElementById('ind-counter');
-        if (indCounter) {
-            indCounter.renderBodyCallback = ({ aggregate }) => {
-                if (aggregate.total === 0) return false;
-                if (aggregate.uploading > 0) {
-                    return `<strong>Uploading ${aggregate.complete + 1} / ${aggregate.total}</strong>`;
-                }
-                return `${aggregate.complete} / ${aggregate.total} done`;
-            };
-        }
-
-        // B · Filename + speed. Splits the work across the three
-        // callbacks: body returns `false` when idle (hides the chip);
-        // fileInfo shows the active file's name; progress computes the
-        // transfer rate from per-tick deltas. Memoization rules: each
-        // slot only writes to DOM when its string changes — the chip
-        // outer button is never disturbed.
-        const indSpeed = document.getElementById('ind-speed');
-        const speedSnapshots = new Map();
-        // Middle-truncate so the extension stays visible — a 60-char
-        // upload like `message_log_…_095640.eml` reads as a name + type
-        // hint instead of overflowing the chip and wrapping the rate.
-        const truncateMiddle = (s, max = 28) => {
-            if (s.length <= max) return s;
-            const keepEnd = 10;
-            const keepStart = max - keepEnd - 1;
-            return `${s.slice(0, keepStart)}…${s.slice(-keepEnd)}`;
-        };
-        if (indSpeed) {
-            indSpeed.renderBodyCallback = ({ aggregate }) =>
-                aggregate.uploading > 0 ? null : false;
-            indSpeed.renderFileInfoCallback = ({ currentFile: f }) => {
-                if (!f) return '';
-                const trimmed = truncateMiddle(f.name);
-                const safeName = trimmed.replace(/[<>&]/g, c => ({ '<':'&lt;','>':'&gt;','&':'&amp;' }[c]));
-                return `<strong>${safeName}</strong>`;
-            };
-            indSpeed.renderProgressCallback = ({ currentFile: f }) => {
-                if (!f) return '';
-                const now = performance.now();
-                const sent = f.size * (f.progress / 100);
-                const prev = speedSnapshots.get(f.id);
-                speedSnapshots.set(f.id, { bytes: sent, t: now });
-                const rate = prev && now > prev.t
-                    ? (sent - prev.bytes) / ((now - prev.t) / 1000)
-                    : 0;
-                return `@ ${formatRate(rate)}`;
-            };
-        }
-
-        // C · Silent activity spinner. Uses the shared CSS loader
-        // (`<span class="dz__loader">`, themed by the --dz-loader-* tokens) —
-        // cached OUTSIDE the callback so the same instance is returned every
-        // tick, which means the indicator's identity-checked memoization
-        // skips the DOM swap and the rotation never restarts. When idle, body
-        // returns `false` → indicator hides entirely.
-        const indSpinner = document.getElementById('ind-spinner');
-        let cachedSpinner = null;
-        if (indSpinner) {
-            indSpinner.renderBodyCallback = ({ aggregate }) => {
-                if (aggregate.uploading === 0) return false;
-                if (!cachedSpinner) {
-                    cachedSpinner = document.createElement('span');
-                    cachedSpinner.className = 'dz__loader';
-                    cachedSpinner.setAttribute('role', 'status');
-                    cachedSpinner.setAttribute('aria-label', 'Syncing');
-                }
-                return cachedSpinner;
-            };
-        }
-
-        // ============================================================
-        // Event log for Mode B — surfaces what the store dispatches.
-        // ============================================================
-        const log = document.getElementById('store-event-log');
-        const dzModeB = document.getElementById('dz-modeb');
-        const MAX_LOG_ROWS = 50;
-        /** Store event → log-line variant (`ready` keeps the default colour). */
-        const STORE_EVENT_VARIANTS = { 'file-add': 'success', 'file-remove': 'danger', 'file-progress': 'info', 'file-status-change': 'warning' };
-
-        function addLogRow(type, detail) {
-            appendLogLine(log, { name: type, detail, variant: STORE_EVENT_VARIANTS[type] });
-            while (log.childElementCount > MAX_LOG_ROWS) log.firstElementChild.remove();
-        }
-
-        if (dzModeB) {
-            dzModeB.addEventListener('ready', () => addLogRow('ready', 'store initialized'));
-            dzModeB.addEventListener('file-add', (e) => {
-                const f = e.detail.file;
-                const bucket = f.uploadMetadata?.bucket ?? '?';
-                addLogRow('file-add', `${f.name} → bucket=${bucket}`);
-            });
-            dzModeB.addEventListener('file-remove', (e) => {
-                addLogRow('file-remove', e.detail.file.name);
-            });
-            dzModeB.addEventListener('file-status-change', (e) => {
-                addLogRow('file-status-change', `${e.detail.id.slice(-6)}: ${e.detail.oldStatus} → ${e.detail.newStatus}`);
-            });
-            // Don't flood with file-progress — sample every 20%.
-            const lastProgress = new Map();
-            dzModeB.addEventListener('file-progress', (e) => {
-                const id = e.detail.id;
-                const bucket = Math.floor(e.detail.progress / 20);
-                if (lastProgress.get(id) === bucket) return;
-                lastProgress.set(id, bucket);
-                addLogRow('file-progress', `${id.slice(-6)}: ${e.detail.progress.toFixed(0)}%`);
-            });
-        }
-
+        applyActiveDemo(document.querySelector('input[name="active-demo"]:checked')?.value ?? 'classic');
     </script>
