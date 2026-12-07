@@ -241,7 +241,7 @@
                     auto-upload="false"
                 ></web-dropzone>
                 <script type="module" data-kmwc-show>
-                    import { simulateUpload, wireQueueControlButton } from '/examples-shared.js';
+                    import { simulateUpload, wireQueueControlButton } from './examples-data/simulated-upload.js';
 
                     // wireQueueControlButton calls uploadAll() / pauseAll() / resumeAll() / retryAll()
                     // and keeps the button's label in sync with the queue.
@@ -312,7 +312,7 @@
                     </div>
                 </div>
                 <script type="module" data-kmwc-show>
-                    import { simulateUpload, wireQueueControlButton } from '/examples-shared.js';
+                    import { simulateUpload, wireQueueControlButton } from './examples-data/simulated-upload.js';
 
                     const store = document.getElementById('dz-decoupled');
                     store.uploadFileCallback = simulateUpload({ bucket: 'decoupled', durationMs: 3500, failRate: 0.2 });
@@ -364,7 +364,7 @@
                     </div>
                 </div>
                 <script type="module" data-kmwc-show>
-                    import { simulateUpload, wireQueueControlButton } from '/examples-shared.js';
+                    import { simulateUpload, wireQueueControlButton } from './examples-data/simulated-upload.js';
 
                     // Two stores, two upload callbacks, two buttons — nothing shared.
                     const avatar = document.getElementById('dz-avatar');
@@ -435,7 +435,7 @@
                 </div>
                 <div id="store-event-log" class="log-panel log-panel--dark" data-empty="Drop files into either picker to see file-add / file-progress / file-status-change dispatched by the store and consumed by every satellite."></div>
                 <script type="module" data-kmwc-show="routing">
-                    import { simulateUpload } from '/examples-shared.js';
+                    import { simulateUpload } from './examples-data/simulated-upload.js';
 
                     // Each picker gets its own uploadFileCallback: files contributed by picker-public
                     // route to the public bucket, files from picker-private to the private one. The store
@@ -516,7 +516,7 @@
                     position="right"
                 ></web-dropzone-indicator>
                 <script type="module" data-kmwc-show>
-                    import { simulateUpload } from '/examples-shared.js';
+                    import { simulateUpload } from './examples-data/simulated-upload.js';
 
                     document.getElementById('dz-indicator').uploadFileCallback = simulateUpload({ bucket: 'shared', durationMs: 5000, failRate: 0.2 });
                 </script>
@@ -592,7 +592,7 @@
                     </div>
                 </div>
                 <script type="module" data-kmwc-show>
-                    import { simulateUpload } from '/examples-shared.js';
+                    import { simulateUpload } from './examples-data/simulated-upload.js';
 
                     document.getElementById('dz-flex').uploadFileCallback = simulateUpload({ bucket: 'flex', durationMs: 6000, failRate: 0.2 });
 
@@ -699,7 +699,7 @@
                     drawer="off"
                 ></web-dropzone-indicator>
                 <script type="module" data-kmwc-show>
-                    import { simulateUpload } from '/examples-shared.js';
+                    import { simulateUpload } from './examples-data/simulated-upload.js';
                     import { createProgressChipCallback } from './examples-data/progress-chip.js';
 
                     // A slow upload keeps the per-tile progress visible while the thumbnail loads in.
@@ -736,7 +736,7 @@
                     </div>
                 </div>
                 <script type="module" data-kmwc-show>
-                    import { simulateUpload } from '/examples-shared.js';
+                    import { simulateUpload } from './examples-data/simulated-upload.js';
 
                     // The dropzone is a pure store; the #byo-list <ul> is owned by this
                     // script. One listener, one diff per rAF. No satellites involved.

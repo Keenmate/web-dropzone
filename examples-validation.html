@@ -307,7 +307,7 @@
     <script type="module">
         // The demos' "server": every dropzone on the page uploads through the shared simulator, so
         // accepted files progress (and a fifth of them fail, to show the error / retry path).
-        import { simulateUpload } from '/examples-shared.js';
+        import { simulateUpload } from './examples-data/simulated-upload.js';
 
         for (const dropzone of document.querySelectorAll('web-dropzone')) {
             dropzone.uploadFileCallback = simulateUpload({ bucket: 'validation', durationMs: 3000, failRate: 0.2 });

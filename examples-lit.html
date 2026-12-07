@@ -81,12 +81,12 @@
         <div class="card">
             <h2>LT02 · Live demo</h2>
             <p>The <code>&lt;lit-uploader&gt;</code> below uses <code>createRenderRoot()</code> to opt into light-DOM rendering so the satellite's <code>for=""</code> resolution (via <code>document.getElementById</code>) works without extra plumbing. Drop a few files — the list, summary line, and per-row pause/resume/retry are all driven by Lit reactive state.</p>
-            <p>The code under the demo is the whole page script — the component, its helpers and the <code>customElements.define</code> — exactly as it runs here; <code>simulateUpload</code> is the examples' shared fake upload (<code>examples-shared.js</code>).</p>
+            <p>The code under the demo is the whole page script — the component, its helpers and the <code>customElements.define</code> — exactly as it runs here; <code>simulateUpload</code> is the examples' shared fake upload (<code>examples-data/simulated-upload.js</code>).</p>
             <kmwc-demo>
                 <lit-uploader></lit-uploader>
                 <script type="module" data-kmwc-show>
                 import { LitElement, html } from 'https://esm.sh/lit@3'
-                import { simulateUpload } from './examples-shared.js'
+                import { simulateUpload } from './examples-data/simulated-upload.js'
 
                 const iconFor = (status) => ({
                     pending: '⏳', uploading: '⬆️', paused: '⏸️',
