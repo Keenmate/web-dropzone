@@ -2,7 +2,8 @@
  * Converters shared by `<web-dropzone>` and its satellites (core input rows).
  */
 import { toBool, toObject, type Converter } from '@keenmate/web-components-core';
-import { DEFAULT_CONFIG, isLabelsValue } from '@keenmate/web-dropzone-core';
+import { isLabels } from '@keenmate/web-components-core/locale';
+import { DEFAULT_CONFIG } from '@keenmate/web-dropzone-core';
 import type { DropzoneLabelOverrides } from '@keenmate/web-dropzone-core';
 
 /** The boolean `DropzoneEngineOptions` keys that have a default in `DEFAULT_CONFIG`. */
@@ -26,4 +27,4 @@ export const defaultFlag = (key: DefaultedFlag): Converter<boolean> =>
  * refused (core's rule: warning, `input-rejected`, previous value kept). Merged
  * per key at lookup time.
  */
-export const labelsConverter: Converter<DropzoneLabelOverrides> = toObject<DropzoneLabelOverrides>({ validate: isLabelsValue });
+export const labelsConverter: Converter<DropzoneLabelOverrides> = toObject<DropzoneLabelOverrides>({ validate: isLabels });

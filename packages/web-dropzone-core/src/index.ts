@@ -104,7 +104,6 @@ export {
     defaultLabel,
     statusLabel,
     fileStatusLabel,
-    isLabelsValue,
     fileLabelContext
 } from './labels';
 export type { DropzoneLabels, DropzoneLabelKey, DropzoneLabelOverrides, LabelFn, BoundLabelFn, DropzoneLabelsView, LabelParams, LabelSources } from './labels';

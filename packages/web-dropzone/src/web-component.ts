@@ -58,6 +58,7 @@ import {
     type EventDef,
     type RenderLoadingCallback,
 } from '@keenmate/web-components-core';
+import { PLACEMENTS } from '@keenmate/web-components-core/positioning';
 import { WebDropzone } from './dropzone';
 import { linkStoreController, linkStoreReorder, linkStoreActions, announceStoreBuild } from './store-link';
 import { initLogger, createDropzoneController, defaultLabel, DEFAULT_CONFIG } from '@keenmate/web-dropzone-core';
@@ -97,13 +98,6 @@ import type {
 
 // Import CSS as inline string for Shadow DOM injection
 import styles from './css/main.css?inline';
-
-const PLACEMENTS = [
-    'top', 'top-start', 'top-end',
-    'bottom', 'bottom-start', 'bottom-end',
-    'left', 'left-start', 'left-end',
-    'right', 'right-start', 'right-end'
-] as const;
 
 /** Optional string: absent / empty → null (normalized to "absent" for the store). */
 const text = (): Converter<string | null> => toText({ isNullable: true });

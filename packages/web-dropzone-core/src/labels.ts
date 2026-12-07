@@ -447,9 +447,3 @@ export function fileStatusLabel(label: LabelFn, file: Pick<FileState, 'status' |
     if (file.status === 'error' && file.error === 'cancel-timeout') return label('labels.cancelTimeout');
     return statusLabel(label, file.status);
 }
-
-/** Is `value` an acceptable `labels` value (a plain object of strings)? */
-export function isLabelsValue(value: unknown): value is DropzoneLabelOverrides {
-    if (value === null || typeof value !== 'object' || Array.isArray(value)) return false;
-    return Object.values(value as Record<string, unknown>).every(v => typeof v === 'string');
-}

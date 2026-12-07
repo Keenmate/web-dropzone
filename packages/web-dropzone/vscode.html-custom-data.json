@@ -487,15 +487,15 @@
             { "name": "top" },
             { "name": "top-start" },
             { "name": "top-end" },
+            { "name": "right" },
+            { "name": "right-start" },
+            { "name": "right-end" },
             { "name": "bottom" },
             { "name": "bottom-start" },
             { "name": "bottom-end" },
             { "name": "left" },
             { "name": "left-start" },
-            { "name": "left-end" },
-            { "name": "right" },
-            { "name": "right-start" },
-            { "name": "right-end" }
+            { "name": "left-end" }
           ]
         },
         {

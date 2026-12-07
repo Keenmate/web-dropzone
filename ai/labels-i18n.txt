@@ -211,7 +211,7 @@ asked for a key the instance set in its own labels.
 
 Also exported from @keenmate/web-dropzone-core: defaultLabel, statusLabel(label,
 status), fileStatusLabel(label, file) (returns labels.cancelTimeout for timed-out
-cancels), isLabelsValue(value), fileLabelContext(file), types DropzoneLabels,
+cancels), fileLabelContext(file), types DropzoneLabels,
 DropzoneLabelKey, DropzoneLabelOverrides, LabelFn, LabelParams + the *LabelContext types above.
 
 SATELLITES

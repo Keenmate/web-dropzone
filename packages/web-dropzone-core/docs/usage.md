@@ -110,7 +110,7 @@ be async; returning `false` cancels.
 - **Icons** — `STATUS_ICONS`, `ACTION_ICONS`, `actionForStatus()`, `CANCEL_ICON`, `FILE_TYPE_ICONS`,
   `UI_ICONS`, `FILE_ICONS` (Lucide SVG strings).
 - **Labels** — `DEFAULT_LABELS`, `resolveLabel`, `createLabelFn`, `statusLabel`,
-  `fileStatusLabel`, `fileLabelContext`, `isLabelsValue` — the same per-key-merged UI strings the element uses;
+  `fileStatusLabel`, `fileLabelContext` — the same per-key-merged UI strings the element uses;
   a dynamic text takes its spot's context (`label(key, { ctx })`, the `*LabelContext` types; templates read `{ctx.*}`).
 - **Status surface** — `StatusSurfaceArgs`, `StatusSurfaceCallback`, `StatusSurfaceResult`,
   `StatusAggregate`: the contract of indicator-style UIs (focal file + aggregate counts + overall percent).
