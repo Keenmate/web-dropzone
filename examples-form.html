@@ -1,8 +1,8 @@
 <meta name="kmwc:title" content="📝 Form Integration">
 <meta name="kmwc:subtitle" content="Form-associated submission with real FormData and automatic form reset">
-<link rel="stylesheet" href="examples-local.css">
 
     <style>
+        /* A label column beside its field; phone: the label above it. */
         .form-row {
             display: grid;
             grid-template-columns: 200px minmax(0, 1fr);
@@ -10,7 +10,6 @@
             align-items: start;
             margin-bottom: 1.25rem;
         }
-        /* Phone: label above its field. */
         @media (max-width: 40rem) {
             .form-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
         }
@@ -18,34 +17,6 @@
             margin-top: 0.4rem;
             font-weight: 500;
             color: var(--kmwc-text-color-2);
-        }
-        .form-row > input[type="text"],
-        .form-row > input[type="email"] {
-            padding: 0.5rem 0.75rem;
-            border: 1px solid var(--kmwc-border-color-strong);
-            border-radius: 6px;
-            font-size: 0.95rem;
-        }
-        #upload-form .form-actions {
-            display: flex;
-            gap: 0.75rem;
-            margin-top: 1rem;
-        }
-        .submit-output {
-            background: var(--kmwc-console-bg);
-            color: var(--kmwc-console-text-color);
-            font-family: var(--kmwc-mono-font-family);
-            padding: 1rem;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            white-space: pre-wrap;
-            margin-top: 1rem;
-            min-height: 4rem;
-        }
-        .submit-output:empty::before {
-            content: '(submit the form to see the captured FormData entries)';
-            color: var(--kmwc-console-muted-color);
-            font-style: italic;
         }
     </style>
 
@@ -67,40 +38,51 @@
         <!-- LIVE FORM -->
         <div class="card">
             <h2>FI02 · Live Form Submission</h2>
-            <p>The form below intercepts submit and renders the captured <code>FormData</code> entries — no network request. Try selecting files, typing in the text fields, and hitting <strong>Submit</strong>.</p>
+            <p>The form intercepts submit and shows the captured <code>FormData</code> entries below it — no network request. Select files, type in the text fields, and press <strong>Submit</strong>.</p>
 
-            <form id="upload-form">
-                <div class="form-row">
-                    <label for="form-title">Title</label>
-                    <input type="text" id="form-title" name="title" placeholder="Optional title" value="Quarterly report">
+            <kmwc-demo>
+                <form id="upload-form">
+                    <div class="form-row">
+                        <label for="form-title">Title</label>
+                        <input type="text" id="form-title" name="title" placeholder="Optional title" value="Quarterly report">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="form-email">Email</label>
+                        <input type="email" id="form-email" name="email" placeholder="you@example.com" value="alice@example.com">
+                    </div>
+
+                    <div class="form-row">
+                        <label for="form-attachments">Attachments</label>
+                        <web-dropzone
+                            id="form-attachments"
+                            name="attachments"
+                            accept="*/*"
+                            max-file-count="5"
+                            display-mode="detailed"
+                            labels='{"labels.prompt": "Drop attachments", "labels.hint": "Up to 5 files"}'>
+                        </web-dropzone>
+                    </div>
+
+                    <div class="controls">
+                        <button type="submit">Submit</button>
+                        <button type="reset" class="btn-outline">Reset form</button>
+                    </div>
+                </form>
+                <div class="output">
+                    <div class="output-label">Captured FormData on submit:</div>
+                    <pre class="log-panel" id="submit-output" data-empty="(submit the form to see the captured FormData entries)"></pre>
                 </div>
+                <script type="module" data-kmwc-show>
+                    import { formatFormData } from './examples-data/form-data.js';
 
-                <div class="form-row">
-                    <label for="form-email">Email</label>
-                    <input type="email" id="form-email" name="email" placeholder="you@example.com" value="alice@example.com">
-                </div>
-
-                <div class="form-row">
-                    <label>Attachments</label>
-                    <web-dropzone
-                        name="attachments"
-                        accept="*/*"
-                        max-file-count="5"
-                        display-mode="detailed"
-                        labels='{"labels.prompt": "Drop attachments", "labels.hint": "Up to 5 files"}'>
-                    </web-dropzone>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit">Submit</button>
-                    <button type="reset" class="btn-outline">Reset form</button>
-                </div>
-            </form>
-
-            <div class="output">
-                <div class="output-label">Captured FormData on submit:</div>
-                <div class="submit-output" id="submit-output"></div>
-            </div>
+                    const form = document.getElementById('upload-form');
+                    form.addEventListener('submit', (event) => {
+                        event.preventDefault();
+                        document.getElementById('submit-output').textContent = formatFormData(new FormData(form));
+                    });
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- WHAT YOU GET SERVER-SIDE -->
@@ -136,7 +118,7 @@ app.post('/upload', upload.array('attachments'), (req, res) => {
         <!-- RESET BEHAVIOR -->
         <div class="card">
             <h2>FI04 · Form Reset</h2>
-            <p>Native <code>form.reset()</code> clears the dropzone via <code>formResetCallback()</code>. The reset button above demonstrates this — pick a few files, hit Reset, and the selection disappears alongside the text fields.</p>
+            <p>Native <code>form.reset()</code> clears the dropzone via <code>formResetCallback()</code>. The <strong>Reset form</strong> button in FI02 demonstrates this — pick a few files, press it, and the selection disappears alongside the text fields.</p>
 
             <div class="code-block" data-language="js" data-kmwc-snippet>
                 <pre><code>document.getElementById('upload-form').reset()
@@ -148,27 +130,39 @@ app.post('/upload', upload.array('attachments'), (req, res) => {
         <!-- NAMING -->
         <div class="card">
             <h2>FI05 · Field Naming</h2>
-            <p>Like any form control, the <code>name</code> attribute determines the key under which the dropzone's value appears in <code>FormData</code>.</p>
+            <p>Like any form control, the <code>name</code> attribute determines the key under which the dropzone's value appears in <code>FormData</code>. Add files to both and press <strong>Capture</strong>: only the named one submits them.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>name="documents"</label>
-                    <form onsubmit="event.preventDefault(); showFD(this, 'naming-1-out')">
-                        <web-dropzone name="documents" display-mode="list" max-file-count="3"></web-dropzone>
-                        <button type="submit" style="margin-top: 0.5rem;">Capture</button>
-                        <pre class="submit-output" id="naming-1-out" style="margin-top: 0.5rem; min-height: 2rem;"></pre>
+            <kmwc-demo>
+                <div class="field-row field-row--align-end">
+                    <form class="field-grow" id="naming-named-form">
+                        <label for="naming-named"><code>name="documents"</code></label>
+                        <web-dropzone id="naming-named" name="documents" display-mode="list" max-file-count="3"></web-dropzone>
+                        <div class="controls">
+                            <button type="submit">Capture</button>
+                        </div>
+                        <pre class="log-panel" id="naming-named-out" data-empty="(press Capture)"></pre>
+                    </form>
+                    <form class="field-grow" id="naming-unnamed-form">
+                        <label for="naming-unnamed">(no name — not submitted)</label>
+                        <web-dropzone id="naming-unnamed" display-mode="list" max-file-count="3"></web-dropzone>
+                        <div class="controls">
+                            <button type="submit">Capture</button>
+                        </div>
+                        <pre class="log-panel" id="naming-unnamed-out" data-empty="(press Capture)"></pre>
                     </form>
                 </div>
+                <script type="module" data-kmwc-show>
+                    import { formatFormData } from './examples-data/form-data.js';
 
-                <div class="form-group">
-                    <label>(no name — not submitted)</label>
-                    <form onsubmit="event.preventDefault(); showFD(this, 'naming-2-out')">
-                        <web-dropzone display-mode="list" max-file-count="3"></web-dropzone>
-                        <button type="submit" style="margin-top: 0.5rem;">Capture</button>
-                        <pre class="submit-output" id="naming-2-out" style="margin-top: 0.5rem; min-height: 2rem;"></pre>
-                    </form>
-                </div>
-            </div>
+                    for (const [formId, outputId] of [['naming-named-form', 'naming-named-out'], ['naming-unnamed-form', 'naming-unnamed-out']]) {
+                        const form = document.getElementById(formId);
+                        form.addEventListener('submit', (event) => {
+                            event.preventDefault();
+                            document.getElementById(outputId).textContent = formatFormData(new FormData(form));
+                        });
+                    }
+                </script>
+            </kmwc-demo>
 
             <div class="note warning">
                 <div class="note-title">Without <code>name</code></div>
@@ -182,78 +176,42 @@ app.post('/upload', upload.array('attachments'), (req, res) => {
             <p><code>required</code> blocks the submit while no file is selected (<code>validity.valueMissing</code>, message <code>errors.required</code>). The count rules have their own flags: at least one file but fewer than <code>min-file-count</code> is <code>rangeUnderflow</code> (<code>errors.minFileCount</code>); more than <code>max-file-count</code> (only possible when the cap is lowered after files were added) is <code>rangeOverflow</code> (<code>errors.maxFileCount</code>). An empty dropzone without <code>required</code> is valid; read-only and disabled are never invalid. Submit with no file, then with one: the browser shows its bubble on the drop card.</p>
 
             <kmwc-demo>
+                <div class="controls">
+                    <button type="button" id="required-lower-max" data-kmwc-call="required-dz: maxFileCount = 1">Lower <code>maxFileCount</code> to 1</button>
+                </div>
                 <form id="required-form" novalidate>
                     <web-dropzone id="required-dz" name="evidence" required min-file-count="2" max-file-count="4" display-mode="detailed"></web-dropzone>
-                    <div class="form-actions">
+                    <div class="controls">
                         <button type="submit">Submit</button>
                         <button type="reset">Reset</button>
-                        <button type="button" id="required-lower-max">Lower max-file-count to 1</button>
                     </div>
                 </form>
-                <div class="output" id="required-status"></div>
+                <div class="output">
+                    <div class="output-label">Validity:</div>
+                    <pre id="required-status"></pre>
+                </div>
                 <script type="module" data-kmwc-show>
-                    const form = document.getElementById('required-form')
-                    const dz = document.getElementById('required-dz')
-                    const status = document.getElementById('required-status')
+                    const form = document.getElementById('required-form');
+                    const dropzone = document.getElementById('required-dz');
+                    const status = document.getElementById('required-status');
 
-                    const flags = ['valueMissing', 'rangeUnderflow', 'rangeOverflow']
-                    const show = async () => {
-                        await dz.whenSettled()
-                        const set = flags.filter((f) => dz.validity[f])
-                        status.textContent = `validity: ${set.join(' / ') || 'valid'} — ${dz.validationMessage || '(no message)'}`
-                    }
+                    const flags = ['valueMissing', 'rangeUnderflow', 'rangeOverflow'];
+                    const showValidity = async () => {
+                        await dropzone.whenSettled();
+                        const setFlags = flags.filter((flag) => dropzone.validity[flag]);
+                        status.textContent = `${setFlags.join(' / ') || 'valid'} — ${dropzone.validationMessage || '(no message)'}`;
+                    };
 
                     // novalidate + reportValidity(): the native bubble, and the submit stays in the page.
-                    form.addEventListener('submit', (e) => {
-                        e.preventDefault()
-                        if (form.reportValidity()) status.textContent = `submitted ${dz.files.length} file(s)`
-                    })
-                    form.addEventListener('reset', () => setTimeout(show))
-                    dz.addEventListener('change', show)
-                    document.getElementById('required-lower-max').addEventListener('click', () => {
-                        dz.maxFileCount = 1
-                        show()
-                    })
-                    show()
+                    form.addEventListener('submit', (event) => {
+                        event.preventDefault();
+                        if (form.reportValidity()) status.textContent = `submitted ${dropzone.files.length} file(s)`;
+                    });
+                    form.addEventListener('reset', () => setTimeout(showValidity));
+                    dropzone.addEventListener('change', showValidity);
+                    // The button sets the property (data-kmwc-call); the validity is re-read after it.
+                    document.getElementById('required-lower-max').addEventListener('click', () => setTimeout(showValidity));
+                    showValidity();
                 </script>
             </kmwc-demo>
         </div>
-
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
-
-
-    <script type="module">
-        const form = document.getElementById('upload-form')
-        const out = document.getElementById('submit-output')
-
-        form.addEventListener('submit', (e) => {
-            e.preventDefault()
-            const fd = new FormData(form)
-            out.textContent = formatFormData(fd)
-        })
-
-        window.showFD = (formEl, outId) => {
-            const fd = new FormData(formEl)
-            document.getElementById(outId).textContent = formatFormData(fd)
-        }
-
-        function formatFormData(fd) {
-            const lines = []
-            for (const [key, value] of fd.entries()) {
-                if (value instanceof File) {
-                    lines.push(`${key}: [File] ${value.name} (${formatBytes(value.size)}, ${value.type || 'unknown'})`)
-                } else {
-                    lines.push(`${key}: ${value}`)
-                }
-            }
-            return lines.length ? lines.join('\n') : '(no entries)'
-        }
-
-        function formatBytes(b) {
-            if (b < 1024) return `${b} B`
-            if (b < 1024*1024) return `${(b/1024).toFixed(1)} KB`
-            return `${(b/(1024*1024)).toFixed(2)} MB`
-        }
-    </script>
