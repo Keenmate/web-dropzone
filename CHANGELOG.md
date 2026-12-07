@@ -18,6 +18,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `isLabels` (`/locale`) — a plain object whose values are strings (or `undefined` = key not set). Core `^1.1.1`
   (`isLabels` accepting `undefined`, CEM reading core value lists) — done, both packages bumped from npm.
 
+### Changed — example pages follow the devkit's building blocks (WIP, 2026-12-07)
+Every chapter is a `.card` with its demo in a `<kmwc-demo>` (live markup + the shown scripts as code tabs); what the
+reader presses sits above the component, logs and read-outs below; switches, buttons and logs are kit wiring
+(`data-kmwc-attribute` / `-call` / `-event-log` / `-clear` / `-reset`, control panels) instead of page scripts; the hand
+"← Back to Examples" footers are gone.
+- Form: FI02 / FI05 / FI06 are demos; the FormData formatter is `examples-data/form-data.js` (no `window.showFD`);
+  FI06's "Lower maxFileCount" is a `data-kmwc-call` above the component.
+- Validation: VA01–VA06 and VA08 are demos with their callbacks shown; rejections go to a kit log (Clear log footer)
+  through `examples-data/rejection-log.js` instead of `innerHTML` rows.
+- Drag overlay: DO02–DO05 are demos, each Active-demo switch above its component; DO03's rejections go to a kit log
+  instead of a timed toast.
+- Lit / React / Vue: `.card` chapters, the shared simulated upload instead of inline copies, kit buttons; React's queue
+  toolbar above the picker and its counter below the list.
+- Logging: one live section (LG01) — a control panel for the global / per-category levels and instance actions, the
+  dropzone, and a registry panel refreshed after every change and every 5 s; switches persist. No more `console.*`
+  patching; LG03 retired into LG01 (code not reused), LG02 / LG04 stay as reference.
+- Localization: LO07 is a demo running its `translateCallback`; LO05's element locale is a kit attribute control.
+- Split overlay: SO02 / SO03 are demos with their hidden overlay dropzones inside, Active-demo switches above.
+- Structural: the shown scripts import what they use (`escapeHtml`, `examples-data/row-action-icons.js`, the shared
+  upload) instead of window globals; CSS handed to the component reads `--dz-*` tokens; SR08's button above.
+- Theming: TH02 / TH04 are demos; TH06 is a control panel of kit CSS-variable controls above the preview; TH07 shows the
+  theme as copyable CSS; TH10's switch moved into its demo.
+- Upload: UP02 is one demo with a control panel (Reset, Clear log); seven switches set the component's attributes
+  directly, "Start uploads" is `data-kmwc-call="uploadAll()"`, the handler log is a kit log, settings persist through
+  the kit; the toasts and local settings storage are gone.
+- SharePoint collisions: SP02 is one demo (inventory and Upload above, server-call log below), the fake server is
+  `examples-data/sharepoint-server.js`. Fixed: the collision flow works again — rows no longer stay at "Checking", the
+  Overwrite / Rename / Skip buttons act, the row styles reach the shadow root.
+- Display: every gallery chapter is a demo; DC02's allowlist and DC06's grid tuning are control panels (DC06 columns
+  are now one preset select); `uploadAll()` / `clear()` are kit calls; DC16 / DC18 logs via `appendLogLine`; rejections
+  in kit logs instead of page-wide toasts; settings persist.
+- Architecture: AR02–AR09 are demos, each carrying its own callbacks (one hidden page script before); AR05's store log
+  sits in its demo; AR06's `drawer-mode` is a kit select; AR07 shows its running render callbacks; AR08's progress chip
+  is `examples-data/progress-chip.js`.
+- Cleanup: `examples-shared-toast.js` deleted; `examples-shared.js` moved to `examples-data/simulated-upload.js`.
+
 ### Internal — devkit `^1.0.0-rc23` and Vite 8 (WIP, 2026-12-07)
 - devkit `^1.0.0-rc23` (the example pages use its building blocks: demo wiring, control panels, code tabs), `vite`
   `^8.4.1` in the root and both packages (Rolldown + Lightning CSS); both library builds keep their exports, UMD wrappers
