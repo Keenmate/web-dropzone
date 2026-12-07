@@ -17,14 +17,7 @@
             margin-bottom: 0.75rem;
         }
         .compose label { font-weight: 500; color: var(--kmwc-text-color-2); font-size: 0.9rem; }
-        .compose input {
-            border: 1px solid var(--kmwc-border-color-strong);
-            border-radius: 6px;
-            padding: 0.5rem 0.75rem;
-            font: inherit;
-            font-size: 0.95rem;
-            width: 100%;
-        }
+        .compose .row input { width: 100%; }
 
         /* Fake WYSIWYG toolbar */
         .toolbar {
@@ -116,6 +109,7 @@
             color: var(--kmwc-text-color-3);
             text-align: center;
         }
+        .draft-title { margin-top: 1.5rem; }
     </style>
 
         <div class="card">
@@ -129,192 +123,131 @@
 
         <div class="card">
             <h2>SO02 · Try it</h2>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="try" checked>
-                <span>Active demo</span>
-            </label>
-            <p>Drag any file from your desktop onto the message body below. It splits in half — drop on the <strong>left</strong> to attach as a file, drop on the <strong>right</strong> to share as a OneDrive-style link.</p>
+            <p>Drag any file from your desktop onto the message body below. It splits in half — drop on the <strong>left</strong> to attach as a file, drop on the <strong>right</strong> to share as a OneDrive-style link. While you hover a half, its overlay text says what it will do (<code>overlay-enter</code> / <code>overlay-leave</code>).</p>
 
-            <div class="compose">
-                <div class="row">
-                    <label>To</label>
-                    <input type="email" value="team@example.com">
-                </div>
-                <div class="row">
-                    <label>Subject</label>
-                    <input type="text" value="Friday's deck">
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-try" value="try" checked> Active demo</label>
                 </div>
 
-                <div class="toolbar">
-                    <button title="Bold"><strong>B</strong></button>
-                    <button title="Italic"><em>I</em></button>
-                    <button title="Underline"><u>U</u></button>
-                    <span class="sep"></span>
-                    <button>• List</button>
-                    <button>1. List</button>
-                    <span class="sep"></span>
-                    <button>🔗 Link</button>
-                </div>
+                <!-- Hidden dropzones — only their overlays render during drag.
+                     Each one styles its own overlay via --dz-overlay-* host vars.
+                     max-file-count on the left side gives the remaining-quota text on hover. -->
+                <web-dropzone
+                    id="split-attach"
+                    style="display:none; --dz-overlay-bg: rgba(0, 120, 212, 0.92);"
+                    overlay-target="split-half-left"
+                    overlay-icon="📎"
+                    multiple
+                    max-file-count="5"
+                    accept="*/*"
+                    labels='{"labels.overlay": "Attach as file"}'>
+                </web-dropzone>
+                <web-dropzone
+                    id="split-onedrive"
+                    style="display:none; --dz-overlay-bg: rgba(20, 184, 166, 0.92);"
+                    overlay-target="split-half-right"
+                    overlay-icon="☁️"
+                    multiple
+                    accept="*/*"
+                    labels='{"labels.overlay": "Share as OneDrive link"}'>
+                </web-dropzone>
 
-                <!-- The editor shell — this is the WYSIWYG body that splits. -->
-                <div class="editor-shell">
-                    <div class="wysiwyg" contenteditable="true" spellcheck="false">
-                        <p>Hey team,</p>
-                        <p>Wanted to share the latest version of Friday's deck — let me know what you think before tomorrow's review.</p>
-                        <p>Drop a file on the <strong>left</strong> half of this editor to attach it. Drop it on the <strong>right</strong> half to share it as a OneDrive link instead.</p>
-                        <p class="sig">— Ondrej</p>
+                <div class="compose">
+                    <div class="row">
+                        <label for="split-to">To</label>
+                        <input type="email" id="split-to" value="team@example.com">
+                    </div>
+                    <div class="row">
+                        <label for="split-subject">Subject</label>
+                        <input type="text" id="split-subject" value="Friday's deck">
                     </div>
 
-                    <!-- Invisible split grid overlaying just the editor. -->
-                    <div class="split-target">
-                        <div id="split-half-left" class="split-half"></div>
-                        <div id="split-half-right" class="split-half"></div>
+                    <div class="toolbar">
+                        <button type="button" title="Bold"><strong>B</strong></button>
+                        <button type="button" title="Italic"><em>I</em></button>
+                        <button type="button" title="Underline"><u>U</u></button>
+                        <span class="sep"></span>
+                        <button type="button">• List</button>
+                        <button type="button">1. List</button>
+                        <span class="sep"></span>
+                        <button type="button">🔗 Link</button>
+                    </div>
+
+                    <!-- The editor shell — this is the WYSIWYG body that splits. -->
+                    <div class="editor-shell">
+                        <div class="wysiwyg" contenteditable="true" spellcheck="false">
+                            <p>Hey team,</p>
+                            <p>Wanted to share the latest version of Friday's deck — let me know what you think before tomorrow's review.</p>
+                            <p>Drop a file on the <strong>left</strong> half of this editor to attach it. Drop it on the <strong>right</strong> half to share it as a OneDrive link instead.</p>
+                            <p class="sig">— Ondrej</p>
+                        </div>
+
+                        <!-- Invisible split grid overlaying just the editor. -->
+                        <div class="split-target">
+                            <div id="split-half-left" class="split-half"></div>
+                            <div id="split-half-right" class="split-half"></div>
+                        </div>
+                    </div>
+
+                    <div class="attached">
+                        <div>
+                            <h4>📎 Attached files</h4>
+                            <web-dropzone-list
+                                for="split-attach"
+                                list-appearance="badges"
+                                labels='{"messages.noData": "No attachments yet."}'>
+                            </web-dropzone-list>
+                        </div>
+                        <div>
+                            <h4>☁️ OneDrive links</h4>
+                            <web-dropzone-list
+                                for="split-onedrive"
+                                list-appearance="badges"
+                                labels='{"messages.noData": "No shared links yet."}'>
+                            </web-dropzone-list>
+                        </div>
+                    </div>
+
+                    <div class="compose-actions">
+                        <button type="button">Send</button>
+                        <button type="button" class="btn-secondary">Save draft</button>
                     </div>
                 </div>
 
-                <div class="attached">
-                    <div>
-                        <h4>📎 Attached files</h4>
-                        <web-dropzone-list
-                            for="split-attach"
-                            list-appearance="badges"
-                            labels='{"messages.noData": "No attachments yet."}'>
-                        </web-dropzone-list>
-                    </div>
-                    <div>
-                        <h4>☁️ OneDrive links</h4>
-                        <web-dropzone-list
-                            for="split-onedrive"
-                            list-appearance="badges"
-                            labels='{"messages.noData": "No shared links yet."}'>
-                        </web-dropzone-list>
-                    </div>
-                </div>
+                <p class="hint">Tip: press <kbd>Esc</kbd> or drop outside the editor to cancel.</p>
 
-                <div class="compose-actions">
-                    <button>Send</button>
-                    <button class="secondary">Save draft</button>
-                </div>
-            </div>
-
-            <p class="hint">Tip: hold <kbd>Esc</kbd> or drop outside the editor to cancel.</p>
+                <script type="module" data-kmwc-show>
+                    // Each overlay fires overlay-enter / overlay-leave on its host as the cursor crosses into /
+                    // out of it during a drag; detail = { overlayElement }, the host's selection is target.files.
+                    // The overlay's text shows the remaining slots on the left, a reassurance on the right.
+                    const showHoverText = (hostId, getEnterText, baseText) => {
+                        const host = document.getElementById(hostId);
+                        host.addEventListener('overlay-enter', (event) => {
+                            const textElement = event.detail.overlayElement.querySelector('.dz__overlay-text');
+                            if (textElement) textElement.textContent = getEnterText(event.target.files);
+                        });
+                        host.addEventListener('overlay-leave', (event) => {
+                            const textElement = event.detail.overlayElement.querySelector('.dz__overlay-text');
+                            if (textElement) textElement.textContent = baseText;
+                        });
+                    };
+                    showHoverText('split-attach', (files) => {
+                        const maxCount = 5;
+                        const remaining = maxCount - files.length;
+                        return remaining > 0
+                            ? `Attach as file · ${remaining} of ${maxCount} slots free`
+                            : `Attachment limit reached (${maxCount} files)`;
+                    }, 'Attach as file');
+                    showHoverText('split-onedrive', () => 'Share as OneDrive link · no size limit', 'Share as OneDrive link');
+                </script>
+            </kmwc-demo>
         </div>
-
-        <!-- Hidden dropzones — only their overlays render during drag.
-             Each one styles its own overlay via --dz-overlay-* host vars.
-             max-file-count on the left side gives us something concrete
-             to show as remaining-quota text on hover. -->
-        <web-dropzone
-            id="split-attach"
-            style="display:none; --dz-overlay-bg: rgba(0, 120, 212, 0.92);"
-            overlay-target="split-half-left"
-            overlay-icon="📎"
-            multiple
-            max-file-count="5"
-            accept="*/*"
-            labels='{"labels.overlay": "Attach as file"}'>
-        </web-dropzone>
-
-        <web-dropzone
-            id="split-onedrive"
-            style="display:none; --dz-overlay-bg: rgba(20, 184, 166, 0.92);"
-            overlay-target="split-half-right"
-            overlay-icon="☁️"
-            multiple
-            accept="*/*"
-            labels='{"labels.overlay": "Share as OneDrive link"}'>
-        </web-dropzone>
-
-        <script type="module">
-            import { simulateUpload } from '/examples-shared.js';
-
-            // Wire every dropzone on the page to the shared simulator so files
-            // actually progress instead of sitting at pending after drop.
-            customElements.whenDefined('web-dropzone').then(() => {
-                for (const dz of document.querySelectorAll('web-dropzone')) {
-                    dz.uploadFileCallback = simulateUpload({ bucket: 'split-overlay', durationMs: 3000, failRate: 0.2 });
-                }
-            });
-
-            // Each overlay broadcasts overlay-enter / overlay-leave on its
-            // host as the cursor crosses into / out of it during a drag.
-            // detail = { overlayElement }; the host's current selection is on
-            // e.target.files. We mutate the overlay's text node to show
-            // contextual info — remaining-slot count on the left, a static
-            // reassurance on the right.
-            function wireHoverHint(hostId, getEnterText, baseText) {
-                const host = document.getElementById(hostId);
-                host.addEventListener('overlay-enter', (e) => {
-                    const textEl = e.detail.overlayElement.querySelector('.dz__overlay-text');
-                    if (textEl) textEl.textContent = getEnterText(e.target.files);
-                });
-                host.addEventListener('overlay-leave', (e) => {
-                    const textEl = e.detail.overlayElement.querySelector('.dz__overlay-text');
-                    if (textEl) textEl.textContent = baseText;
-                });
-            }
-            wireHoverHint(
-                'split-attach',
-                (files) => {
-                    const used = files.length;
-                    const max = 5;
-                    const remaining = max - used;
-                    return remaining > 0
-                        ? `Attach as file · ${remaining} of ${max} slots free`
-                        : `Attachment limit reached (${max} files)`;
-                },
-                'Attach as file',
-            );
-            wireHoverHint(
-                'split-onedrive',
-                () => 'Share as OneDrive link · no size limit',
-                'Share as OneDrive link',
-            );
-
-            // ============================================================
-            // Active-demo toggle — Try-it and Stress-test both use
-            // overlay-target, which means each one's document-level
-            // dragenter listener tries to render its overlay regardless of
-            // which card the user is aiming at. Without the toggle, dragging
-            // anywhere lights up both demos' overlays. Setting `disabled`
-            // on the inactive demo's stores stops them from registering the
-            // document listener.
-            //
-            // Within a card, all its dropzones stay enabled — the multi-zone
-            // overlap is part of each demo (left vs right, A vs B).
-            // ============================================================
-            const splitDemoStores = {
-                try:    ['split-attach',   'split-onedrive'],
-                stress: ['split-attach-2', 'split-onedrive-2', 'split-attach-3', 'split-onedrive-3'],
-            };
-            const allSplitIds = Object.values(splitDemoStores).flat();
-            function applySplitActiveDemo(value) {
-                const enabled = new Set(splitDemoStores[value] ?? []);
-                for (const id of allSplitIds) {
-                    const el = document.getElementById(id);
-                    if (!el) continue;
-                    if (enabled.has(id)) el.removeAttribute('disabled');
-                    else el.setAttribute('disabled', '');
-                }
-            }
-            document.querySelectorAll('input[name="active-demo"]').forEach(input => {
-                input.addEventListener('change', () => {
-                    if (input.checked) applySplitActiveDemo(input.value);
-                });
-            });
-            applySplitActiveDemo(
-                document.querySelector('input[name="active-demo"]:checked')?.value ?? 'try'
-            );
-        </script>
 
         <div class="card">
             <h2>SO03 · Stress test: two editors on one page</h2>
-            <label class="demo-toggle">
-                <input type="radio" name="active-demo" value="stress">
-                <span>Active demo</span>
-            </label>
             <p>Same pattern repeated. Each draft has its own pair of dropzones with distinct overlay colors so you can see which is which. Things to verify by dragging:</p>
-            <ul style="margin: 0 0 1rem 1.25rem">
+            <ul>
                 <li>Dragging onto the page lights up <strong>all four halves</strong> at once (the two pairs are independent stores; the document-level dragenter fires each of their createOverlay paths).</li>
                 <li>Crossing the cursor from Draft A's overlays → through the gap → into Draft B's overlays should <strong>not flicker</strong> all four out. Each one stays lit until the drag actually ends.</li>
                 <li>Hovering each half should only highlight that one (solid border, brighter fill) and only fire <code>overlay-enter</code> on its host. The other three stay translucent.</li>
@@ -322,85 +255,90 @@
                 <li>Files dropped on Draft A's halves go to Draft A's lists; Draft B's halves to Draft B's lists. No cross-pollination.</li>
             </ul>
 
-            <h3 class="mt-1">Draft A — Q3 retrospective</h3>
-            <div class="editor-shell">
-                <div class="wysiwyg" contenteditable="true" spellcheck="false">
-                    <p>Putting together notes for the Q3 retro — drop anything relevant onto this draft's halves. Blue/teal overlay = this draft.</p>
+            <kmwc-demo>
+                <div class="controls">
+                    <label class="demo-toggle"><input type="radio" name="active-demo" id="active-demo-stress" value="stress"> Active demo</label>
                 </div>
-                <div class="split-target">
-                    <div id="split-half-left-2"></div>
-                    <div id="split-half-right-2"></div>
-                </div>
-            </div>
-            <div class="attached">
-                <div>
-                    <h4>📎 Files A</h4>
-                    <web-dropzone-list for="split-attach-2" list-appearance="badges" labels='{"messages.noData": "No files."}'></web-dropzone-list>
-                </div>
-                <div>
-                    <h4>☁️ Links A</h4>
-                    <web-dropzone-list for="split-onedrive-2" list-appearance="badges" labels='{"messages.noData": "No links."}'></web-dropzone-list>
-                </div>
-            </div>
+                <web-dropzone
+                    id="split-attach-2"
+                    style="display:none; --dz-overlay-bg: rgba(0, 120, 212, 0.92);"
+                    overlay-target="split-half-left-2"
+                    overlay-icon="📎"
+                    multiple
+                    accept="*/*"
+                    labels='{"labels.overlay": "A · Attach as file"}'>
+                </web-dropzone>
+                <web-dropzone
+                    id="split-onedrive-2"
+                    style="display:none; --dz-overlay-bg: rgba(20, 184, 166, 0.92);"
+                    overlay-target="split-half-right-2"
+                    overlay-icon="☁️"
+                    multiple
+                    accept="*/*"
+                    labels='{"labels.overlay": "A · Share as link"}'>
+                </web-dropzone>
+                <web-dropzone
+                    id="split-attach-3"
+                    style="display:none; --dz-overlay-bg: rgba(99, 102, 241, 0.92);"
+                    overlay-target="split-half-left-3"
+                    overlay-icon="📎"
+                    multiple
+                    accept="*/*"
+                    labels='{"labels.overlay": "B · Attach as file"}'>
+                </web-dropzone>
+                <web-dropzone
+                    id="split-onedrive-3"
+                    style="display:none; --dz-overlay-bg: rgba(245, 158, 11, 0.92);"
+                    overlay-target="split-half-right-3"
+                    overlay-icon="☁️"
+                    multiple
+                    accept="*/*"
+                    labels='{"labels.overlay": "B · Share as link"}'>
+                </web-dropzone>
 
-            <h3 style="margin-top:1.5rem">Draft B — onboarding doc</h3>
-            <div class="editor-shell">
-                <div class="wysiwyg" contenteditable="true" spellcheck="false">
-                    <p>Drafting the new-hire onboarding doc — drop anything related onto this one. Indigo/amber overlay = this draft.</p>
+                <h3 class="draft-title">Draft A — Q3 retrospective</h3>
+                <div class="editor-shell">
+                    <div class="wysiwyg" contenteditable="true" spellcheck="false">
+                        <p>Putting together notes for the Q3 retro — drop anything relevant onto this draft's halves. Blue/teal overlay = this draft.</p>
+                    </div>
+                    <div class="split-target">
+                        <div id="split-half-left-2"></div>
+                        <div id="split-half-right-2"></div>
+                    </div>
                 </div>
-                <div class="split-target">
-                    <div id="split-half-left-3"></div>
-                    <div id="split-half-right-3"></div>
+                <div class="attached">
+                    <div>
+                        <h4>📎 Files A</h4>
+                        <web-dropzone-list for="split-attach-2" list-appearance="badges" labels='{"messages.noData": "No files."}'></web-dropzone-list>
+                    </div>
+                    <div>
+                        <h4>☁️ Links A</h4>
+                        <web-dropzone-list for="split-onedrive-2" list-appearance="badges" labels='{"messages.noData": "No links."}'></web-dropzone-list>
+                    </div>
                 </div>
-            </div>
-            <div class="attached">
-                <div>
-                    <h4>📎 Files B</h4>
-                    <web-dropzone-list for="split-attach-3" list-appearance="badges" labels='{"messages.noData": "No files."}'></web-dropzone-list>
+
+                <h3 class="draft-title">Draft B — onboarding doc</h3>
+                <div class="editor-shell">
+                    <div class="wysiwyg" contenteditable="true" spellcheck="false">
+                        <p>Drafting the new-hire onboarding doc — drop anything related onto this one. Indigo/amber overlay = this draft.</p>
+                    </div>
+                    <div class="split-target">
+                        <div id="split-half-left-3"></div>
+                        <div id="split-half-right-3"></div>
+                    </div>
                 </div>
-                <div>
-                    <h4>☁️ Links B</h4>
-                    <web-dropzone-list for="split-onedrive-3" list-appearance="badges" labels='{"messages.noData": "No links."}'></web-dropzone-list>
+                <div class="attached">
+                    <div>
+                        <h4>📎 Files B</h4>
+                        <web-dropzone-list for="split-attach-3" list-appearance="badges" labels='{"messages.noData": "No files."}'></web-dropzone-list>
+                    </div>
+                    <div>
+                        <h4>☁️ Links B</h4>
+                        <web-dropzone-list for="split-onedrive-3" list-appearance="badges" labels='{"messages.noData": "No links."}'></web-dropzone-list>
+                    </div>
                 </div>
-            </div>
+            </kmwc-demo>
         </div>
-
-        <web-dropzone
-            id="split-attach-2"
-            style="display:none; --dz-overlay-bg: rgba(0, 120, 212, 0.92);"
-            overlay-target="split-half-left-2"
-            overlay-icon="📎"
-            multiple
-            accept="*/*"
-            labels='{"labels.overlay": "A · Attach as file"}'>
-        </web-dropzone>
-        <web-dropzone
-            id="split-onedrive-2"
-            style="display:none; --dz-overlay-bg: rgba(20, 184, 166, 0.92);"
-            overlay-target="split-half-right-2"
-            overlay-icon="☁️"
-            multiple
-            accept="*/*"
-            labels='{"labels.overlay": "A · Share as link"}'>
-        </web-dropzone>
-        <web-dropzone
-            id="split-attach-3"
-            style="display:none; --dz-overlay-bg: rgba(99, 102, 241, 0.92);"
-            overlay-target="split-half-left-3"
-            overlay-icon="📎"
-            multiple
-            accept="*/*"
-            labels='{"labels.overlay": "B · Attach as file"}'>
-        </web-dropzone>
-        <web-dropzone
-            id="split-onedrive-3"
-            style="display:none; --dz-overlay-bg: rgba(245, 158, 11, 0.92);"
-            overlay-target="split-half-right-3"
-            overlay-icon="☁️"
-            multiple
-            accept="*/*"
-            labels='{"labels.overlay": "B · Share as link"}'>
-        </web-dropzone>
 
         <div class="card">
             <h2>SO04 · How it works</h2>
@@ -438,6 +376,32 @@
             </div>
         </div>
 
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
+        <script type="module">
+            import { simulateUpload } from '/examples-shared.js';
+
+            // Every dropzone on the page gets the shared simulator, so files progress instead of sitting at pending.
+            customElements.whenDefined('web-dropzone').then(() => {
+                for (const dropzone of document.querySelectorAll('web-dropzone')) {
+                    dropzone.uploadFileCallback = simulateUpload({ bucket: 'split-overlay', durationMs: 3000, failRate: 0.2 });
+                }
+            });
+
+            // Active demo: SO02 and SO03 both use overlay-target, so each one's document-level dragenter listener
+            // would render its overlays wherever the reader aims. `disabled` on the inactive demo's stores stops
+            // them registering it; within a demo all its dropzones stay enabled (left vs right, A vs B).
+            const splitDemoStores = {
+                try: ['split-attach', 'split-onedrive'],
+                stress: ['split-attach-2', 'split-onedrive-2', 'split-attach-3', 'split-onedrive-3'],
+            };
+            const allSplitIds = Object.values(splitDemoStores).flat();
+            const applyActiveDemo = (activeKey) => {
+                const enabledIds = new Set(splitDemoStores[activeKey] ?? []);
+                for (const id of allSplitIds) {
+                    document.getElementById(id)?.toggleAttribute('disabled', !enabledIds.has(id));
+                }
+            };
+            for (const radio of document.querySelectorAll('input[name="active-demo"]')) {
+                radio.addEventListener('change', () => { if (radio.checked) applyActiveDemo(radio.value); });
+            }
+            applyActiveDemo(document.querySelector('input[name="active-demo"]:checked')?.value ?? 'try');
+        </script>
