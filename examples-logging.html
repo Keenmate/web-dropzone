@@ -1,80 +1,203 @@
-<meta name="kmwc:title" content="🐛 Logging & Debugging">
+<meta name="kmwc:title" content="🐛 Logging &amp; Debugging">
 <meta name="kmwc:subtitle" content="Categorized debug output with runtime control — warnings and errors by default, more on demand">
-<link rel="stylesheet" href="examples-local.css">
 
     <style>
-        .log-controls {
+        /* Live registry inspector — box from the kit's `.log-panel--dark` (a console, dark in
+           both themes); this is the two-column dt/dd grid and its chips on top of it. */
+        .registry {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 0.75rem;
-            margin-bottom: 1rem;
+            grid-template-columns: max-content 1fr;
+            gap: 0.4rem 1rem;
         }
-        .log-controls label {
-            display: flex;
-            flex-direction: column;
-            font-size: 0.85rem;
-            color: var(--kmwc-text-color-2);
-            font-weight: 500;
-            gap: 0.3rem;
+        .registry dt { color: var(--kmwc-console-info-color); white-space: nowrap; }
+        .registry dd { margin: 0; color: var(--kmwc-console-text-color); word-break: break-word; }
+        .registry .chip {
+            display: inline-block;
+            background: color-mix(in srgb, var(--kmwc-console-text-color) 8%, transparent);
+            color: var(--kmwc-console-info-color);
+            border: 1px solid color-mix(in srgb, var(--kmwc-console-text-color) 22%, transparent);
+            border-radius: 999px;
+            padding: 0.05rem 0.5rem;
+            margin: 0 0.2rem 0.2rem 0;
+            font-size: 0.78rem;
         }
-        .log-controls select {
-            padding: 0.4rem 0.6rem;
-            border: 1px solid var(--kmwc-border-color-strong);
-            border-radius: 6px;
-            font-size: 0.875rem;
-            background: var(--kmwc-main-bg);
+        .registry .chip--on {
+            color: var(--kmwc-console-ok-color);
+            border-color: color-mix(in srgb, var(--kmwc-console-ok-color) 45%, transparent);
+            background: color-mix(in srgb, var(--kmwc-console-ok-color) 12%, transparent);
         }
-        .console {
-            background: var(--kmwc-console-bg);
-            color: var(--kmwc-console-text-color);
-            font-family: var(--kmwc-mono-font-family);
-            font-size: 0.8rem;
-            line-height: 1.5;
-            padding: 1rem;
-            border-radius: 8px;
-            max-height: 320px;
-            overflow-y: auto;
-            white-space: pre-wrap;
-        }
-        .console:empty::before {
-            content: '(no log entries — interact with the dropzone above)';
-            color: var(--kmwc-console-muted-color);
-            font-style: italic;
-        }
-        .console .l-debug { color: var(--kmwc-console-info-color); }
-        .console .l-info  { color: var(--kmwc-console-ok-color); }
-        .console .l-warn  { color: var(--kmwc-console-warn-color); }
-        .console .l-error { color: var(--kmwc-console-err-color); }
-        .console .timestamp { color: var(--kmwc-console-muted-color); }
-        .console .category  { color: var(--kmwc-code-keyword-color); font-weight: 600; }
-        .console-actions {
-            display: flex;
-            gap: 0.5rem;
-            margin-top: 0.75rem;
-        }
+        #lg-dynamic-hosts { display: flex; flex-direction: column; gap: 0.75rem; }
     </style>
 
-        <!-- INTRO -->
-        <div class="card">
-            <h2>LG01 · The logging system</h2>
-            <p>Built on the shared <code>@keenmate/web-components-core</code> logging (a <a href="https://www.npmjs.com/package/loglevel" target="_blank">loglevel</a> port), the dropzone family — <code>&lt;web-dropzone&gt;</code> and its four satellites — logs through one bundle with four categories that can be set independently at any time:</p>
-
-            <ul style="margin-left:1.5rem;margin-bottom:1rem;">
-                <li><code>DROPZONE:INIT</code> — component initialization, config updates, lifecycle</li>
-                <li><code>DROPZONE:FILE</code> — file additions, removals, validation, preview generation</li>
-                <li><code>DROPZONE:UI</code> — DOM rendering, popover open/close, file list updates</li>
-                <li><code>DROPZONE:INTERACTION</code> — user drag/drop, clicks, keyboard input</li>
-            </ul>
-
-            <p>Like every Keenmate component, every category prints <strong>warnings and errors by default</strong> (level <code>warn</code>) and follows the page-wide switch <code>window.components.logging</code> — nothing is silenced at load. Turn more on (or mute it) at runtime via the global API or the imported helpers; <code>resetLogging()</code> goes back to the page level.</p>
+        <div class="note warning">
+            <strong>Open the DevTools Console (F12).</strong> The dropzone logs there. On load it registers itself on
+            <code>window.components['web-dropzone']</code>; try it in the console, then use the switches below —
+            everything here goes through that global, nothing else.
         </div>
 
-        <!-- GLOBAL API -->
+        <!-- ── The registry, its logging and its instances ─────────────────── -->
+        <div class="card">
+            <h2>LG01 · The logging system, live</h2>
+            <p>
+                Built on the shared <code>@keenmate/web-components-core</code> logging (a
+                <a href="https://www.npmjs.com/package/loglevel" target="_blank">loglevel</a> port), the dropzone family —
+                <code>&lt;web-dropzone&gt;</code> and its four satellites — logs through one bundle with four categories:
+                <strong>INIT</strong> (initialization, config updates, lifecycle), <strong>FILE</strong> (additions,
+                removals, validation, previews, uploads), <strong>UI</strong> (rendering, popover open/close, list updates)
+                and <strong>INTERACTION</strong> (drag/drop, clicks, keyboard). Every category prints
+                <strong>warnings and errors by default</strong> and follows the page-wide
+                <code>window.components.logging</code>.
+            </p>
+            <p>
+                <code>window.components['web-dropzone'].logging</code> sets the level of the whole family
+                (<code>setLogLevel</code>, <code>resetLogging</code>) or of one category
+                (<code>setCategoryLevel('FILE', 'debug')</code>); drop files on the dropzones to produce logs (uploads are
+                simulated, one in five fails). <code>getInstances()</code> lists the connected
+                <code>&lt;web-dropzone&gt;</code> elements: add and remove dropzones and watch the panel below. Levels are
+                written, never read back (the bundle has no getter), so the panel shows what these switches set — a level
+                set from the console shows up only in the console.
+            </p>
+
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__header">
+                        <h3 class="control-panel__title">Logging — <code>.logging</code></h3>
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-reset>Reset levels</button>
+                        </div>
+                    </div>
+                    <div class="control-row">
+                        <fieldset class="control-group">
+                            <legend>Every category</legend>
+                            <label title="setLogLevel(level) for every category; the empty choice calls resetLogging() — the family follows the page level again (default: warn)."><code>setLogLevel</code> / <code>resetLogging</code>
+                                <select id="lg-type-level" class="lg-level">
+                                    <option value="">follow the page (default: warn)</option>
+                                    <option value="trace">trace</option>
+                                    <option value="debug">debug</option>
+                                    <option value="info">info</option>
+                                    <option value="warn">warn</option>
+                                    <option value="error">error</option>
+                                    <option value="silent">silent</option>
+                                </select>
+                            </label>
+                        </fieldset>
+                        <fieldset class="control-group">
+                            <legend>One category — <code>setCategoryLevel</code></legend>
+                            <label title="Component initialization, config updates, lifecycle."><code>INIT</code> <select id="lg-level-init" class="lg-level" data-category="INIT"></select></label>
+                            <label title="File additions, removals, validation, preview generation, uploads."><code>FILE</code> <select id="lg-level-file" class="lg-level" data-category="FILE"></select></label>
+                            <label title="DOM rendering, popover open/close, file list updates."><code>UI</code> <select id="lg-level-ui" class="lg-level" data-category="UI"></select></label>
+                            <label title="User drag/drop, clicks, keyboard input."><code>INTERACTION</code> <select id="lg-level-interaction" class="lg-level" data-category="INTERACTION"></select></label>
+                        </fieldset>
+                    </div>
+                </div>
+                <div class="controls">
+                    <button type="button" id="lg-add">Add a dropzone</button>
+                    <button type="button" class="btn-secondary" id="lg-remove">Remove the last</button>
+                    <button type="button" class="btn-outline" id="lg-files"><code>console.table</code> every instance's files</button>
+                    <button type="button" class="btn-outline" id="lg-dump"><code>console.log</code> the entry</button>
+                </div>
+                <web-dropzone
+                    id="log-dz"
+                    display-mode="detailed"
+                    accept="*/*"
+                    max-file-count="5"
+                    labels='{"labels.prompt": "Drop files (watch the DevTools console)"}'>
+                </web-dropzone>
+                <div id="lg-dynamic-hosts"></div>
+                <div class="output">
+                    <div class="output-label">window.components['web-dropzone']</div>
+                    <dl class="log-panel log-panel--dark registry" id="registry-view"></dl>
+                </div>
+                <script type="module" data-kmwc-show>
+                    import { simulateUpload } from './examples-shared.js';
+
+                    const entry = window.components['web-dropzone'];
+                    const setUpDropzone = (dropzone) => {
+                        dropzone.uploadFileCallback = simulateUpload({ bucket: 'logging', durationMs: 3000, failRate: 0.2 });
+                    };
+                    setUpDropzone(document.getElementById('log-dz'));
+
+                    // ── The registry panel ─────────────────────────────────────────────────
+                    const view = document.getElementById('registry-view');
+                    const typeLevel = document.getElementById('lg-type-level');
+                    const categorySelects = [...document.querySelectorAll('select.lg-level[data-category]')];
+                    const createChip = (text, isOn = false) => Object.assign(document.createElement('span'), { className: `chip${isOn ? ' chip--on' : ''}`, textContent: text });
+                    const renderRegistry = () => {
+                        const rows = [
+                            ['version()', entry.version()],
+                            ['config.name', entry.config?.name ?? '—'],
+                            ['config.core', entry.config?.core ? `${entry.config.core.name} ${entry.config.core.version}` : '—'],
+                            ['logging', categorySelects.map((select) => {
+                                const level = select.value || typeLevel.value;   // its own, else every category's
+                                return createChip(level ? `${select.dataset.category} · ${level}` : select.dataset.category, Boolean(level));
+                            })],
+                            ['getInstances()', [`${entry.getInstances().length}  `, ...entry.getInstances().map((element, index) => createChip(element.id || `#${index}`))]],
+                        ];
+                        view.replaceChildren(...rows.flatMap(([name, value]) => {
+                            const cell = document.createElement('dd');
+                            cell.append(...[value].flat());
+                            return [Object.assign(document.createElement('dt'), { textContent: name }), cell];
+                        }));
+                    };
+
+                    // ── Levels: the switches are the state (written, never read back) ─────
+                    // setLogLevel sets every category's own level; a category's switch overrides it, and
+                    // its empty choice puts it back to the "every category" one.
+                    const levelOptions = typeLevel.innerHTML.replace('follow the page (default: warn)', 'as every category');
+                    categorySelects.forEach((select) => { select.innerHTML = levelOptions; });
+                    const applyCategoryLevel = (select) =>
+                        entry.logging.setCategoryLevel(select.dataset.category, select.value || typeLevel.value || null);
+                    typeLevel.addEventListener('change', () => {
+                        if (typeLevel.value) entry.logging.setLogLevel(typeLevel.value);
+                        else entry.logging.resetLogging();
+                        categorySelects.filter((select) => select.value).forEach(applyCategoryLevel);   // overrides stay
+                        renderRegistry();
+                    });
+                    categorySelects.forEach((select) => select.addEventListener('change', () => {
+                        applyCategoryLevel(select);
+                        renderRegistry();
+                    }));
+
+                    // ── Instances ─────────────────────────────────────────────────────────
+                    const hosts = document.getElementById('lg-dynamic-hosts');
+                    let addedCount = 0;
+                    document.getElementById('lg-add').addEventListener('click', () => {
+                        const dropzone = document.createElement('web-dropzone');
+                        dropzone.id = `dynamic-${++addedCount}`;
+                        dropzone.setAttribute('display-mode', 'list');
+                        setUpDropzone(dropzone);
+                        const field = document.createElement('div');
+                        field.className = 'form-group';
+                        field.append(Object.assign(document.createElement('label'), { textContent: `Dynamic dropzone #${addedCount}` }), dropzone);
+                        hosts.append(field);
+                        console.log(`＋ connected ${dropzone.id} — getInstances(): ${entry.getInstances().length}`);
+                        renderRegistry();
+                    });
+                    document.getElementById('lg-remove').addEventListener('click', () => {
+                        hosts.lastElementChild?.remove();
+                        console.log(`－ disconnected — getInstances(): ${entry.getInstances().length}`);
+                        renderRegistry();
+                    });
+                    document.getElementById('lg-files').addEventListener('click', () => {
+                        console.table(entry.getInstances().map((element) => ({ id: element.id, files: element.files.map((file) => `${file.name} (${file.status})`).join(', ') })));
+                    });
+                    document.getElementById('lg-dump').addEventListener('click', () => {
+                        console.log("window.components['web-dropzone']", entry, entry.config, entry.getInstances());
+                    });
+
+                    renderRegistry();
+                    // Instances connected from the console too.
+                    setInterval(renderRegistry, 5000);
+                </script>
+            </kmwc-demo>
+        </div>
+
+        <!-- ── Reference ───────────────────────────────────────────────────── -->
         <div class="card">
             <h2>LG02 · Global API (<code>window.components['web-dropzone']</code>)</h2>
             <p>Once the component is loaded, a global API is available for runtime control. Useful in browser DevTools or for support tooling.</p>
 
-            <div class="code-block" data-language="js">
+            <div class="code-block" data-language="js" data-kmwc-snippet>
                 <pre><code>// Show version + package metadata
 window.components['web-dropzone'].version()
 window.components['web-dropzone'].config
@@ -95,90 +218,19 @@ window.components['web-dropzone'].logging.resetLogging()
 window.components['web-dropzone'].logging.getCategories()
 // -> ['INIT', 'FILE', 'UI', 'INTERACTION']
 
+// The connected &lt;web-dropzone&gt; elements
+window.components['web-dropzone'].getInstances()
+
 // Page-wide: every Keenmate component on the page
 window.components.logging.enableLogging('debug')</code></pre>
             </div>
         </div>
 
-        <!-- LIVE PLAYGROUND -->
-        <div class="card">
-            <h2>LG03 · Live Playground</h2>
-            <p>Adjust each category's level below and interact with the dropzone — log entries are captured into the console panel and the browser DevTools console simultaneously.</p>
-
-            <div class="log-controls">
-                <label>DROPZONE:INIT
-                    <select data-category="DROPZONE:INIT">
-                        <option value="silent">silent</option>
-                        <option value="error">error</option>
-                        <option value="warn" selected>warn</option>
-                        <option value="info">info</option>
-                        <option value="debug">debug</option>
-                        <option value="trace">trace</option>
-                    </select>
-                </label>
-                <label>DROPZONE:FILE
-                    <select data-category="DROPZONE:FILE">
-                        <option value="silent">silent</option>
-                        <option value="error">error</option>
-                        <option value="warn">warn</option>
-                        <option value="info">info</option>
-                        <option value="debug" selected>debug</option>
-                        <option value="trace">trace</option>
-                    </select>
-                </label>
-                <label>DROPZONE:UI
-                    <select data-category="DROPZONE:UI">
-                        <option value="silent">silent</option>
-                        <option value="error">error</option>
-                        <option value="warn" selected>warn</option>
-                        <option value="info">info</option>
-                        <option value="debug">debug</option>
-                        <option value="trace">trace</option>
-                    </select>
-                </label>
-                <label>DROPZONE:INTERACTION
-                    <select data-category="DROPZONE:INTERACTION">
-                        <option value="silent">silent</option>
-                        <option value="error">error</option>
-                        <option value="warn">warn</option>
-                        <option value="info">info</option>
-                        <option value="debug" selected>debug</option>
-                        <option value="trace">trace</option>
-                    </select>
-                </label>
-            </div>
-
-            <div class="controls" style="margin-bottom: 1rem;">
-                <button onclick="enableAll()">Enable all (debug)</button>
-                <button class="btn-outline" onclick="disableAll()">Disable all</button>
-            </div>
-
-            <div class="form-group">
-                <label>Logging-instrumented dropzone</label>
-                <web-dropzone
-                    id="log-dz"
-                    display-mode="detailed"
-                    accept="*/*"
-                    max-file-count="5"
-                    labels='{"labels.prompt": "Drop files (watch the log panel)"}'>
-                </web-dropzone>
-            </div>
-
-            <div class="output">
-                <div class="output-label">Captured log:</div>
-                <div class="console" id="log-output"></div>
-                <div class="console-actions">
-                    <button class="btn-outline" onclick="clearLog()">Clear log</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- IMPORT API -->
         <div class="card">
             <h2>LG04 · Import API</h2>
             <p>When you import the package directly, the same helpers are available as named exports.</p>
 
-            <div class="code-block" data-language="js">
+            <div class="code-block" data-language="js" data-kmwc-snippet>
                 <pre><code>import {
     enableLogging,
     disableLogging,
@@ -200,79 +252,9 @@ disableLogging()</code></pre>
             </div>
         </div>
 
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
-
-
     <script type="module">
-        // Monkey-patch console.log/debug/info/warn/error briefly so we can also
-        // mirror the loglevel output into our on-page console panel. This lets
-        // the demo show log lines even if DevTools is closed.
-        const out = document.getElementById('log-output')
-        const original = {
-            log: console.log.bind(console),
-            debug: console.debug.bind(console),
-            info: console.info.bind(console),
-            warn: console.warn.bind(console),
-            error: console.error.bind(console)
-        }
+        import { attachControlsPersistence } from '@keenmate/web-components-devkit/examples';
 
-        function attachLine(level, args) {
-            const text = args.map(a => {
-                if (typeof a === 'string') return a
-                try { return JSON.stringify(a) } catch { return String(a) }
-            }).join(' ')
-            if (!text.includes('DROPZONE')) return
-            const line = document.createElement('div')
-            line.className = `l-${level}`
-            // Strip the %c color codes loglevel injects for DevTools styling
-            // since they show up as literal text in textContent.
-            line.textContent = text.replace(/%c/g, '').trim()
-            out.appendChild(line)
-            out.scrollTop = out.scrollHeight
-        }
-
-        ['log','debug','info','warn','error'].forEach(level => {
-            console[level] = (...args) => {
-                original[level](...args)
-                attachLine(level === 'log' ? 'debug' : level, args)
-            }
-        })
-
-        function apply() {
-            const api = window.components?.['web-dropzone']?.logging
-            if (!api) return
-            document.querySelectorAll('[data-category]').forEach(sel => {
-                api.setCategoryLevel(sel.dataset.category, sel.value)
-            })
-        }
-
-        // Initial application after the global API has registered.
-        requestAnimationFrame(apply)
-
-        document.querySelectorAll('[data-category]').forEach(sel => {
-            sel.addEventListener('change', apply)
-        })
-
-        window.enableAll = () => {
-            document.querySelectorAll('[data-category]').forEach(sel => sel.value = 'debug')
-            apply()
-        }
-        window.disableAll = () => {
-            document.querySelectorAll('[data-category]').forEach(sel => sel.value = 'silent')
-            apply()
-        }
-        window.clearLog = () => { out.innerHTML = '' }
-    </script>
-
-    <script type="module">
-        // Wire the demo dropzone to the shared simulator so files actually
-        // progress — this also produces richer UPLOAD-related log lines for
-        // the playground to capture.
-        import { simulateUpload } from '/examples-shared.js';
-        customElements.whenDefined('web-dropzone').then(() => {
-            const dz = document.getElementById('log-dz');
-            if (dz) dz.uploadFileCallback = simulateUpload({ bucket: 'logging', durationMs: 3000, failRate: 0.2 });
-        });
+        // Last, so its replayed change events reach the demo's own listeners.
+        attachControlsPersistence('logging');
     </script>
