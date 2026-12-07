@@ -1,75 +1,5 @@
 <meta name="kmwc:title" content="✨ Structural Rendering">
 <meta name="kmwc:subtitle" content="Override file items, prompts, summaries, and the list wrapper via render callbacks">
-<link rel="stylesheet" href="examples-local.css">
-
-
-    <script type="module">
-        import { mapToEscapedHtml } from '@keenmate/web-components-devkit/examples';
-
-        // Page helpers the demo scripts below call. Module scripts run in document
-        // order, so these are on window before any demo needs them.
-
-        // Resume-aware fake upload. `ctx.startPercent` is the file's
-        // current progress at the moment uploadFileCallback is (re)invoked
-        // — non-zero after pause/resume or retry from error, so the bar
-        // continues from where it left off instead of restarting at 0.
-        // ~20% of files fail at a random point on the FIRST attempt;
-        // retries pick up cleanly from the failure point with no further
-        // random failures.
-        function simulateUpload({ durationMs = 4500, failRate = 0.2 } = {}) {
-            const seenAttempts = new WeakMap()
-            return ({ file, setProgress, signal, startPercent }) => new Promise((resolve, reject) => {
-                const startPct = startPercent
-                if (startPct >= 100) { resolve(); return }
-                const attempt = (seenAttempts.get(file) ?? 0) + 1
-                seenAttempts.set(file, attempt)
-                // Only the first attempt has a chance of failing — retries
-                // succeed so the user can see the resume-from-where-it-stopped
-                // story without an endless retry loop.
-                const failAt = attempt === 1 && Math.random() < failRate
-                    ? startPct + 20 + Math.random() * 50
-                    : null
-                const remainingPct = 100 - startPct
-                const remainingMs = durationMs * (remainingPct / 100)
-                const start = performance.now()
-                let aborted = false
-                signal?.addEventListener('abort', () => {
-                    aborted = true
-                    reject(new DOMException('Aborted', 'AbortError'))
-                })
-                const tick = () => {
-                    if (aborted) return
-                    const elapsed = performance.now() - start
-                    const pctOfRemaining = Math.min(1, elapsed / remainingMs)
-                    const pct = Math.min(100, startPct + remainingPct * pctOfRemaining)
-                    setProgress(pct)
-                    if (failAt !== null && pct >= failAt) {
-                        reject(new Error('Simulated network failure'))
-                        return
-                    }
-                    if (pct >= 100) {
-                        resolve()
-                    } else {
-                        setTimeout(tick, 50)
-                    }
-                }
-                tick()
-            })
-        }
-
-        // Map file.status → the data-dz-action="row-action" button's icon
-        // + tooltip. The framework dispatches the appropriate store call
-        // (pauseFile / resumeFile / retryFile) based on the same mapping.
-        function actionIconFor(status) {
-            if (status === 'uploading') return { icon: '⏸', title: 'Pause' }
-            if (status === 'paused')    return { icon: '▶',  title: 'Resume' }
-            if (status === 'error')     return { icon: '🔄', title: 'Retry' }
-            return null
-        }
-
-
-        Object.assign(window, { escapeHtml: mapToEscapedHtml, simulateUpload, actionIconFor })
-    </script>
 
         <!-- INTRO -->
         <div class="card">
@@ -105,34 +35,34 @@
             <kmwc-demo>
                 <div class="grid">
                     <div class="form-group">
-                        <label>Cloud upload prompt</label>
+                        <label for="prompt-cloud">Cloud upload prompt</label>
                         <web-dropzone id="prompt-cloud" render-mode="structural" display-mode="detailed"></web-dropzone>
                     </div>
 
                     <div class="form-group">
-                        <label>Two-line marketing prompt</label>
+                        <label for="prompt-marketing">Two-line marketing prompt</label>
                         <web-dropzone id="prompt-marketing" render-mode="structural" display-mode="detailed"></web-dropzone>
                     </div>
                 </div>
                 <script type="module" data-kmwc-show>
                     document.getElementById('prompt-cloud').renderPromptCallback = () => `
                         <div style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#667eea"
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--dz-accent-color)"
                                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                 <polyline points="17 8 12 3 7 8"/>
                                 <line x1="12" y1="3" x2="12" y2="15"/>
                             </svg>
                             <strong>Upload to cloud</strong>
-                            <small style="color:var(--kmwc-text-color-3)">Drag and drop or click to browse</small>
+                            <small style="color:var(--dz-text-color-3)">Drag and drop or click to browse</small>
                         </div>
                     `
 
                     document.getElementById('prompt-marketing').renderPromptCallback = () => `
                         <div style="text-align:center;line-height:1.4">
                             <div style="font-size:2.5rem">🎯</div>
-                            <div style="font-size:1.15rem;font-weight:600;color:var(--kmwc-text-color-1)">Get your free analysis</div>
-                            <div style="color:var(--kmwc-text-color-3);font-size:0.9rem">Upload your report (PDF or image) and we'll do the rest</div>
+                            <div style="font-size:1.15rem;font-weight:600;color:var(--dz-text-color-1)">Get your free analysis</div>
+                            <div style="color:var(--dz-text-color-3);font-size:0.9rem">Upload your report (PDF or image) and we'll do the rest</div>
                         </div>
                     `
                 </script>
@@ -146,7 +76,7 @@
 
             <kmwc-demo>
                 <div class="form-group">
-                    <label>Receipts list with date + currency formatting</label>
+                    <label for="item-receipts">Receipts list with date + size formatting</label>
                     <web-dropzone
                         id="item-receipts"
                         render-mode="structural"
@@ -156,6 +86,8 @@
                     </web-dropzone>
                 </div>
                 <script type="module" data-kmwc-show>
+                    import { escapeHtml } from '@keenmate/web-dropzone-core'
+
                     const receipts = document.getElementById('item-receipts')
                     receipts.getCustomStylesCallback = () => `
                         .receipt-row {
@@ -164,20 +96,20 @@
                             gap: 0.75rem;
                             align-items: center;
                             padding: 0.6rem 0.9rem;
-                            border: 1px solid var(--kmwc-border-color);
+                            border: 1px solid var(--dz-border-color);
                             border-radius: 6px;
-                            background: var(--kmwc-main-bg);
+                            background: var(--dz-main-bg);
                             font-size: 0.9rem;
                         }
                         .receipt-icon { font-size: 1.2rem; }
-                        .receipt-name { font-weight: 600; color: var(--kmwc-text-color-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-                        .receipt-date { color: var(--kmwc-text-color-3); font-size: 0.8rem; }
-                        .receipt-size { color: var(--kmwc-text-color-3); font-size: 0.8rem; }
+                        .receipt-name { font-weight: 600; color: var(--dz-text-color-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                        .receipt-date { color: var(--dz-text-color-3); font-size: 0.8rem; }
+                        .receipt-size { color: var(--dz-text-color-3); font-size: 0.8rem; }
                         .receipt-row button {
                             background: transparent; border: none; cursor: pointer;
-                            font-size: 1.2rem; color: var(--kmwc-text-color-4); padding: 0 0.4rem;
+                            font-size: 1.2rem; color: var(--dz-text-color-4); padding: 0 0.4rem;
                         }
-                        .receipt-row button:hover { color: var(--kmwc-danger-color); }
+                        .receipt-row button:hover { color: var(--dz-error-color); }
                     `
                     receipts.renderFileItemCallback = ({ file }) => `
                         <div class="receipt-row" data-file-id="${file.id}">
@@ -207,7 +139,7 @@
 
             <kmwc-demo>
                 <div class="form-group">
-                    <label>Files with click-to-preview links</label>
+                    <label for="item-dom">Files with click-to-preview links</label>
                     <web-dropzone
                         id="item-dom"
                         render-mode="structural"
@@ -226,16 +158,16 @@
                         row.style.alignItems = 'center'
                         row.style.gap = '0.5rem'
                         row.style.padding = '0.5rem 0.75rem'
-                        row.style.border = '1px solid #e5e7eb'
+                        row.style.border = '1px solid var(--dz-border-color)'
                         row.style.borderRadius = '6px'
-                        row.style.background = 'white'
+                        row.style.background = 'var(--dz-main-bg)'
 
                         const link = document.createElement('a')
                         link.textContent = file.name
                         link.href = URL.createObjectURL(file.file)
                         link.target = '_blank'
                         link.style.flex = '1'
-                        link.style.color = '#667eea'
+                        link.style.color = 'var(--dz-accent-color)'
                         link.style.textDecoration = 'underline'
                         row.appendChild(link)
 
@@ -247,7 +179,7 @@
                         btn.style.border = 'none'
                         btn.style.cursor = 'pointer'
                         btn.style.fontSize = '1.1rem'
-                        btn.style.color = '#9ca3af'
+                        btn.style.color = 'var(--dz-text-color-4)'
                         row.appendChild(btn)
 
                         return row
@@ -263,7 +195,7 @@
 
             <kmwc-demo>
                 <div class="form-group">
-                    <label>Counter pill with total size</label>
+                    <label for="summary-custom">Counter pill with total size</label>
                     <web-dropzone
                         id="summary-custom"
                         render-mode="structural"
@@ -278,7 +210,7 @@
                     summary.getCustomStylesCallback = () => `
                         .pill {
                             display: inline-block;
-                            background: var(--kmwc-accent-color); color: var(--kmwc-text-color-on-accent);
+                            background: var(--dz-accent-color); color: var(--dz-text-on-accent);
                             border-radius: 999px;
                             padding: 0.1rem 0.55rem;
                             font-weight: 600; font-size: 0.85em;
@@ -305,7 +237,7 @@
 
             <kmwc-demo>
                 <div class="form-group">
-                    <label>File queue as a real &lt;table&gt; — auto-upload, pause/resume/retry per row, completed rows reorder to the bottom</label>
+                    <label for="wrapper-table">File queue as a real &lt;table&gt; — auto-upload, pause/resume/retry per row, completed rows reorder to the bottom</label>
                     <web-dropzone
                         id="wrapper-table"
                         render-mode="structural"
@@ -320,38 +252,42 @@
                     <small class="form-text">~20% of files randomly fail mid-upload — click 🔄 to retry from where they left off, not from 0.</small>
                 </div>
                 <script type="module" data-kmwc-show>
+                    import { escapeHtml } from '@keenmate/web-dropzone-core'
+                    import { getRowActionIcon } from './examples-data/row-action-icons.js'
+                    import { simulateUpload } from './examples-shared.js'
+
                     const wrapperTable = document.getElementById('wrapper-table')
                     wrapperTable.getCustomStylesCallback = () => `
                         .receipt-table { width: 100%; border-collapse: collapse; }
                         .receipt-table th,
                         .receipt-table td {
                             padding: 0.5rem 0.75rem;
-                            border-bottom: 1px solid var(--kmwc-border-color);
+                            border-bottom: 1px solid var(--dz-border-color);
                             text-align: left;
                             font-size: 0.9rem;
                             vertical-align: middle;
                         }
                         .receipt-table thead th {
-                            background: var(--kmwc-elevated-bg);
+                            background: var(--dz-surface-color);
                             font-weight: 600;
-                            color: var(--kmwc-text-color-2);
+                            color: var(--dz-text-color-2);
                         }
                         .receipt-table tbody tr[data-status="complete"] td { color: var(--dz-success-color); }
-                        .receipt-table tbody tr[data-status="error"] td    { color: var(--kmwc-danger-color); }
+                        .receipt-table tbody tr[data-status="error"] td    { color: var(--dz-error-color); }
                         .receipt-table tbody tr[data-status="paused"] td   { color: var(--dz-warning-color); }
                         .receipt-table .progress-cell { width: 14rem; }
                         .receipt-table progress {
                             width: 100%; height: 0.5rem;
                             appearance: none; -webkit-appearance: none;
-                            border: 1px solid var(--kmwc-border-color); border-radius: 999px;
-                            background: var(--kmwc-hover-bg);
+                            border: 1px solid var(--dz-border-color); border-radius: 999px;
+                            background: var(--dz-surface-color);
                         }
                         .receipt-table progress::-webkit-progress-bar { background: transparent; }
-                        .receipt-table progress::-webkit-progress-value { background: var(--kmwc-accent-color); border-radius: 999px; }
-                        .receipt-table progress::-moz-progress-bar     { background: var(--kmwc-accent-color); border-radius: 999px; }
+                        .receipt-table progress::-webkit-progress-value { background: var(--dz-accent-color); border-radius: 999px; }
+                        .receipt-table progress::-moz-progress-bar     { background: var(--dz-accent-color); border-radius: 999px; }
                         .receipt-table .pct {
                             font-variant-numeric: tabular-nums;
-                            font-size: 0.8rem; color: var(--kmwc-text-color-3);
+                            font-size: 0.8rem; color: var(--dz-text-color-3);
                             margin-left: 0.4rem;
                         }
                         .receipt-table .actions { text-align: right; white-space: nowrap; }
@@ -359,13 +295,13 @@
                             background: transparent;
                             border: none;
                             cursor: pointer;
-                            color: var(--kmwc-text-color-3);
+                            color: var(--dz-text-color-3);
                             font-size: 1rem;
                             padding: 0.1rem 0.3rem;
                             line-height: 1;
                         }
-                        .receipt-table .actions button:hover { color: var(--kmwc-text-color-1); }
-                        .receipt-table .actions .rm:hover    { color: var(--kmwc-danger-color); }
+                        .receipt-table .actions button:hover { color: var(--dz-text-color-1); }
+                        .receipt-table .actions .rm:hover    { color: var(--dz-error-color); }
                     `
                     wrapperTable.renderListWrapperCallback = ({ rowsHtml }) => `
                         <table class="receipt-table">
@@ -376,7 +312,7 @@
                         </table>
                     `
                     wrapperTable.renderFileItemCallback = ({ file }) => {
-                        const a = actionIconFor(file.status)
+                        const a = getRowActionIcon(file.status)
                         const actionBtn = a
                             ? `<button data-dz-action="row-action" data-file-id="${file.id}" title="${a.title}">${a.icon}</button>`
                             : ''
@@ -396,7 +332,7 @@
                             </tr>
                         `
                     }
-                    wrapperTable.uploadFileCallback = simulateUpload({ durationMs: 5000, failRate: 0.2 })
+                    wrapperTable.uploadFileCallback = simulateUpload({ durationMs: 5000, failRate: 0.2 })  // ~20% fail once; a retry resumes
                 </script>
             </kmwc-demo>
 
@@ -416,7 +352,7 @@
 
             <kmwc-demo>
                 <div class="form-group">
-                    <label>Click a row to ⭐ favorite — the toggle survives every upload tick, pause, resume, retry, and reorder</label>
+                    <label for="event-rows">Click a row to ⭐ favorite — the toggle survives every upload tick, pause, resume, retry, and reorder</label>
                     <web-dropzone
                         id="event-rows"
                         render-mode="structural"
@@ -432,6 +368,10 @@
                     <small class="form-text">Simulated upload runs on selection. ⏸ pause / ▶ resume / 🔄 retry buttons appear based on each file's status; the framework's <code>data-dz-action="row-action"</code> convention auto-wires them.</small>
                 </div>
                 <script type="module" data-kmwc-show>
+                    import { escapeHtml } from '@keenmate/web-dropzone-core'
+                    import { getRowActionIcon } from './examples-data/row-action-icons.js'
+                    import { simulateUpload } from './examples-shared.js'
+
                     const eventRows = document.getElementById('event-rows')
                     eventRows.getCustomStylesCallback = () => `
                         .event-row {
@@ -439,14 +379,14 @@
                             align-items: center;
                             gap: 0.6rem;
                             padding: 0.5rem 0.75rem;
-                            border: 1px solid var(--kmwc-border-color);
+                            border: 1px solid var(--dz-border-color);
                             border-radius: 6px;
-                            background: var(--kmwc-main-bg);
+                            background: var(--dz-main-bg);
                             margin-bottom: 0.4rem;
                         }
-                        .event-row[data-status="complete"] { border-color: var(--demo-success-border-color); background: var(--demo-success-bg); }
-                        .event-row[data-status="error"]    { border-color: var(--demo-danger-border-color); background: var(--demo-danger-bg); }
-                        .event-row[data-status="paused"]   { border-color: var(--demo-warning-border-color); background: var(--demo-warning-bg); }
+                        .event-row[data-status="complete"] { border-color: var(--dz-success-color); background: var(--dz-success-bg); }
+                        .event-row[data-status="error"]    { border-color: var(--dz-error-color); background: var(--dz-error-bg); }
+                        .event-row[data-status="paused"]   { border-color: var(--dz-warning-color); background: var(--dz-warning-bg); }
                         .event-row .star {
                             cursor: pointer;
                             font-size: 1.1rem;
@@ -463,7 +403,7 @@
                             width: 3rem;
                             text-align: right;
                             font-variant-numeric: tabular-nums;
-                            color: var(--kmwc-text-color-3);
+                            color: var(--dz-text-color-3);
                             font-size: 0.85rem;
                         }
                         .event-row .action,
@@ -471,13 +411,13 @@
                             background: transparent;
                             border: none;
                             cursor: pointer;
-                            color: var(--kmwc-text-color-3);
+                            color: var(--dz-text-color-3);
                             font-size: 1rem;
                             padding: 0.1rem 0.3rem;
                             line-height: 1;
                         }
-                        .event-row .action:hover { color: var(--kmwc-text-color-1); }
-                        .event-row .rm:hover     { color: var(--kmwc-danger-color); }
+                        .event-row .action:hover { color: var(--dz-text-color-1); }
+                        .event-row .rm:hover     { color: var(--dz-error-color); }
                         .event-row .action[hidden] { display: none; }
                     `
                     eventRows.renderFileItemCallback = ({ file }) => {
@@ -502,7 +442,7 @@
                             starBtn.textContent = starBtn.textContent === '☆' ? '⭐' : '☆'
                         })
                         const syncAction = (f) => {
-                            const a = actionIconFor(f.status)
+                            const a = getRowActionIcon(f.status)
                             if (a) {
                                 actBtn.textContent = a.icon
                                 actBtn.title = a.title
@@ -521,7 +461,7 @@
                         })
                         return row
                     }
-                    eventRows.uploadFileCallback = simulateUpload({ durationMs: 5000, failRate: 0.2 })
+                    eventRows.uploadFileCallback = simulateUpload({ durationMs: 5000, failRate: 0.2 })  // ~20% fail once; a retry resumes
                 </script>
             </kmwc-demo>
 
@@ -537,10 +477,10 @@
             <p>Every <code>render*Callback</code> answers the same way (core <code>renderSlot</code>): a string is HTML, a Node is mounted, <code>null</code> / <code>undefined</code> keeps the <strong>built-in</strong> rendering, <code>false</code> <strong>hides</strong> the slot (a row: no row). So a callback can customise some cases and leave the rest to the component. Below: images get a custom row, <code>.tmp</code> files get no row at all, everything else falls back to the built-in row; the prompt is built-in (<code>null</code>).</p>
 
             <kmwc-demo>
-                <web-dropzone id="slot-results" render-mode="structural" display-mode="detailed" accept="*/*" auto-upload="false"></web-dropzone>
                 <div class="controls">
                     <button type="button" class="btn-outline" id="slot-results-add">Add photo.jpg, notes.txt, cache.tmp</button>
                 </div>
+                <web-dropzone id="slot-results" render-mode="structural" display-mode="detailed" accept="*/*" auto-upload="false"></web-dropzone>
                 <script type="module" data-kmwc-show>
                     const el = document.getElementById('slot-results')
 
@@ -553,11 +493,11 @@
                         return row
                     }
 
-                    document.getElementById('slot-results-add').onclick = () => el.addFiles([
+                    document.getElementById('slot-results-add').addEventListener('click', () => el.addFiles([
                         new File(['a'], 'photo.jpg', { type: 'image/jpeg' }),
                         new File(['b'], 'notes.txt', { type: 'text/plain' }),
                         new File(['c'], 'cache.tmp'),
-                    ])
+                    ]))
                 </script>
             </kmwc-demo>
 
@@ -571,7 +511,3 @@
                 </tbody>
             </table>
         </div>
-
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
