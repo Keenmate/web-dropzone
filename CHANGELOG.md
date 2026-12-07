@@ -18,6 +18,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `isLabels` (`/locale`) — a plain object whose values are strings (or `undefined` = key not set). Core `^1.1.1`
   (`isLabels` accepting `undefined`, CEM reading core value lists) — done, both packages bumped from npm.
 
+### Internal — devkit `^1.0.0-rc23` and Vite 8 (WIP, 2026-12-07)
+- devkit `^1.0.0-rc23` (the example pages use its building blocks: demo wiring, control panels, code tabs), `vite`
+  `^8.4.1` in the root and both packages (Rolldown + Lightning CSS); both library builds keep their exports, UMD wrappers
+  and `dist/style.css`. `allowScripts` is gone: Vite 8 no longer installs esbuild. The Vite configs read
+  `import.meta.dirname` (Vite 8 warns about `__dirname`). `kmwc sync` added `.github/workflows/release.yml` — pushing a
+  version tag creates the GitHub Release from `packages/web-dropzone/release-notes/<version>.md`; `/publish` Report
+  says so (rulebook C-PC-12).
+
 ### Internal — core `^1.0.0` (npm) and devkit `^1.0.0-rc21` (2026-12-03)
 - `@keenmate/web-components-core` → `^1.0.0`, the first stable core, tested through a local link during the final audit.
   devkit `^1.0.0-rc21`: e2e tests that provoke an error now name it (`expectConsoleErrors` / `expectPageErrors`)

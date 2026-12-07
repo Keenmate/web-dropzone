@@ -37,7 +37,7 @@ const rendererDefines = {
 // Leaves the published package's sideEffects field untouched.
 function createRendererSideEffectsPlugin(): Plugin {
   // Vite normalizes module ids to forward slashes; so does the marker (Windows).
-  const rendererSourcePath = resolve(__dirname, 'packages/web-dropzone/src').replace(/\\/g, '/') + '/';
+  const rendererSourcePath = resolve(import.meta.dirname, 'packages/web-dropzone/src').replace(/\\/g, '/') + '/';
   return {
     name: 'keep-renderer-side-effects',
     enforce: 'pre',
@@ -60,10 +60,10 @@ export default defineComponentConfig({
         // The e2e fixtures (test/*.html) import `/src/index.ts`, the pre-monorepo
         // path of the renderer barrel. Example pages get the entry from
         // kmwc.library.entry (packages/web-dropzone/src/index.ts) — same module.
-        '/src/index.ts': resolve(__dirname, 'packages/web-dropzone/src/index.ts'),
+        '/src/index.ts': resolve(import.meta.dirname, 'packages/web-dropzone/src/index.ts'),
         // Core from its TS source, so edits in core/ hot-reload the renderer
         // (core's exports map would otherwise serve its built dist/core.js).
-        '@keenmate/web-dropzone-core': resolve(__dirname, 'packages/web-dropzone-core/src/index.ts'),
+        '@keenmate/web-dropzone-core': resolve(import.meta.dirname, 'packages/web-dropzone-core/src/index.ts'),
       },
     },
     // Dev dep-scan only the real pages and the e2e fixtures — not test-results/ etc.

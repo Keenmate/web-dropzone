@@ -85,15 +85,11 @@
     ]
   },
   "devDependencies": {
-    "@keenmate/web-components-devkit": "^1.0.0-rc21",
+    "@keenmate/web-components-devkit": "^1.0.0-rc23",
     "@playwright/test": "^1.65.1",
     "rimraf": "^5.0.5",
     "typescript": "^5.3.3",
-    "vite": "^7.3.8"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true,
-    "esbuild@0.21.5": true
+    "vite": "^8.4.1"
   },
   "engines": {
     "node": "^22.22.2 || >=24.15"
