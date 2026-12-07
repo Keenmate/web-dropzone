@@ -1,191 +1,235 @@
 <meta name="kmwc:title" content="✅ Validation & Rejection">
 <meta name="kmwc:subtitle" content="Size limits, count limits, MIME/extension filters, and custom validators">
-<link rel="stylesheet" href="examples-local.css">
-
-    <style>
-        .rejected-log {
-            background: var(--demo-danger-bg);
-            border: 1px solid var(--demo-danger-border-color);
-            border-radius: 6px;
-            padding: 0.75rem 1rem;
-            margin-top: 0.75rem;
-            font-size: 0.875rem;
-            color: var(--kmwc-danger-color);
-        }
-        .rejected-log:empty::before {
-            content: '(no rejections yet)';
-            color: var(--kmwc-text-color-4);
-            font-style: italic;
-        }
-        .rejected-log .row {
-            display: flex;
-            gap: 0.5rem;
-            align-items: baseline;
-            margin-bottom: 0.25rem;
-        }
-        .rejected-log .row:last-child { margin-bottom: 0; }
-        .rejected-log .name { font-weight: 600; }
-        .rejected-log .reason { color: var(--kmwc-danger-color); }
-    </style>
 
         <!-- MAX SIZE -->
         <div class="card">
             <h2>VA01 · Max File Size (<code>max-file-size</code>)</h2>
-            <p><code>max-file-size</code> accepts bytes or a human suffix (<code>5MB</code>, <code>300kB</code>, <code>1.5GB</code> — binary/1024-based units). Files larger than the limit are rejected with code <code>'size'</code>.</p>
+            <p><code>max-file-size</code> accepts bytes or a human suffix (<code>5MB</code>, <code>300kB</code>, <code>1.5GB</code> — binary/1024-based units). Files larger than the limit are rejected with code <code>'size'</code> — drop a few and watch the log.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Limit: 1 MB</label>
-                    <web-dropzone
-                        id="size-1mb"
-                        max-file-size="1048576"
-                        display-mode="detailed"
-                        labels='{"labels.prompt": "Drop files ≤ 1 MB", "labels.hint": "Larger files will be rejected"}'>
-                    </web-dropzone>
-                    <div class="rejected-log" data-log-for="size-1mb"></div>
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="size-log">Clear log</button>
+                        </div>
+                    </div>
                 </div>
+                <div class="field-row field-row--align-end">
+                    <div class="field-grow">
+                        <label for="size-1mb">Limit: 1 MB</label>
+                        <web-dropzone
+                            id="size-1mb"
+                            max-file-size="1048576"
+                            display-mode="detailed"
+                            labels='{"labels.prompt": "Drop files ≤ 1 MB", "labels.hint": "Larger files will be rejected"}'>
+                        </web-dropzone>
+                    </div>
+                    <div class="field-grow">
+                        <label for="size-100k">Limit: 100 KB</label>
+                        <web-dropzone
+                            id="size-100k"
+                            max-file-size="100KB"
+                            display-mode="detailed"
+                            labels='{"labels.prompt": "Drop files ≤ 100 KB"}'>
+                        </web-dropzone>
+                    </div>
+                </div>
+                <div class="log-panel" id="size-log" data-empty="(no rejections yet)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
 
-                <div class="form-group">
-                    <label>Limit: 100 KB</label>
-                    <web-dropzone
-                        id="size-100k"
-                        max-file-size="102400"
-                        display-mode="detailed"
-                        labels='{"labels.prompt": "Drop files ≤ 100 KB"}'>
-                    </web-dropzone>
-                    <div class="rejected-log" data-log-for="size-100k"></div>
-                </div>
-            </div>
+                    const log = document.getElementById('size-log');
+                    logRejections(document.getElementById('size-1mb'), log);
+                    logRejections(document.getElementById('size-100k'), log);
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- MAX FILES -->
         <div class="card">
             <h2>VA02 · Max File Count (<code>max-file-count</code>)</h2>
-            <p>Once the count is reached, subsequent files are rejected with code <code>'count'</code>.</p>
+            <p>Once the count is reached, subsequent files are rejected with code <code>'count'</code>. A single-file dropzone (<code>multiple="false"</code>) replaces its file rather than rejecting the new one — no rejection event fires.</p>
 
-            <div class="grid">
-                <div class="form-group">
-                    <label>Max 3 files</label>
-                    <web-dropzone
-                        id="count-3"
-                        max-file-count="3"
-                        display-mode="detailed"
-                        labels='{"labels.prompt": "Drop up to 3 files"}'>
-                    </web-dropzone>
-                    <div class="rejected-log" data-log-for="count-3"></div>
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="count-log">Clear log</button>
+                        </div>
+                    </div>
                 </div>
+                <div class="field-row field-row--align-end">
+                    <div class="field-grow">
+                        <label for="count-3">Max 3 files</label>
+                        <web-dropzone
+                            id="count-3"
+                            max-file-count="3"
+                            display-mode="detailed"
+                            labels='{"labels.prompt": "Drop up to 3 files"}'>
+                        </web-dropzone>
+                    </div>
+                    <div class="field-grow">
+                        <label for="count-1-single">One file (<code>multiple="false"</code>)</label>
+                        <web-dropzone
+                            id="count-1-single"
+                            multiple="false"
+                            display-mode="detailed"
+                            labels='{"labels.prompt": "Drop a single file (replaces existing)"}'>
+                        </web-dropzone>
+                    </div>
+                </div>
+                <div class="log-panel" id="count-log" data-empty="(no rejections yet)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
 
-                <div class="form-group">
-                    <label>Max 1 file (paired with <code>multiple="false"</code>)</label>
-                    <web-dropzone
-                        id="count-1-single"
-                        multiple="false"
-                        display-mode="detailed"
-                        labels='{"labels.prompt": "Drop a single file (replaces existing)"}'>
-                    </web-dropzone>
-                    <small class="form-text">Single mode replaces rather than rejects — no rejection event fires.</small>
-                </div>
-            </div>
+                    const log = document.getElementById('count-log');
+                    logRejections(document.getElementById('count-3'), log);
+                    logRejections(document.getElementById('count-1-single'), log);
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- ACCEPT FILTER -->
         <div class="card">
             <h2>VA03 · Type Filter (<code>accept</code>)</h2>
-            <p>Files that fail the MIME/extension match are rejected with code <code>'type'</code>.</p>
+            <p>Files that fail the MIME/extension match are rejected with code <code>'type'</code>. Here: images only.</p>
 
-            <div class="form-group">
-                <label>Images only</label>
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="type-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
                 <web-dropzone
                     id="type-images"
                     accept="image/*"
                     display-mode="detailed"
                     labels='{"labels.prompt": "Drop image files", "labels.hint": "Non-image files will be rejected"}'>
                 </web-dropzone>
-                <div class="rejected-log" data-log-for="type-images"></div>
-            </div>
+                <div class="log-panel" id="type-log" data-empty="(no rejections yet)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
+
+                    logRejections(document.getElementById('type-images'), document.getElementById('type-log'));
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- CUSTOM VALIDATE CALLBACK -->
         <div class="card">
             <h2>VA04 · Custom Validator</h2>
-            <p>Set <code>validateCallback</code> on the element to add custom validation. Return <code>{ isValid: false, error: '...' }</code> to reject; the failure surfaces alongside built-in validation errors via the <code>file-reject</code> event.</p>
+            <p>Set <code>validateCallback</code> on the element to add custom validation. Return <code>{ isValid: false, error: '...' }</code> to reject; the failure surfaces alongside built-in validation errors via the <code>file-reject</code> event. Here: filenames with spaces are rejected.</p>
 
-            <div class="form-group">
-                <label>Reject filenames containing spaces</label>
-                <kmwc-demo>
-                    <web-dropzone
-                        id="custom-validate"
-                        display-mode="detailed"
-                        labels='{"labels.prompt": "Drop files (no spaces in names)"}'>
-                    </web-dropzone>
-                    <script type="module" data-kmwc-show>
-                        const el = document.getElementById('custom-validate')
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="custom-validate-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
+                <web-dropzone
+                    id="custom-validate"
+                    display-mode="detailed"
+                    labels='{"labels.prompt": "Drop files (no spaces in names)"}'>
+                </web-dropzone>
+                <div class="log-panel" id="custom-validate-log" data-empty="(no rejections yet)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
 
-                        el.validateCallback = ({ file, existingFiles }) => {
-                            if (file.name.includes(' ')) {
-                                return { isValid: false, error: 'Filename must not contain spaces', code: 'custom' }
-                            }
-                            return { isValid: true }
+                    const dropzone = document.getElementById('custom-validate');
+                    dropzone.validateCallback = ({ file, existingFiles }) => {
+                        if (file.name.includes(' ')) {
+                            return { isValid: false, error: 'Filename must not contain spaces', code: 'custom' };
                         }
-                    </script>
-                </kmwc-demo>
-                <div class="rejected-log" data-log-for="custom-validate"></div>
-            </div>
+                        return { isValid: true };
+                    };
+                    logRejections(dropzone, document.getElementById('custom-validate-log'));
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- ASYNC CONFIRMATION GATES -->
         <div class="card">
             <h2>VA05 · Async Confirmation Gates</h2>
-            <p><code>beforeFilesAddCallback</code> and <code>beforeFilesRemoveCallback</code> let you pop a dialog before files actually enter or leave the dropzone. They run AFTER the sync validators pass (size, type, count, <code>validateCallback</code>) and are skipped for programmatic <code>removeFile(id)</code> / <code>clear()</code> calls unless you pass <code>{ shouldConfirm: true }</code>. Each gate takes one <code>ctx</code> (<code>{ files, existingFiles }</code> / <code>{ files, allFiles }</code>, plus <code>controller</code> / <code>element</code>). Returning <code>false</code> cancels — on the add gate the files land in <code>file-reject</code> with <code>code: 'rejected'</code>; returning a <code>File[]</code> from the add gate adds those files instead.</p>
+            <p><code>beforeFilesAddCallback</code> and <code>beforeFilesRemoveCallback</code> let you pop a dialog before files actually enter or leave the dropzone. They run AFTER the sync validators pass (size, type, count, <code>validateCallback</code>) and are skipped for programmatic <code>removeFile(id)</code> / <code>clear()</code> calls unless you pass <code>{ shouldConfirm: true }</code>. Each gate takes one <code>ctx</code> (<code>{ files, existingFiles }</code> / <code>{ files, allFiles }</code>, plus <code>controller</code> / <code>element</code>). Returning <code>false</code> cancels — on the add gate the files land in <code>file-reject</code> with <code>code: 'rejected'</code>; returning a <code>File[]</code> from the add gate adds those files instead. <code>auto-upload</code> is off, so a row's X always tests the remove gate (during an upload the X cancels instead).</p>
 
-            <div class="form-group">
-                <label>Confirm-on-add + confirm-on-remove</label>
-                <kmwc-demo>
-                    <web-dropzone
-                        id="confirm-gate"
-                        display-mode="detailed"
-                        auto-upload="false"
-                        labels='{"labels.prompt": "Drop a file (you&#39;ll get a confirm dialog)", "labels.hint": "auto-upload is off so X always tests the remove gate (during upload the X cancels instead)"}'>
-                    </web-dropzone>
-                    <script type="module" data-kmwc-show>
-                        const el = document.getElementById('confirm-gate')
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="confirm-gate-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
+                <web-dropzone
+                    id="confirm-gate"
+                    display-mode="detailed"
+                    auto-upload="false"
+                    labels='{"labels.prompt": "Drop a file (you&#39;ll get a confirm dialog)"}'>
+                </web-dropzone>
+                <div class="log-panel" id="confirm-gate-log" data-empty="(no rejections yet)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
 
-                        // One ctx; return false to cancel, a File[] to add those instead, nothing to continue.
-                        // confirm() blocks the await, standing in for an app-rendered modal.
-                        el.beforeFilesAddCallback = async ({ files, existingFiles }) => {
-                            const names = files.map(f => f.name).join(', ')
-                            if (!confirm(`Add ${files.length} file(s)?\n\n${names}`)) return false
-                        }
+                    const dropzone = document.getElementById('confirm-gate');
 
-                        el.beforeFilesRemoveCallback = async ({ files, allFiles }) => {
-                            const question = files.length === 1
-                                ? `Remove "${files[0].name}"?`
-                                : `Remove all ${files.length} files?`
-                            if (!confirm(question)) return false
-                        }
-                    </script>
-                </kmwc-demo>
-                <div class="rejected-log" data-log-for="confirm-gate"></div>
-            </div>
+                    // One ctx; return false to cancel, a File[] to add those instead, nothing to continue.
+                    // confirm() blocks the await, standing in for an app-rendered modal.
+                    dropzone.beforeFilesAddCallback = async ({ files, existingFiles }) => {
+                        const names = files.map((file) => file.name).join(', ');
+                        if (!confirm(`Add ${files.length} file(s)?\n\n${names}`)) return false;
+                    };
+
+                    dropzone.beforeFilesRemoveCallback = async ({ files, allFiles }) => {
+                        const question = files.length === 1
+                            ? `Remove "${files[0].name}"?`
+                            : `Remove all ${files.length} files?`;
+                        if (!confirm(question)) return false;
+                    };
+                    logRejections(dropzone, document.getElementById('confirm-gate-log'));
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- COMBINED -->
         <div class="card">
             <h2>VA06 · Combined Rules</h2>
-            <p>All validation rules apply together. The first failing rule wins.</p>
+            <p>All validation rules apply together; the first failing rule wins. Here: images only, ≤ 2 MB, at most 3 files, and no "logo" in the name (<code>validateCallback</code>).</p>
 
-            <div class="form-group">
-                <label>Images only, ≤ 2 MB, max 3 files, no "logo" in name</label>
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="combined-log">Clear log</button>
+                        </div>
+                    </div>
+                </div>
                 <web-dropzone
                     id="combined"
                     accept="image/*"
-                    max-file-size="2097152"
+                    max-file-size="2MB"
                     max-file-count="3"
                     display-mode="grid"
                     labels='{"labels.prompt": "Drop images", "labels.hint": "JPG/PNG, ≤ 2 MB, up to 3 files"}'>
                 </web-dropzone>
-                <div class="rejected-log" data-log-for="combined"></div>
-            </div>
+                <div class="log-panel" id="combined-log" data-empty="(no rejections yet)"></div>
+                <script type="module" data-kmwc-show>
+                    import { logRejections } from './examples-data/rejection-log.js';
+
+                    const dropzone = document.getElementById('combined');
+                    // A custom rule on top of the declarative ones.
+                    dropzone.validateCallback = ({ file }) => {
+                        if (/logo/i.test(file.name)) {
+                            return { isValid: false, error: 'Filenames containing "logo" are not allowed', code: 'custom' };
+                        }
+                        return { isValid: true };
+                    };
+                    logRejections(dropzone, document.getElementById('combined-log'));
+                </script>
+            </kmwc-demo>
         </div>
 
         <!-- REJECTION CODES -->
@@ -210,34 +254,46 @@
         <!-- BUTTON ACTIONS -->
         <div class="card">
             <h2>VA08 · Button actions (<code>action</code> event + <code>beforeActionCallback</code>)</h2>
-            <p>Every built-in button — a row's Remove / Cancel / Pause / Resume / Retry, the progress strip's bulk buttons, the popover's Clear all / Add more — goes through core <code>/actions</code>: <code>beforeActionCallback</code> first (<code>false</code> cancels the button), then the built-in, then the <code>action</code> event, a notification after the fact. A bound <code>&lt;web-dropzone-list&gt;</code> / <code>&lt;web-dropzone-progress&gt;</code> routes its buttons through the store, so one listener on the dropzone sees them all. The per-purpose gates and events (<code>beforeFilesRemoveCallback</code>, <code>file-remove</code>, …) still run.</p>
+            <p>Every built-in button — a row's Remove / Cancel / Pause / Resume / Retry, the progress strip's bulk buttons, the popover's Clear all / Add more — goes through core <code>/actions</code>: <code>beforeActionCallback</code> first (<code>false</code> cancels the button), then the built-in, then the <code>action</code> event, a notification after the fact. A bound <code>&lt;web-dropzone-list&gt;</code> / <code>&lt;web-dropzone-progress&gt;</code> routes its buttons through the store, so one listener on the dropzone sees them all. The per-purpose gates and events (<code>beforeFilesRemoveCallback</code>, <code>file-remove</code>, …) still run. Add the two files, then press a row's buttons.</p>
 
-            <div class="form-group">
-                <kmwc-demo>
-                    <web-dropzone id="action-demo" display-mode="detailed" accept="*/*" auto-upload="false"></web-dropzone>
-                    <div class="controls">
-                        <label><input type="checkbox" id="action-demo-lock" checked> Block Remove (<code>beforeActionCallback</code> returns <code>false</code>)</label>
-                        <button type="button" class="btn-outline" onclick="document.getElementById('action-demo').addFiles([new File(['x'], 'contract.pdf', { type: 'application/pdf' }), new File(['y'], 'photo.jpg', { type: 'image/jpeg' })])">Add files</button>
+            <kmwc-demo>
+                <div class="control-panel">
+                    <div class="control-panel__footer">
+                        <div class="control-actions">
+                            <button type="button" class="btn-secondary btn-sm" data-kmwc-clear="action-demo-log">Clear log</button>
+                        </div>
                     </div>
-                    <div id="action-demo-log" class="log-panel" data-empty="Click a row button — every action is logged here."></div>
-                    <script type="module" data-kmwc-show>
-                        import { appendLogLine } from '@keenmate/web-components-devkit/examples'
+                </div>
+                <div class="controls">
+                    <label title="beforeActionCallback returns false for the remove action while this is checked."><input type="checkbox" id="action-demo-lock" checked> Block Remove (<code>beforeActionCallback</code> returns <code>false</code>)</label>
+                    <button type="button" class="btn-outline" id="action-demo-add"><code>addFiles([…])</code> — two files</button>
+                </div>
+                <web-dropzone id="action-demo" display-mode="detailed" accept="*/*" auto-upload="false"></web-dropzone>
+                <div id="action-demo-log" class="log-panel" data-empty="Click a row button — every action is logged here."></div>
+                <script type="module" data-kmwc-show>
+                    import { appendLogLine } from '@keenmate/web-components-devkit/examples';
 
-                        const el = document.getElementById('action-demo')
-                        const log = document.getElementById('action-demo-log')
+                    const dropzone = document.getElementById('action-demo');
+                    const log = document.getElementById('action-demo-log');
 
-                        el.beforeActionCallback = ({ action, file }) => {
-                            if (action === 'remove' && document.getElementById('action-demo-lock').checked) {
-                                appendLogLine(log, { name: 'blocked', detail: `${action} ${file?.name ?? ''}`, variant: 'warning' })
-                                return false
-                            }
+                    dropzone.beforeActionCallback = ({ action, file }) => {
+                        if (action === 'remove' && document.getElementById('action-demo-lock').checked) {
+                            appendLogLine(log, { name: 'blocked', detail: `${action} ${file?.name ?? ''}`, variant: 'warning' });
+                            return false;
                         }
-                        el.addEventListener('action', ({ detail }) => {
-                            appendLogLine(log, { name: 'action', detail: { action: detail.action, source: detail.source, file: detail.file?.name }, variant: 'success' })
-                        })
-                    </script>
-                </kmwc-demo>
-            </div>
+                    };
+                    dropzone.addEventListener('action', ({ detail }) => {
+                        appendLogLine(log, { name: 'action', detail: { action: detail.action, source: detail.source, file: detail.file?.name }, variant: 'success' });
+                    });
+                    // Files are objects, not literals — so this button is the script's, not a data-kmwc-call.
+                    document.getElementById('action-demo-add').addEventListener('click', () => {
+                        dropzone.addFiles([
+                            new File(['x'], 'contract.pdf', { type: 'application/pdf' }),
+                            new File(['y'], 'photo.jpg', { type: 'image/jpeg' }),
+                        ]);
+                    });
+                </script>
+            </kmwc-demo>
 
             <table class="reference-table">
                 <thead><tr><th>API</th><th>What it does</th></tr></thead>
@@ -248,45 +304,12 @@
             </table>
         </div>
 
-        <footer>
-            <p><a href="index.html">← Back to Examples</a></p>
-        </footer>
-
-
     <script type="module">
+        // The demos' "server": every dropzone on the page uploads through the shared simulator, so
+        // accepted files progress (and a fifth of them fail, to show the error / retry path).
         import { simulateUpload } from '/examples-shared.js';
-        import { mapToEscapedHtml } from '@keenmate/web-components-devkit/examples';
 
-        // Wire every dropzone on the page to the shared simulator so accepted
-        // files actually progress (validation demo otherwise leaves them at
-        // pending). failRate exercises the error / retry path too.
-        for (const dz of document.querySelectorAll('web-dropzone')) {
-            dz.uploadFileCallback = simulateUpload({ bucket: 'validation', durationMs: 3000, failRate: 0.2 });
+        for (const dropzone of document.querySelectorAll('web-dropzone')) {
+            dropzone.uploadFileCallback = simulateUpload({ bucket: 'validation', durationMs: 3000, failRate: 0.2 });
         }
-
-        // Wire rejection logging onto every dropzone that has a [data-log-for] sibling.
-        document.querySelectorAll('.rejected-log[data-log-for]').forEach(log => {
-            const id = log.dataset.logFor
-            const dz = document.getElementById(id)
-            if (!dz) return
-            dz.addEventListener('file-reject', (e) => {
-                log.innerHTML = e.detail.rejectedFiles.map(r => `
-                    <div class="row">
-                        <span class="name">${mapToEscapedHtml(r.file.name)}</span>
-                        <span class="reason">[${r.validation.code}]</span>
-                        <span>${mapToEscapedHtml(r.validation.error || '')}</span>
-                    </div>
-                `).join('')
-            })
-        })
-
-        // Combined rules — add a custom rule on top of the declarative ones.
-        const combinedEl = document.getElementById('combined')
-        combinedEl.validateCallback = ({ file }) => {
-            if (/logo/i.test(file.name)) {
-                return { isValid: false, error: 'Filenames containing "logo" are not allowed', code: 'custom' }
-            }
-            return { isValid: true }
-        }
-
     </script>
