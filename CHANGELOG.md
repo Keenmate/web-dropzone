@@ -15,8 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Internal — core `^1.1.0` value lists + `isLabels` (WIP, 2026-12-07)
 - `@keenmate/web-components-core` → `^1.1.0`. `popover-placement` takes core's `PLACEMENTS` list (`/positioning`, same
   values and default) instead of a local copy; the `labels` rows (`<web-dropzone>` + satellites) validate with core
-  `isLabels` (`/locale`) — a plain object whose values are strings (or `undefined` = key not set). Needs core `^1.1.1`
-  (`isLabels` accepting `undefined`, CEM reading core value lists) — that bump lands when 1.1.1 is on npm.
+  `isLabels` (`/locale`) — a plain object whose values are strings (or `undefined` = key not set). Core `^1.1.1`
+  (`isLabels` accepting `undefined`, CEM reading core value lists) — done, both packages bumped from npm.
 
 ### Internal — core `^1.0.0` (npm) and devkit `^1.0.0-rc21` (2026-12-03)
 - `@keenmate/web-components-core` → `^1.0.0`, the first stable core, tested through a local link during the final audit.
